@@ -10,6 +10,7 @@ class EmailStatus(StrEnum):
 
 
 class EmailTemplate(StrEnum):
+    STAFF_CODE = "staff_code"
     VERIFY_EMAIL = "verify_email"
     WELCOME = "welcome"
     ALREADY_REGISTERED = "already_registered"

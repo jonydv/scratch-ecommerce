@@ -21,6 +21,11 @@
     "body": "Pediste cambiar tu contraseña. El enlace vence en 30 minutos y sirve una sola vez. Si no lo pediste, ignorá este mensaje: tu contraseña no cambia.",
     "action": "Elegir contraseña"
   },
+  "staff_code": {
+    "subject": "Tu código para ingresar",
+    "body": "Usá este código para entrar al backoffice. Vence en 10 minutos. Si no estás ingresando, cambiá tu contraseña.",
+    "action": "Código"
+  },
   "password_changed": {
     "subject": "Cambiaste tu contraseña",
     "body": "Tu contraseña se cambió. Si no fuiste vos, recuperala enseguida desde la tienda.",

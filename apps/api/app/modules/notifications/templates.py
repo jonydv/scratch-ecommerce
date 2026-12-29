@@ -22,18 +22,23 @@ def _messages() -> dict[str, Any]:
     return dict(json.loads(MESSAGES_FILE.read_text(encoding="utf-8")))
 
 
-def render(template: EmailTemplate, *, to: str, name: str, link: str) -> Email:
+def render(template: EmailTemplate, *, to: str, name: str, link: str = "", code: str = "") -> Email:
+    """Carries either a link to follow or a code to type."""
     messages = _messages()
     content = messages[template]
     greeting = messages["greeting"].format(name=name)
-    text = f"{greeting}\n\n{content['body']}\n\n{content['action']}: {link}\n"
+    text = f"{greeting}\n\n{content['body']}\n\n{content['action']}: {code or link}\n"
+    action = (
+        f'<p style="font-size:32px;font-weight:bold;letter-spacing:4px">{escape(code)}</p>'
+        if code
+        else f'<p><a href="{escape(link)}" style="display:inline-block;padding:12px 16px;'
+        f'border-radius:8px;background:{COLOR_PRIMARY};color:{COLOR_ON_PRIMARY}">'
+        f"{escape(content['action'])}</a></p>"
+    )
     html = (
         f'<!doctype html><html lang="es-AR"><body style="color:{COLOR_TEXT};'
         'font-family:sans-serif;font-size:16px;line-height:1.5">'
         f"<p>{escape(greeting)}</p><p>{escape(content['body'])}</p>"
-        f'<p><a href="{escape(link)}" style="display:inline-block;padding:12px 16px;'
-        f'border-radius:8px;background:{COLOR_PRIMARY};color:{COLOR_ON_PRIMARY}">'
-        f"{escape(content['action'])}</a></p>"
-        f"<p>{escape(messages['store_name'])}</p></body></html>"
+        f"{action}<p>{escape(messages['store_name'])}</p></body></html>"
     )
     return Email(to=to, subject=content["subject"], text=text, html=html)
