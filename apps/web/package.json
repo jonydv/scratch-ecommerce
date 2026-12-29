@@ -14,6 +14,8 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "test:pages": "playwright test",
+    "test:flows": "playwright test -c playwright.flows.config.ts",
+    "api:types": "cd ../api && uv run python -m scripts.export_openapi openapi.json && cd ../web && openapi-typescript ../api/openapi.json -o src/lib/api/schema.d.ts && prettier --write src/lib/api/schema.d.ts",
     "visual:browser": "docker run --rm --init -p 127.0.0.1:3033:3033 mcr.microsoft.com/playwright:v1.66.1-noble npx -y playwright@1.66.1 run-server --port 3033 --host 0.0.0.0",
     "test:visual": "playwright test -c playwright.visual.config.ts",
     "test:speed": "lhci autorun"
@@ -25,8 +27,10 @@
     "lucide-react": "^1.96.0",
     "next": "16.5.3",
     "next-intl": "^4.17.5",
+    "openapi-fetch": "^0.17.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -45,6 +49,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "eslint-plugin-jsx-a11y": "^6.10.2",
+    "openapi-typescript": "^7.13.0",
     "prettier": "^3.10.3",
     "storybook": "11.1.2",
     "tailwindcss": "4.3.3",

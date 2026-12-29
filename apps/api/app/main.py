@@ -1,19 +1,36 @@
 """Application factory. Run with `uvicorn app.main:create_app --factory`."""
 
+from typing import Any
+
 from fastapi import APIRouter, Depends, FastAPI
 
 from app.core import health
-from app.core.errors import register_error_handlers
+from app.core.errors import ErrorResponse, register_error_handlers
 from app.core.security import require_internal_token
 from app.core.settings import AppEnv, get_settings
 from app.core.tracing import TraceIdMiddleware
+from app.modules.auth.router import router as auth_router
+from app.modules.notifications import service as notifications
 
 API_PREFIX = "/api/v1"
+
+# Documents the error format in OpenAPI, so the web client gets the error codes as types.
+ERROR_RESPONSES: dict[int | str, dict[str, Any]] = {"4XX": {"model": ErrorResponse}}
 
 
 def create_api_router() -> APIRouter:
     """Every module router is included here, so all of them require the internal credential."""
-    return APIRouter(prefix=API_PREFIX, dependencies=[Depends(require_internal_token)])
+    return APIRouter(
+        prefix=API_PREFIX,
+        dependencies=[Depends(require_internal_token)],
+        responses=ERROR_RESPONSES,
+    )
+
+
+def create_module_router() -> APIRouter:
+    router = create_api_router()
+    router.include_router(auth_router)
+    return router
 
 
 def create_app(api_router: APIRouter | None = None) -> FastAPI:
@@ -27,6 +44,7 @@ def create_app(api_router: APIRouter | None = None) -> FastAPI:
     )
     app.add_middleware(TraceIdMiddleware)
     register_error_handlers(app)
+    notifications.register_handlers()
     app.include_router(health.router)
-    app.include_router(api_router or create_api_router())
+    app.include_router(api_router or create_module_router())
     return app

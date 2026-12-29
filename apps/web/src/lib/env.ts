@@ -1,10 +1,15 @@
 import { z } from "zod";
 
 export const APP_ENVS = ["local", "review", "staging", "production"] as const;
+const MIN_SECRET_LENGTH = 32;
+
+const httpUrl = z.url({ protocol: /^https?$/ });
 
 const envSchema = z.object({
   APP_ENV: z.enum(APP_ENVS),
-  NEXT_PUBLIC_SITE_URL: z.url({ protocol: /^https?$/ }),
+  NEXT_PUBLIC_SITE_URL: httpUrl,
+  API_BASE_URL: httpUrl,
+  INTERNAL_API_TOKEN: z.string().min(MIN_SECRET_LENGTH),
 });
 
 export type Env = z.infer<typeof envSchema>;

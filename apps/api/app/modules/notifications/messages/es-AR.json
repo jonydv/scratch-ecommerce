@@ -1,0 +1,29 @@
+{
+  "store_name": "Tienda del Corredor",
+  "greeting": "Hola, {name}:",
+  "verify_email": {
+    "subject": "Confirmá tu email",
+    "body": "Para activar tu cuenta, confirmá tu email. El enlace vence en 24 horas y sirve una sola vez. Si no creaste una cuenta, ignorá este mensaje.",
+    "action": "Confirmar mi email"
+  },
+  "welcome": {
+    "subject": "Tu cuenta está lista",
+    "body": "Ya podés ingresar con tu email y tu contraseña.",
+    "action": "Ir a la tienda"
+  },
+  "already_registered": {
+    "subject": "Ya tenés una cuenta",
+    "body": "Alguien intentó registrarse con tu email, que ya tiene una cuenta. Si fuiste vos, ingresá o recuperá tu contraseña. Si no, no tenés que hacer nada.",
+    "action": "Ir a la tienda"
+  },
+  "reset_password": {
+    "subject": "Elegí una contraseña nueva",
+    "body": "Pediste cambiar tu contraseña. El enlace vence en 30 minutos y sirve una sola vez. Si no lo pediste, ignorá este mensaje: tu contraseña no cambia.",
+    "action": "Elegir contraseña"
+  },
+  "password_changed": {
+    "subject": "Cambiaste tu contraseña",
+    "body": "Tu contraseña se cambió. Si no fuiste vos, recuperala enseguida desde la tienda.",
+    "action": "Ir a la tienda"
+  }
+}

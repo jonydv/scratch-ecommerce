@@ -23,6 +23,9 @@ coverage/
 *.tsbuildinfo
 next-env.d.ts
 storybook-static/
+
+# Generated contract; the web types made from it are committed
+apps/api/openapi.json
 test-results/
 playwright-report/
 .lighthouseci/

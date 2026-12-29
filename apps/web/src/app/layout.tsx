@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
+import { NextIntlClientProvider, useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
+import { TextLink } from "@/components/ui/link";
+import { ROUTES } from "@/features/auth/routes";
 import { LOCALE } from "@/i18n/config";
 import { font } from "@/styles/font";
 import "./globals.css";
@@ -13,11 +15,31 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+/** Does not read the session, so pages stay prerendered and cacheable. */
+function Header() {
+  const t = useTranslations();
+
+  return (
+    <header className="flex items-center justify-between gap-4 border-b border-divider px-4">
+      <TextLink href="/" className="flex min-h-control items-center font-semibold">
+        {t("app.name")}
+      </TextLink>
+      {/* Prefetching would load the account forms on every page, past the size budget. */}
+      <TextLink href={ROUTES.account} prefetch={false} className="flex min-h-control items-center">
+        {t("auth.account.title")}
+      </TextLink>
+    </header>
+  );
+}
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang={LOCALE} className={font.variable}>
       <body>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          <Header />
+          {children}
+        </NextIntlClientProvider>
       </body>
     </html>
   );

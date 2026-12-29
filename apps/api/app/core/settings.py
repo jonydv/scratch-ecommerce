@@ -4,10 +4,10 @@ from enum import StrEnum
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field, SecretStr
+from pydantic import Field, HttpUrl, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-MIN_INTERNAL_TOKEN_LENGTH = 32
+MIN_SECRET_LENGTH = 32
 
 API_DIR = Path(__file__).resolve().parents[2]
 ENV_FILE_NAME = ".env"
@@ -30,7 +30,13 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=_env_files(), extra="ignore")
 
     app_env: AppEnv
-    internal_api_token: SecretStr = Field(min_length=MIN_INTERNAL_TOKEN_LENGTH)
+    internal_api_token: SecretStr = Field(min_length=MIN_SECRET_LENGTH)
+    session_secret: SecretStr = Field(min_length=MIN_SECRET_LENGTH)
+    database_url: SecretStr
+    site_url: HttpUrl
+    smtp_host: str
+    smtp_port: int
+    email_from: str
 
 
 @lru_cache

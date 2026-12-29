@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { parseEnv } from "./env";
 
-const valid = { APP_ENV: "local", NEXT_PUBLIC_SITE_URL: "http://localhost:3000" };
+const valid = {
+  APP_ENV: "local",
+  NEXT_PUBLIC_SITE_URL: "http://localhost:3000",
+  API_BASE_URL: "http://localhost:8100",
+  INTERNAL_API_TOKEN: "x".repeat(32),
+};
 
 describe("parseEnv", () => {
   it("accepts a complete environment", () => {
@@ -9,7 +14,7 @@ describe("parseEnv", () => {
   });
 
   it("names every missing variable", () => {
-    expect(() => parseEnv({})).toThrow("APP_ENV, NEXT_PUBLIC_SITE_URL");
+    expect(() => parseEnv({})).toThrow(Object.keys(valid).join(", "));
   });
 
   it("rejects a value outside the allowed list without echoing it", () => {

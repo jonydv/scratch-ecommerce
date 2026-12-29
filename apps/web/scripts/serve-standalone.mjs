@@ -10,6 +10,9 @@ const envFile = `${root}../../.env`;
 if (existsSync(envFile)) process.loadEnvFile(envFile);
 process.env.APP_ENV ??= "local";
 process.env.NEXT_PUBLIC_SITE_URL ??= "http://localhost:3100";
+// The pages measured here do not call the API.
+process.env.API_BASE_URL ??= "http://localhost:8100";
+process.env.INTERNAL_API_TOKEN ??= "x".repeat(32);
 process.env.PORT = "3100";
 process.env.HOSTNAME = "127.0.0.1";
 
