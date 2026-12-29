@@ -25,6 +25,8 @@ ISSUERS = ("https://accounts.google.com", "accounts.google.com")
 SCOPES = "openid email profile"
 ALGORITHM = "RS256"
 TIMEOUT_SECONDS = 10
+# Our clock and Google's are never exactly equal: a token issued "in a second" is still valid.
+CLOCK_SKEW_SECONDS = 60
 
 
 @dataclass(frozen=True)
@@ -98,6 +100,7 @@ class GoogleClient:
                 key.key,
                 algorithms=[ALGORITHM],
                 audience=self._client_id,
+                leeway=CLOCK_SKEW_SECONDS,
                 options={"require": ["exp", "iat", "iss", "aud", "sub"]},
             )
         except jwt.PyJWTError as error:

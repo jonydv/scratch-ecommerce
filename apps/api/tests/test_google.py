@@ -44,6 +44,12 @@ def id_token(key: rsa.RSAPrivateKey = KEY, **changes: object) -> str:
     return jwt.encode(claims, key, algorithm="RS256")
 
 
+def test_a_small_clock_difference_is_tolerated() -> None:
+    ahead = datetime.now(UTC) + timedelta(seconds=30)
+
+    assert real_client().verify(id_token(iat=ahead, nbf=ahead), nonce="nonce")
+
+
 def test_a_genuine_id_token_is_accepted() -> None:
     identity = real_client().verify(id_token(), nonce="nonce")
 
@@ -56,7 +62,7 @@ def test_a_genuine_id_token_is_accepted() -> None:
         id_token(aud="someone-else"),
         id_token(iss="https://evil.example"),
         id_token(nonce="another"),
-        id_token(exp=datetime.now(UTC) - timedelta(minutes=1)),
+        id_token(exp=datetime.now(UTC) - timedelta(minutes=2)),
         id_token(key=rsa.generate_private_key(public_exponent=65537, key_size=2048)),
         "not-a-token",
     ],
