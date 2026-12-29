@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Alert } from "@/components/ui/alert";
 import { TextLink } from "@/components/ui/link";
 import { Pagination } from "@/components/ui/pagination";
+import { PhotoPlaceholder } from "@/features/catalog/photo-placeholder";
 import { requireStaff } from "@/features/staff/current";
 import { Panel } from "@/features/staff/panel";
 import { STAFF_ROUTES } from "@/features/staff/routes";
@@ -35,14 +37,29 @@ async function Products({ searchParams }: Pick<Props, "searchParams">) {
       {data.items.length === 0 && <p>{t("products.empty")}</p>}
       <ul className="flex flex-col divide-y divide-divider">
         {data.items.map((product) => (
-          <li key={product.id} className="flex flex-col gap-1 py-3">
-            <TextLink href={STAFF_ROUTES.product(product.id)} prefetch={false}>
-              {product.name}
-            </TextLink>
-            <p className="text-sm text-text-muted">
-              {t(`status.${product.status}`)} ·{" "}
-              {t("products.variants", { count: product.variant_count })}
-            </p>
+          <li key={product.id} className="flex items-center gap-4 py-3">
+            {product.image_key ? (
+              // Decorative: the name of the product is right beside it.
+              <Image
+                src={`/media/${product.image_key}`}
+                alt=""
+                width={64}
+                height={64}
+                unoptimized
+                className="size-16 shrink-0 rounded-md border border-divider object-contain"
+              />
+            ) : (
+              <PhotoPlaceholder className="size-16 shrink-0" />
+            )}
+            <div className="flex flex-col gap-1">
+              <TextLink href={STAFF_ROUTES.product(product.id)} prefetch={false}>
+                {product.name}
+              </TextLink>
+              <p className="text-sm text-text-muted">
+                {t(`status.${product.status}`)} ·{" "}
+                {t("products.variants", { count: product.variant_count })}
+              </p>
+            </div>
           </li>
         ))}
       </ul>

@@ -17,8 +17,6 @@ class MissingItem(StrEnum):
     PRICE = "price"
     STOCK = "stock"
     PACKAGE = "package"
-    PHOTOS = "photos"
-    COLOR_PHOTOS = "color_photos"
 
 
 class CatalogAction(StrEnum):

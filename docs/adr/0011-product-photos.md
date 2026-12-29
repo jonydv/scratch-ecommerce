@@ -12,6 +12,7 @@ The plan keeps photos in Cloudflare R2. Enabling R2 needs a payment method, and 
 - The API keeps photos behind a small storage interface. For now its only implementation is a folder (`MEDIA_DIR`), a Docker volume with `docker compose`.
 - Each upload is re-encoded to WebP, at most 1600 px per side, which also drops location and camera data.
 - The web app serves them at `/media/...`, because the browser talks only to Next.js.
+- Photos are not required to publish: a placeholder stands in for them. The plan asked for three; this was changed after the first real use of the backoffice.
 - Outside local development, uploading fails: the disk of a container is lost on every restart.
 
 ## Consequences

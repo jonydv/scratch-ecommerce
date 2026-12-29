@@ -61,10 +61,6 @@ class Staff:
         files = {"file": ("photo.jpg", content or picture(), "image/jpeg")}
         return self.client.post(url, files=files, data={"color": color}, headers=self.headers)
 
-    def photos(self, product: dict[str, Any], color: str = "") -> None:
-        for _ in range(3):
-            self.photo(product, color=color)
-
     def status(self, product: dict[str, Any], status: str) -> Any:
         return self.call("PUT", f"/products/{product['id']}/status", {"status": status})
 
@@ -135,7 +131,6 @@ def test_publishing_says_what_is_missing(admin: Staff) -> None:
         "price",
         "stock",
         "package",
-        "photos",
     ]
     assert admin.status(product, "published").json()["code"] == "PRODUCT_INCOMPLETE"
 
@@ -144,7 +139,6 @@ def test_a_complete_product_is_published_and_stays_complete(admin: Staff) -> Non
     product = admin.product(category_id=admin.category(), description="Cerámica.")
     admin.variant(product)
     admin.stock(product, 0)
-    admin.photos(product)
 
     assert admin.status(product, "published").status_code == HTTPStatus.NO_CONTENT
     emptied = {"name": "Taza Sierra", "category_id": product["category_id"], "description": ""}
@@ -252,29 +246,26 @@ def test_unacceptable_files_are_rejected(admin: Staff, content: bytes) -> None:
     assert admin.read(product["id"])["images"] == []
 
 
-def test_each_colour_needs_its_photo(admin: Staff) -> None:
-    product = admin.product(options=[{"name": "Color", "values": ["Negro", "Blanco"]}])
-    admin.photos(product, color="Negro")
+def test_a_photo_belongs_to_a_colour_of_the_product(admin: Staff) -> None:
+    product = admin.product(options=[{"name": "Color", "values": ["Negro"]}])
 
-    assert "color_photos" in admin.read(product["id"])["missing"]
     assert admin.photo(product, color="Verde").status_code == HTTPStatus.NOT_FOUND
-
-    admin.photo(product, color="Blanco")
-    assert "color_photos" not in admin.read(product["id"])["missing"]
+    assert admin.photo(product, color="Negro").status_code == HTTPStatus.CREATED
 
 
-def test_a_published_product_keeps_its_photos(admin: Staff) -> None:
+def test_photos_are_not_needed_to_publish(admin: Staff) -> None:
     product = admin.product(category_id=admin.category(), description="Cerámica.")
     admin.variant(product)
     admin.stock(product, 1)
-    admin.photos(product)
+    admin.photo(product)
     admin.status(product, "published")
-    first = admin.read(product["id"])["images"][0]
-    path = f"/products/{product['id']}/images/{first['id']}"
+    [photo] = admin.read(product["id"])["images"]
+    [listed] = admin.call("GET", "/products").json()["items"]
+    assert listed["image_key"] == photo["key"]
 
-    assert admin.call("DELETE", path).json()["code"] == "PRODUCT_INCOMPLETE"
-    admin.status(product, "draft")
-    assert admin.call("DELETE", path).status_code == HTTPStatus.NO_CONTENT
+    removed = admin.call("DELETE", f"/products/{product['id']}/images/{photo['id']}")
 
-    gone = admin.client.get(f"{API_PREFIX}/media/{first['key']}")
+    assert removed.status_code == HTTPStatus.NO_CONTENT
+    assert admin.read(product["id"])["status"] == "published"
+    gone = admin.client.get(f"{API_PREFIX}/media/{photo['key']}")
     assert gone.status_code == HTTPStatus.NOT_FOUND

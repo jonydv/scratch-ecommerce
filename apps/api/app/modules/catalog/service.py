@@ -20,7 +20,6 @@ from app.modules.catalog.constants import (
     COLOR_OPTION_NAME,
     MAX_PRODUCT_PHOTOS,
     MAX_SKU_LENGTH,
-    MIN_PRODUCT_PHOTOS,
     PAGE_SIZE,
 )
 from app.modules.catalog.enums import CatalogAction, MissingItem, ProductStatus
@@ -179,13 +178,13 @@ def _images(db: Session, product_id: UUID) -> list[ProductImage]:
     return list(db.scalars(query.order_by(ProductImage.id)))
 
 
-def _color_option(product: Product) -> tuple[str, list[str]]:
-    """Name and values of the colour option. No values when the product has none."""
+def _colors(product: Product) -> list[str]:
+    """Values of the colour option. None when the product has no such option."""
     for option in product.options:
-        name, values = str(option["name"]), option["values"]
-        if name.casefold() == COLOR_OPTION_NAME and isinstance(values, list):
-            return name, [str(value) for value in values]
-    return "", []
+        values = option["values"]
+        if str(option["name"]).casefold() == COLOR_OPTION_NAME and isinstance(values, list):
+            return [str(value) for value in values]
+    return []
 
 
 def _missing(db: Session, product: Product) -> list[MissingItem]:
@@ -193,9 +192,6 @@ def _missing(db: Session, product: Product) -> list[MissingItem]:
     category = db.get(Category, product.category_id) if product.category_id else None
     active = [variant for variant in _variants(db, product.id) if variant.is_active]
     ids = [variant.id for variant in active]
-    photos = _images(db, product.id)
-    color_name, _ = _color_option(product)
-    colors = {variant.option_values[color_name] for variant in active if color_name}
     checks = {
         MissingItem.CATEGORY: category is None,
         MissingItem.DESCRIPTION: not product.description,
@@ -207,8 +203,6 @@ def _missing(db: Session, product: Product) -> list[MissingItem]:
         MissingItem.PACKAGE: any(
             getattr(variant, field) is None for variant in active for field in PACKAGE_FIELDS
         ),
-        MissingItem.PHOTOS: len(photos) < MIN_PRODUCT_PHOTOS,
-        MissingItem.COLOR_PHOTOS: not colors <= {photo.color for photo in photos},
     }
     return [item for item, is_missing in checks.items() if is_missing]
 
@@ -276,8 +270,19 @@ def list_products(
     if before:
         query = query.where(Product.id < before)
     rows = db.execute(query).all()
+    first: dict[UUID, str] = {}
+    ids = [p.id for p, _ in rows]
+    photos = select(ProductImage).where(ProductImage.product_id.in_(ids)).order_by(ProductImage.id)
+    for photo in db.scalars(photos):
+        first.setdefault(photo.product_id, image_key(photo.product_id, photo.id))
     items = [
-        ProductSummaryOut(id=p.id, name=p.name, status=ProductStatus(p.status), variant_count=count)
+        ProductSummaryOut(
+            id=p.id,
+            name=p.name,
+            status=ProductStatus(p.status),
+            variant_count=count,
+            image_key=first.get(p.id),
+        )
         for p, count in rows[:PAGE_SIZE]
     ]
     return items, len(rows) > PAGE_SIZE
@@ -374,7 +379,7 @@ def set_status(db: Session, actor: Actor, product_id: UUID, status: ProductStatu
 def add_image(db: Session, actor: Actor, product_id: UUID, upload: bytes, color: str) -> UUID:
     require(actor, Permission.EDIT_CATALOG)
     product = _locked_product(db, product_id)
-    if color and color not in _color_option(product)[1]:
+    if color and color not in _colors(product):
         raise _not_found()
     if len(_images(db, product_id)) >= MAX_PRODUCT_PHOTOS:
         raise _conflict(ErrorCode.TOO_MANY_IMAGES, "The product has too many photos")
@@ -399,12 +404,11 @@ def add_image(db: Session, actor: Actor, product_id: UUID, upload: bytes, color:
 
 def remove_image(db: Session, actor: Actor, product_id: UUID, image_id: UUID) -> None:
     require(actor, Permission.EDIT_CATALOG)
-    product = _locked_product(db, product_id)
+    _locked_product(db, product_id)
     image = db.get(ProductImage, image_id)
     if image is None or image.product_id != product_id:
         raise _not_found()
     db.delete(image)
-    _keep_complete(db, product)
     audit.record(
         db,
         action=CatalogAction.PHOTO_REMOVED,

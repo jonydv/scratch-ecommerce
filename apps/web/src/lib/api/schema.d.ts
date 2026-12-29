@@ -849,15 +849,7 @@ export interface components {
      * @enum {string}
      */
     MissingItem:
-      | "category"
-      | "description"
-      | "size_guide"
-      | "active_variant"
-      | "price"
-      | "stock"
-      | "package"
-      | "photos"
-      | "color_photos";
+      "category" | "description" | "size_guide" | "active_variant" | "price" | "stock" | "package";
     /**
      * MovementReason
      * @description Why the stock changed. Sales and returns get their own reasons with orders.
@@ -995,6 +987,8 @@ export interface components {
        * Format: uuid
        */
       id: string;
+      /** Image Key */
+      image_key: string | null;
       /** Name */
       name: string;
       status: components["schemas"]["ProductStatus"];

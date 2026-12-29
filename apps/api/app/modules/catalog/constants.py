@@ -7,7 +7,6 @@ PAGE_SIZE = 25
 
 # The option whose values need their own photo.
 COLOR_OPTION_NAME = "color"
-MIN_PRODUCT_PHOTOS = 3
 MAX_PRODUCT_PHOTOS = 20
 MAX_UPLOAD_BYTES = 8 * 1024 * 1024
 MAX_IMAGE_PIXELS = 40_000_000

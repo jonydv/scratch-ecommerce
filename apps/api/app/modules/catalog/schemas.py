@@ -140,6 +140,7 @@ class ProductSummaryOut(BaseModel):
     name: str
     status: ProductStatus
     variant_count: int
+    image_key: str | None
 
 
 class ProductPageOut(BaseModel):

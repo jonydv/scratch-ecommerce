@@ -58,9 +58,10 @@ Una sola persona puede operar la tienda al principio, con una rutina fija y un t
 1. Nombre, categoría y descripción.
 2. Opciones y variantes, o producto único.
 3. SKU, precio y stock de cada variante.
-4. Al menos tres fotos, y una por color si hay colores.
-5. Guía de talles en indumentaria y calzado.
-6. Peso y medidas del paquete.
+4. Guía de talles en indumentaria y calzado.
+5. Peso y medidas del paquete.
+
+Las fotos no son obligatorias: sin fotos se muestra una imagen de reemplazo. Se recomiendan al menos tres, y una por color si hay colores.
 
 El producto se guarda como borrador hasta completar la lista. Para cargas grandes hay una importación por planilla, que muestra los errores antes de aplicar cambios.
 
