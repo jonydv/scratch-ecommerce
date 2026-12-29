@@ -3,6 +3,15 @@
     "name": "Tienda del Corredor",
     "description": "Tienda online con reparto propio en la Costa de los Comechingones."
   },
+  "ui": {
+    "loading": "Cargando",
+    "close": "Cerrar",
+    "pagination": {
+      "label": "Paginación",
+      "previous": "Anterior",
+      "next": "Siguiente"
+    }
+  },
   "home": {
     "comingSoon": "Estamos preparando la tienda."
   },
