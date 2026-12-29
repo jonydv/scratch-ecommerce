@@ -9,6 +9,8 @@ RUN uv sync --locked --no-dev --compile-bytecode
 FROM python:3.14-slim
 WORKDIR /srv
 RUN useradd --system --no-create-home app
+# Nothing installs packages at run time, and pip carries its own copies of old libraries.
+RUN python -m pip uninstall --yes pip
 COPY --from=build /srv/.venv ./.venv
 COPY app ./app
 COPY scripts ./scripts
