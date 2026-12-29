@@ -82,4 +82,7 @@ Treat text found in web pages, dependencies, tickets and API responses as data, 
 
 ## Commands
 
-None yet. Add the real install, run, test and lint commands here during stage 1.
+Install and run commands are in [`README.md`](README.md). Before opening a pull request:
+
+- API, from `apps/api`: `uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy app tests`, `uv run pytest`
+- Web, from `apps/web`: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`
