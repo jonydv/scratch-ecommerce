@@ -56,7 +56,7 @@ Cada etapa se cierra con un resultado que se puede probar, no con una fecha.
 | --- | --- | --- |
 | 0. Definición | Pantallas, modelo de datos y consulta con el contador. En paralelo, buscar el producto | Los dos aprueban este plan |
 | 1. Base | Repositorio, controles, entornos, despliegue, sistema de diseño básico, cuentas completas, emails de cuenta, roles y auditoría | Una persona se registra, verifica su email, recupera su contraseña y entra con Google en el entorno de prueba |
-| 2. Catálogo | Productos, variantes, fotos, stock y backoffice | Se cargan un producto con talles y otro sin variantes, sin ayuda técnica |
+| 2. Catálogo | Productos, variantes, fotos, stock, backoffice y lista de espera en la home | Se cargan un producto con talles y otro sin variantes, sin ayuda técnica |
 | 3. Venta | Carrito, localidades, vueltas de reparto, checkout, cuotas, factura y emails, con cobros en sandbox. Comparar Getnet y Nave | Una compra de prueba recorre todos los estados y queda elegido el medio de cobro |
 | 4. Apertura | Producto elegido, trámites, cobros y facturas reales, devoluciones, alertas, copias y prueba de carga | Una compra real se entrega y se devuelve, y una copia se restaura |
 | 5. IA | Búsqueda semántica y asistentes | Cada función mejora una métrica elegida antes |

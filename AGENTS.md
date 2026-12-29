@@ -4,7 +4,7 @@ Rules for every AI agent and developer working in this repository. The full plan
 
 ## Current status
 
-Planning. **There is no code yet. Do not scaffold or write code until a person explicitly starts stage 1.** Stages are listed in `docs/plan/01-overview.md`.
+The plan is approved and **stage 1 (foundation) is in progress**. Stages are listed in `docs/plan/01-overview.md`; do not start a later stage without a person's go-ahead. Decisions taken after the plan are in `docs/adr/`.
 
 ## Project
 

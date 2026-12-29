@@ -7,7 +7,7 @@ language: es-AR
 
 # Plan de la tienda online
 
-Una sola tienda para Argentina, con Next.js al frente y FastAPI atrás. Este plan define alcance, tecnología y reglas. Todavía no hay código.
+Una sola tienda para Argentina, con Next.js al frente y FastAPI atrás. Este plan define alcance, tecnología y reglas. Está aprobado y la etapa 1 está en curso. Las decisiones posteriores quedan en [docs/adr](../adr/).
 
 ## Qué leer
 

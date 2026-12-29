@@ -64,7 +64,7 @@ Los cupones, los “2x1” y las promociones bancarias quedan para después.
 
 **Páginas informativas:** quiénes somos, envíos, cambios y devoluciones, preguntas frecuentes, contacto, términos y privacidad.
 
-**Mientras no haya producto**, la misma home funciona como página de lista de espera, con un formulario de email.
+**Mientras no haya producto**, la misma home funciona como página de lista de espera, con un formulario de email. Se construye en la etapa 2; no es parte de la etapa 1.
 
 ### Pantallas
 

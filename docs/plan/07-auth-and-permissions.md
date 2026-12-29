@@ -28,7 +28,7 @@ El login con Google usa OpenID Connect (OIDC), que funciona sobre OAuth 2.0. OAu
 - Si ya existe una cuenta con contraseña, Google se vincula solo si informa el email como verificado y la persona confirma con su contraseña.
 - Solo se piden los permisos `openid`, `email` y `profile`.
 - Las sesiones se pueden cerrar desde el servidor. Nada se guarda en `localStorage`.
-- El equipo interno entra por una ruta separada, con segundo factor obligatorio. Registrarse nunca da acceso al backoffice.
+- El equipo interno entra por una ruta separada, con segundo factor obligatorio: un código de un solo uso enviado por email. Registrarse nunca da acceso al backoffice.
 
 ## Flujos de la cuenta
 
@@ -64,4 +64,4 @@ La recuperación sigue las [recomendaciones de OWASP](https://cheatsheetseries.o
 | `finance` | Reembolsar hasta un tope y conciliar | Gestionar usuarios |
 | `admin` | Gestionar usuarios y configuración | Modificar la auditoría |
 
-Una persona puede tener varios roles. Para empezar alcanzan dos: `admin` para el dueño y `store_manager` para quien opera la tienda. Los demás se usan cuando el equipo crezca.
+Una persona puede tener varios roles. Al inicio son dos personas y las dos tienen `admin`. `store_manager` queda definido para la primera persona empleada que opere la tienda; los demás se usan cuando el equipo crezca.

@@ -158,7 +158,7 @@ Los cupones, los “2x1” y las promociones bancarias quedan para después.
 
 **Páginas informativas:** quiénes somos, envíos, cambios y devoluciones, preguntas frecuentes, contacto, términos y privacidad.
 
-**Mientras no haya producto**, la misma home funciona como página de lista de espera, con un formulario de email.
+**Mientras no haya producto**, la misma home funciona como página de lista de espera, con un formulario de email. Se construye en la etapa 2; no es parte de la etapa 1.
 
 ### Pantallas
 
@@ -363,7 +363,7 @@ El login con Google usa OpenID Connect (OIDC), que funciona sobre OAuth 2.0. OAu
 - Si ya existe una cuenta con contraseña, Google se vincula solo si informa el email como verificado y la persona confirma con su contraseña.
 - Solo se piden los permisos `openid`, `email` y `profile`.
 - Las sesiones se pueden cerrar desde el servidor. Nada se guarda en `localStorage`.
-- El equipo interno entra por una ruta separada, con segundo factor obligatorio. Registrarse nunca da acceso al backoffice.
+- El equipo interno entra por una ruta separada, con segundo factor obligatorio: un código de un solo uso enviado por email. Registrarse nunca da acceso al backoffice.
 
 ### Flujos de la cuenta
 
@@ -399,7 +399,7 @@ La recuperación sigue las [recomendaciones de OWASP](https://cheatsheetseries.o
 | `finance` | Reembolsar hasta un tope y conciliar | Gestionar usuarios |
 | `admin` | Gestionar usuarios y configuración | Modificar la auditoría |
 
-Una persona puede tener varios roles. Para empezar alcanzan dos: `admin` para el dueño y `store_manager` para quien opera la tienda. Los demás se usan cuando el equipo crezca.
+Una persona puede tener varios roles. Al inicio son dos personas y las dos tienen `admin`. `store_manager` queda definido para la primera persona empleada que opere la tienda; los demás se usan cuando el equipo crezca.
 
 ## Emails
 
@@ -624,7 +624,7 @@ Cada etapa se cierra con un resultado que se puede probar, no con una fecha.
 | --- | --- | --- |
 | 0. Definición | Pantallas, modelo de datos y consulta con el contador. En paralelo, buscar el producto | Los dos aprueban este plan |
 | 1. Base | Repositorio, controles, entornos, despliegue, sistema de diseño básico, cuentas completas, emails de cuenta, roles y auditoría | Una persona se registra, verifica su email, recupera su contraseña y entra con Google en el entorno de prueba |
-| 2. Catálogo | Productos, variantes, fotos, stock y backoffice | Se cargan un producto con talles y otro sin variantes, sin ayuda técnica |
+| 2. Catálogo | Productos, variantes, fotos, stock, backoffice y lista de espera en la home | Se cargan un producto con talles y otro sin variantes, sin ayuda técnica |
 | 3. Venta | Carrito, localidades, vueltas de reparto, checkout, cuotas, factura y emails, con cobros en sandbox. Comparar Getnet y Nave | Una compra de prueba recorre todos los estados y queda elegido el medio de cobro |
 | 4. Apertura | Producto elegido, trámites, cobros y facturas reales, devoluciones, alertas, copias y prueba de carga | Una compra real se entrega y se devuelve, y una copia se restaura |
 | 5. IA | Búsqueda semántica y asistentes | Cada función mejora una métrica elegida antes |
