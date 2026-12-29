@@ -11,6 +11,10 @@ RUN pnpm build
 
 FROM node:24-alpine
 WORKDIR /srv
+# Security fixes published after the base image, and no package managers: the server only needs node.
+RUN apk upgrade --no-cache \
+  && rm -rf /usr/local/lib/node_modules /opt/yarn-* \
+  && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=8080
 COPY --from=build --chown=node:node /srv/.next/standalone ./
 COPY --from=build --chown=node:node /srv/.next/static ./.next/static
