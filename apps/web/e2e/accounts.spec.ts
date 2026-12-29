@@ -1,29 +1,5 @@
-import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
-
-const MAILBOX = "http://localhost:8025/api/v1";
-const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
-
-async function expectAccessible(page: Page) {
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
-  expect(violations).toEqual([]);
-}
-
-/** Waits for an email to arrive and returns the link inside it. */
-async function linkFromEmail(page: Page, to: string, subject: string): Promise<string> {
-  const query = encodeURIComponent(`to:${to} subject:"${subject}"`);
-  let id = "";
-  await expect
-    .poll(async () => {
-      const found = await (await page.request.get(`${MAILBOX}/search?query=${query}`)).json();
-      id = found.messages[0]?.ID ?? "";
-      return id;
-    })
-    .not.toBe("");
-  const message = await (await page.request.get(`${MAILBOX}/message/${id}`)).json();
-  return message.Text.match(/https?:\/\/\S+/)[0];
-}
+import { expect, test } from "@playwright/test";
+import { expectAccessible, linkFromEmail } from "./helpers";
 
 test("register, verify, sign in, and recover the password", async ({ page }) => {
   const email = `prueba-${Date.now()}@example.com`;

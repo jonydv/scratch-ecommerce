@@ -1,12 +1,10 @@
 """HTTP only: reads the request, calls the service, shapes the response."""
 
 from http import HTTPStatus
-from typing import Annotated
 
-from fastapi import APIRouter, Depends, Header
-from sqlalchemy.orm import Session
+from fastapi import APIRouter
 
-from app.core.database import get_db
+from app.dependencies import Current, Db
 from app.modules.auth import service
 from app.modules.auth.schemas import (
     CurrentUserOut,
@@ -20,20 +18,7 @@ from app.modules.auth.schemas import (
 )
 from app.modules.customers import service as customers
 
-SESSION_HEADER = "x-session-token"
-
 router = APIRouter(tags=["auth"])
-
-Db = Annotated[Session, Depends(get_db)]
-
-
-def current_session(
-    db: Db, token: Annotated[str, Header(alias=SESSION_HEADER)] = ""
-) -> service.CurrentSession:
-    return service.authenticate(db, token)
-
-
-Current = Annotated[service.CurrentSession, Depends(current_session)]
 
 
 @router.post("/auth/registrations", status_code=HTTPStatus.ACCEPTED)

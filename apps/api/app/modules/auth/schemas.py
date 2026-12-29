@@ -1,7 +1,11 @@
 from datetime import datetime
 from typing import Annotated
+from uuid import UUID
 
 from pydantic import BaseModel, EmailStr, Field, StringConstraints
+
+from app.core.permissions import Permission, Role
+from app.modules.auth.constants import STAFF_CODE_DIGITS
 
 # Bounds the work of hashing; the real policy is checked by the service.
 MAX_SUBMITTED_PASSWORD_LENGTH = 1024
@@ -52,3 +56,37 @@ class SessionOut(BaseModel):
 class CurrentUserOut(BaseModel):
     email: str
     full_name: str
+
+
+class ChallengeOut(BaseModel):
+    challenge_id: UUID
+
+
+class CodeIn(BaseModel):
+    challenge_id: UUID
+    code: Annotated[str, Field(pattern=rf"^\d{{{STAFF_CODE_DIGITS}}}$")]
+
+
+class RolesIn(BaseModel):
+    roles: list[Role]
+
+
+class StaffUserOut(BaseModel):
+    id: UUID
+    email: str
+    full_name: str
+    roles: list[Role]
+    permissions: list[Permission]
+
+
+class AccountOut(BaseModel):
+    id: UUID
+    email: str
+    full_name: str
+    email_verified: bool
+    roles: list[Role]
+
+
+class AccountPageOut(BaseModel):
+    items: list[AccountOut]
+    next_cursor: UUID | None

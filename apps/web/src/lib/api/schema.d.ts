@@ -140,6 +140,125 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/staff/audit-entries": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Audit Entries */
+    get: operations["list_audit_entries_api_v1_staff_audit_entries_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/auth/challenges": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Start Sign In */
+    post: operations["start_sign_in_api_v1_staff_auth_challenges_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/auth/sessions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Finish Sign In */
+    post: operations["finish_sign_in_api_v1_staff_auth_sessions_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/auth/sessions/current": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Log Out */
+    delete: operations["log_out_api_v1_staff_auth_sessions_current_delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/me": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Staff User */
+    get: operations["read_staff_user_api_v1_staff_me_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/users": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Users */
+    get: operations["list_users_api_v1_staff_users_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/users/{user_id}/roles": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Set Roles */
+    put: operations["set_roles_api_v1_staff_users__user_id__roles_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/users/me": {
     parameters: {
       query?: never;
@@ -178,6 +297,94 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /** AccountOut */
+    AccountOut: {
+      /** Email */
+      email: string;
+      /** Email Verified */
+      email_verified: boolean;
+      /** Full Name */
+      full_name: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Roles */
+      roles: components["schemas"]["Role"][];
+    };
+    /** AccountPageOut */
+    AccountPageOut: {
+      /** Items */
+      items: components["schemas"]["AccountOut"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+    };
+    /**
+     * ActorType
+     * @enum {string}
+     */
+    ActorType: "person" | "system" | "agent";
+    /** AuditEntryOut */
+    AuditEntryOut: {
+      /** Action */
+      action: string;
+      /** Actor Id */
+      actor_id: string | null;
+      actor_type: components["schemas"]["ActorType"];
+      /** After */
+      after: {
+        [key: string]: unknown;
+      } | null;
+      /** Before */
+      before: {
+        [key: string]: unknown;
+      } | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Entity Id
+       * Format: uuid
+       */
+      entity_id: string;
+      /** Entity Type */
+      entity_type: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Trace Id */
+      trace_id: string | null;
+    };
+    /** AuditPageOut */
+    AuditPageOut: {
+      /** Items */
+      items: components["schemas"]["AuditEntryOut"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+    };
+    /** ChallengeOut */
+    ChallengeOut: {
+      /**
+       * Challenge Id
+       * Format: uuid
+       */
+      challenge_id: string;
+    };
+    /** CodeIn */
+    CodeIn: {
+      /**
+       * Challenge Id
+       * Format: uuid
+       */
+      challenge_id: string;
+      /** Code */
+      code: string;
+    };
     /** CurrentUserOut */
     CurrentUserOut: {
       /** Email */
@@ -208,6 +415,9 @@ export interface components {
       | "TOO_MANY_ATTEMPTS"
       | "INVALID_OR_EXPIRED_LINK"
       | "SESSION_EXPIRED"
+      | "FORBIDDEN"
+      | "INVALID_CODE"
+      | "CANNOT_REMOVE_OWN_ADMIN"
       | "PASSWORD_TOO_SHORT"
       | "PASSWORD_TOO_LONG"
       | "PASSWORD_BREACHED";
@@ -251,6 +461,11 @@ export interface components {
       /** Token */
       token: string;
     };
+    /**
+     * Permission
+     * @enum {string}
+     */
+    Permission: "access_backoffice" | "manage_users" | "view_audit";
     /** RegistrationIn */
     RegistrationIn: {
       /**
@@ -263,6 +478,17 @@ export interface components {
       /** Password */
       password: string;
     };
+    /**
+     * Role
+     * @description Staff roles. Every account is a customer, so that one is not stored.
+     * @enum {string}
+     */
+    Role: "support" | "warehouse" | "catalog_manager" | "store_manager" | "finance" | "admin";
+    /** RolesIn */
+    RolesIn: {
+      /** Roles */
+      roles: components["schemas"]["Role"][];
+    };
     /** SessionOut */
     SessionOut: {
       /**
@@ -272,6 +498,22 @@ export interface components {
       expires_at: string;
       /** Token */
       token: string;
+    };
+    /** StaffUserOut */
+    StaffUserOut: {
+      /** Email */
+      email: string;
+      /** Full Name */
+      full_name: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Permissions */
+      permissions: components["schemas"]["Permission"][];
+      /** Roles */
+      roles: components["schemas"]["Role"][];
     };
     /** TokenIn */
     TokenIn: {
@@ -533,6 +775,233 @@ export interface operations {
         content: {
           "application/json": unknown;
         };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  list_audit_entries_api_v1_staff_audit_entries_get: {
+    parameters: {
+      query?: {
+        before?: string | null;
+      };
+      header?: {
+        "x-session-token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AuditPageOut"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  start_sign_in_api_v1_staff_auth_challenges_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["LoginIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ChallengeOut"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  finish_sign_in_api_v1_staff_auth_sessions_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CodeIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SessionOut"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  log_out_api_v1_staff_auth_sessions_current_delete: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  read_staff_user_api_v1_staff_me_get: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StaffUserOut"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  list_users_api_v1_staff_users_get: {
+    parameters: {
+      query?: {
+        before?: string | null;
+      };
+      header?: {
+        "x-session-token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AccountPageOut"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  set_roles_api_v1_staff_users__user_id__roles_put: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path: {
+        user_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RolesIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Client Error */
       "4XX": {

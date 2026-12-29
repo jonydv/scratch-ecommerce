@@ -80,7 +80,10 @@
     "SESSION_EXPIRED": "Tu sesión venció. Ingresá de nuevo.",
     "PASSWORD_TOO_SHORT": "La contraseña necesita al menos 12 caracteres.",
     "PASSWORD_TOO_LONG": "La contraseña puede tener hasta 128 caracteres.",
-    "PASSWORD_BREACHED": "Esa contraseña apareció en filtraciones conocidas. Elegí otra."
+    "PASSWORD_BREACHED": "Esa contraseña apareció en filtraciones conocidas. Elegí otra.",
+    "FORBIDDEN": "No tenés permiso para hacer esto.",
+    "INVALID_CODE": "El código no es correcto o ya venció.",
+    "CANNOT_REMOVE_OWN_ADMIN": "Tu rol de administración lo tiene que quitar otra persona administradora."
   },
   "home": {
     "comingSoon": "Estamos preparando la tienda."
@@ -88,5 +91,52 @@
   "notFound": {
     "title": "No encontramos esta página",
     "backHome": "Volver al inicio"
+  },
+  "staff": {
+    "navLabel": "Backoffice",
+    "signIn": {
+      "title": "Ingreso del equipo",
+      "continue": "Continuar",
+      "code": "Código",
+      "codeHint": "Te lo enviamos por email. Vence en 10 minutos.",
+      "submit": "Ingresar",
+      "restart": "Empezar de nuevo"
+    },
+    "home": {
+      "title": "Backoffice",
+      "signedInAs": "Ingresaste como {name}.",
+      "logout": "Cerrar sesión"
+    },
+    "users": {
+      "title": "Usuarios",
+      "rolesOf": "Roles de {name}",
+      "save": "Guardar roles",
+      "saved": "Roles guardados.",
+      "unverified": "Todavía no confirmó su email, así que no puede tener roles.",
+      "newest": "Ver los más nuevos",
+      "unavailable": "No pudimos mostrar los usuarios. Revisá que tengas permiso."
+    },
+    "roles": {
+      "admin": "Administración",
+      "store_manager": "Encargado de tienda",
+      "catalog_manager": "Catálogo",
+      "warehouse": "Depósito",
+      "support": "Atención",
+      "finance": "Finanzas"
+    },
+    "audit": {
+      "title": "Auditoría",
+      "actor": "Autor: {type} {id}",
+      "actorTypes": {
+        "person": "persona",
+        "system": "sistema",
+        "agent": "agente"
+      },
+      "entity": "Sobre: {type} {id}",
+      "before": "Antes: {value}",
+      "after": "Después: {value}",
+      "newest": "Ver lo más nuevo",
+      "unavailable": "No pudimos mostrar la auditoría. Revisá que tengas permiso."
+    }
   }
 }

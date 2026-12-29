@@ -18,6 +18,7 @@ from app.modules.notifications.templates import render
 
 # Event, its email, and the link it carries. Without a purpose it points to the store.
 EMAILS: dict[AuthEvent, tuple[EmailTemplate, TokenPurpose | None]] = {
+    AuthEvent.STAFF_CODE_REQUESTED: (EmailTemplate.STAFF_CODE, None),
     AuthEvent.VERIFICATION_REQUESTED: (EmailTemplate.VERIFY_EMAIL, TokenPurpose.VERIFY_EMAIL),
     AuthEvent.EMAIL_VERIFIED: (EmailTemplate.WELCOME, None),
     AuthEvent.ALREADY_REGISTERED: (EmailTemplate.ALREADY_REGISTERED, None),
@@ -46,17 +47,19 @@ def send_for_event(db: Session, event: audit.Event) -> None:
     elif message.status == EmailStatus.SENT:
         return
 
-    link = (
-        auth.build_link(purpose, UUID(event.payload["token_id"]))
-        if purpose
-        else str(get_settings().site_url)
-    )
+    link = str(get_settings().site_url)
+    code = ""
+    if purpose:
+        link = auth.build_link(purpose, UUID(event.payload["token_id"]))
+    elif template == EmailTemplate.STAFF_CODE:
+        code = auth.staff_code(UUID(event.payload["challenge_id"]))
     get_email_sender().send(
         render(
             template,
             to=auth.get_email(db, user_id),
             name=customers.get_full_name(db, user_id),
             link=link,
+            code=code,
         )
     )
     message.status = EmailStatus.SENT

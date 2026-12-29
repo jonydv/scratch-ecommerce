@@ -6,7 +6,15 @@ class TokenPurpose(StrEnum):
     RESET_PASSWORD = "reset_password"  # noqa: S105  (a purpose, not a password)
 
 
+class SessionKind(StrEnum):
+    """A customer session never reaches the backoffice, whatever roles the person has."""
+
+    CUSTOMER = "customer"
+    STAFF = "staff"
+
+
 class AuthEvent(StrEnum):
+    STAFF_CODE_REQUESTED = "auth.staff_code_requested"
     VERIFICATION_REQUESTED = "auth.verification_requested"
     EMAIL_VERIFIED = "auth.email_verified"
     ALREADY_REGISTERED = "auth.already_registered"
@@ -15,6 +23,7 @@ class AuthEvent(StrEnum):
 
 
 class AuthAction(StrEnum):
+    ROLES_CHANGED = "user.roles_changed"
     REGISTERED = "user.registered"
     EMAIL_VERIFIED = "user.email_verified"
     LOGGED_IN = "user.logged_in"

@@ -45,6 +45,17 @@ The commands below chain with `&&`. In Windows PowerShell 5.1, run each part on 
 
 PostgreSQL listens on port 5440.
 
+## Backoffice
+
+It is at http://localhost:3000/backoffice. Register an account, confirm its email, and make it the
+first administrator. The sign-in code arrives in the local mailbox.
+
+```sh
+cd apps/api && uv run --env-file ../../.env python -m scripts.grant_role you@example.com admin
+# or, with the apps in Docker:
+docker compose --profile app exec api python -m scripts.grant_role you@example.com admin
+```
+
 ## Check
 
 ```sh

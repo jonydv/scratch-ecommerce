@@ -5,6 +5,7 @@ from sqlalchemy import ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base, TableWithId
+from app.modules.auth.enums import SessionKind
 
 
 class User(TableWithId):
@@ -23,6 +24,7 @@ class UserSession(TableWithId):
     token_digest: Mapped[str] = mapped_column(unique=True)
     expires_at: Mapped[datetime]
     revoked_at: Mapped[datetime | None]
+    kind: Mapped[str] = mapped_column(server_default=SessionKind.CUSTOMER)
 
 
 class AuthToken(TableWithId):
@@ -33,6 +35,24 @@ class AuthToken(TableWithId):
     user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"), index=True)
     purpose: Mapped[str]
     expires_at: Mapped[datetime]
+    used_at: Mapped[datetime | None]
+
+
+class UserRole(Base):
+    __tablename__ = "roles"
+
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    role: Mapped[str] = mapped_column(primary_key=True)
+
+
+class StaffChallenge(TableWithId):
+    """A sign-in waiting for its emailed code. The code is derived from the id."""
+
+    __tablename__ = "staff_challenges"
+
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"), index=True)
+    expires_at: Mapped[datetime]
+    attempts: Mapped[int] = mapped_column(default=0)
     used_at: Mapped[datetime | None]
 
 

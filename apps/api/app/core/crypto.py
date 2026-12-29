@@ -18,6 +18,12 @@ def keyed_digest(value: str) -> str:
     return hmac.new(key, value.encode(), sha256).hexdigest()
 
 
+def numeric_code(purpose: str, identifier: UUID, digits: int) -> str:
+    """A one-time code that can be rebuilt from its id, like the link tokens."""
+    number = int(keyed_digest(f"{purpose}:{identifier.hex}"), 16) % 10**digits
+    return f"{number:0{digits}d}"
+
+
 def sign_id(purpose: str, identifier: UUID) -> str:
     """A link token that can be rebuilt from its id, so it is never stored or queued."""
     return f"{identifier.hex}.{keyed_digest(f'{purpose}:{identifier.hex}')}"

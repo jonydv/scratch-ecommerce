@@ -11,6 +11,7 @@ WORKDIR /srv
 RUN useradd --system --no-create-home app
 COPY --from=build /srv/.venv ./.venv
 COPY app ./app
+COPY scripts ./scripts
 COPY alembic.ini ./
 COPY migrations ./migrations
 USER app
