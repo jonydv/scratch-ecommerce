@@ -111,7 +111,11 @@
     "INVALID_CODE": "El código no es correcto o ya venció.",
     "CANNOT_REMOVE_OWN_ADMIN": "Tu rol de administración lo tiene que quitar otra persona administradora.",
     "STAFF_ACCOUNT_CANNOT_BE_CLOSED": "Esta cuenta tiene roles del equipo. Primero hay que quitarlos.",
-    "GOOGLE_SIGN_IN_FAILED": "No pudimos ingresar con Google. Probá de nuevo o usá tu email y contraseña."
+    "GOOGLE_SIGN_IN_FAILED": "No pudimos ingresar con Google. Probá de nuevo o usá tu email y contraseña.",
+    "PRODUCT_INCOMPLETE": "Faltan datos para que el producto pueda estar publicado.",
+    "INVALID_STATE": "Ese cambio de estado no está permitido.",
+    "DUPLICATE_SKU": "Ya hay otra variante con ese código.",
+    "INSUFFICIENT_STOCK": "No hay stock suficiente para descontar esa cantidad."
   },
   "home": {
     "comingSoon": "Estamos preparando la tienda."

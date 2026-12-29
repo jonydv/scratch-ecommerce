@@ -1,0 +1,142 @@
+from typing import Annotated
+from uuid import UUID
+
+from pydantic import BaseModel, Field, StringConstraints, model_validator
+
+from app.modules.catalog.constants import (
+    MAX_OPTION_VALUES,
+    MAX_OPTIONS,
+    MAX_SKU_LENGTH,
+    MAX_VARIANTS,
+)
+from app.modules.catalog.enums import MissingItem, ProductStatus
+from app.modules.inventory.enums import MovementReason
+
+MAX_PRICE_CENTS = 10**12
+MAX_QUANTITY = 1_000_000
+MAX_MEASURE = 1_000_000
+
+Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+ShortText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=120)]
+LongText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=10_000)]
+OptionValue = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
+Sku = Annotated[
+    str,
+    StringConstraints(
+        strip_whitespace=True,
+        to_upper=True,
+        max_length=MAX_SKU_LENGTH,
+        pattern=r"^[A-Za-z0-9._-]+$",
+    ),
+]
+Measure = Annotated[int, Field(gt=0, le=MAX_MEASURE)]
+
+
+class CategoryIn(BaseModel):
+    name: Name
+    requires_size_guide: bool = False
+
+
+class CategoryOut(BaseModel):
+    id: UUID
+    name: str
+    slug: str
+    requires_size_guide: bool
+
+
+class OptionIn(BaseModel):
+    name: OptionValue
+    values: list[OptionValue] = Field(min_length=1, max_length=MAX_OPTION_VALUES)
+
+
+class OptionOut(BaseModel):
+    name: str
+    values: list[str]
+
+
+class ProductDataIn(BaseModel):
+    name: Name
+    description: LongText = ""
+    brand: ShortText = ""
+    category_id: UUID | None = None
+    size_guide: LongText = ""
+
+
+class ProductIn(ProductDataIn):
+    options: list[OptionIn] = Field(default=[], max_length=MAX_OPTIONS)
+
+    @model_validator(mode="after")
+    def check_options(self) -> ProductIn:
+        names = [option.name.casefold() for option in self.options]
+        combinations = 1
+        for option in self.options:
+            combinations *= len(option.values)
+            if len({value.casefold() for value in option.values}) != len(option.values):
+                raise ValueError("Repeated option value")
+        if len(set(names)) != len(names) or combinations > MAX_VARIANTS:
+            raise ValueError("Repeated option or too many variants")
+        return self
+
+
+class VariantIn(BaseModel):
+    sku: Sku
+    price_cents: Annotated[int, Field(gt=0, le=MAX_PRICE_CENTS)] | None = None
+    barcode: ShortText = ""
+    weight_grams: Measure | None = None
+    length_mm: Measure | None = None
+    width_mm: Measure | None = None
+    height_mm: Measure | None = None
+    is_active: bool = True
+
+
+class StockMovementIn(BaseModel):
+    quantity: Annotated[int, Field(ge=-MAX_QUANTITY, le=MAX_QUANTITY)]
+    reason: MovementReason
+
+
+class StatusIn(BaseModel):
+    status: ProductStatus
+
+
+class VariantOut(BaseModel):
+    id: UUID
+    sku: str
+    option_values: dict[str, str]
+    barcode: str
+    weight_grams: int | None
+    length_mm: int | None
+    width_mm: int | None
+    height_mm: int | None
+    is_active: bool
+    price_cents: int | None
+    stock: int | None
+
+
+class ProductOut(BaseModel):
+    id: UUID
+    name: str
+    slug: str
+    description: str
+    brand: str
+    category_id: UUID | None
+    size_guide: str
+    status: ProductStatus
+    options: list[OptionOut]
+    variants: list[VariantOut]
+    missing: list[MissingItem]
+
+
+class ProductSummaryOut(BaseModel):
+    id: UUID
+    name: str
+    status: ProductStatus
+    variant_count: int
+
+
+class ProductPageOut(BaseModel):
+    items: list[ProductSummaryOut]
+    next_cursor: UUID | None
+
+
+class CreatedOut(BaseModel):
+    id: UUID

@@ -327,6 +327,24 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/staff/categories": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Categories */
+    get: operations["list_categories_api_v1_staff_categories_get"];
+    put?: never;
+    /** Create Category */
+    post: operations["create_category_api_v1_staff_categories_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/staff/me": {
     parameters: {
       query?: never;
@@ -338,6 +356,93 @@ export interface paths {
     get: operations["read_staff_user_api_v1_staff_me_get"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/products": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Products */
+    get: operations["list_products_api_v1_staff_products_get"];
+    put?: never;
+    /** Create Product */
+    post: operations["create_product_api_v1_staff_products_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/products/{product_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Product */
+    get: operations["read_product_api_v1_staff_products__product_id__get"];
+    /** Update Product */
+    put: operations["update_product_api_v1_staff_products__product_id__put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/products/{product_id}/status": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Set Status */
+    put: operations["set_status_api_v1_staff_products__product_id__status_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/products/{product_id}/variants/{variant_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Update Variant */
+    put: operations["update_variant_api_v1_staff_products__product_id__variants__variant_id__put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/products/{product_id}/variants/{variant_id}/stock-movements": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Move Stock */
+    post: operations["move_stock_api_v1_staff_products__product_id__variants__variant_id__stock_movements_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -491,6 +596,30 @@ export interface components {
       /** Next Cursor */
       next_cursor: string | null;
     };
+    /** CategoryIn */
+    CategoryIn: {
+      /** Name */
+      name: string;
+      /**
+       * Requires Size Guide
+       * @default false
+       */
+      requires_size_guide: boolean;
+    };
+    /** CategoryOut */
+    CategoryOut: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+      /** Requires Size Guide */
+      requires_size_guide: boolean;
+      /** Slug */
+      slug: string;
+    };
     /** ChallengeOut */
     ChallengeOut: {
       /**
@@ -508,6 +637,14 @@ export interface components {
       challenge_id: string;
       /** Code */
       code: string;
+    };
+    /** CreatedOut */
+    CreatedOut: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
     };
     /** CurrentUserOut */
     CurrentUserOut: {
@@ -549,6 +686,10 @@ export interface components {
       | "TOO_MANY_ATTEMPTS"
       | "INVALID_OR_EXPIRED_LINK"
       | "SESSION_EXPIRED"
+      | "PRODUCT_INCOMPLETE"
+      | "INVALID_STATE"
+      | "DUPLICATE_SKU"
+      | "INSUFFICIENT_STOCK"
       | "GOOGLE_SIGN_IN_FAILED"
       | "STAFF_ACCOUNT_CANNOT_BE_CLOSED"
       | "FORBIDDEN"
@@ -619,6 +760,33 @@ export interface components {
       /** Password */
       password: string;
     };
+    /**
+     * MissingItem
+     * @description What a product still needs before it can be published.
+     * @enum {string}
+     */
+    MissingItem:
+      "category" | "description" | "size_guide" | "active_variant" | "price" | "stock" | "package";
+    /**
+     * MovementReason
+     * @description Why the stock changed. Sales and returns get their own reasons with orders.
+     * @enum {string}
+     */
+    MovementReason: "initial" | "purchase" | "correction" | "damage";
+    /** OptionIn */
+    OptionIn: {
+      /** Name */
+      name: string;
+      /** Values */
+      values: string[];
+    };
+    /** OptionOut */
+    OptionOut: {
+      /** Name */
+      name: string;
+      /** Values */
+      values: string[];
+    };
     /** PasswordChangeIn */
     PasswordChangeIn: {
       /** Current Password */
@@ -637,7 +805,109 @@ export interface components {
      * Permission
      * @enum {string}
      */
-    Permission: "access_backoffice" | "manage_users" | "view_audit";
+    Permission:
+      "access_backoffice" | "manage_users" | "view_audit" | "edit_catalog" | "adjust_stock";
+    /** ProductDataIn */
+    ProductDataIn: {
+      /**
+       * Brand
+       * @default
+       */
+      brand: string;
+      /** Category Id */
+      category_id?: string | null;
+      /**
+       * Description
+       * @default
+       */
+      description: string;
+      /** Name */
+      name: string;
+      /**
+       * Size Guide
+       * @default
+       */
+      size_guide: string;
+    };
+    /** ProductIn */
+    ProductIn: {
+      /**
+       * Brand
+       * @default
+       */
+      brand: string;
+      /** Category Id */
+      category_id?: string | null;
+      /**
+       * Description
+       * @default
+       */
+      description: string;
+      /** Name */
+      name: string;
+      /**
+       * Options
+       * @default []
+       */
+      options: components["schemas"]["OptionIn"][];
+      /**
+       * Size Guide
+       * @default
+       */
+      size_guide: string;
+    };
+    /** ProductOut */
+    ProductOut: {
+      /** Brand */
+      brand: string;
+      /** Category Id */
+      category_id: string | null;
+      /** Description */
+      description: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Missing */
+      missing: components["schemas"]["MissingItem"][];
+      /** Name */
+      name: string;
+      /** Options */
+      options: components["schemas"]["OptionOut"][];
+      /** Size Guide */
+      size_guide: string;
+      /** Slug */
+      slug: string;
+      status: components["schemas"]["ProductStatus"];
+      /** Variants */
+      variants: components["schemas"]["VariantOut"][];
+    };
+    /** ProductPageOut */
+    ProductPageOut: {
+      /** Items */
+      items: components["schemas"]["ProductSummaryOut"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+    };
+    /**
+     * ProductStatus
+     * @enum {string}
+     */
+    ProductStatus: "draft" | "published" | "archived";
+    /** ProductSummaryOut */
+    ProductSummaryOut: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+      status: components["schemas"]["ProductStatus"];
+      /** Variant Count */
+      variant_count: number;
+    };
     /** ProvidersOut */
     ProvidersOut: {
       /** Google */
@@ -692,10 +962,75 @@ export interface components {
       /** Roles */
       roles: components["schemas"]["Role"][];
     };
+    /** StatusIn */
+    StatusIn: {
+      status: components["schemas"]["ProductStatus"];
+    };
+    /** StockMovementIn */
+    StockMovementIn: {
+      /** Quantity */
+      quantity: number;
+      reason: components["schemas"]["MovementReason"];
+    };
     /** TokenIn */
     TokenIn: {
       /** Token */
       token: string;
+    };
+    /** VariantIn */
+    VariantIn: {
+      /**
+       * Barcode
+       * @default
+       */
+      barcode: string;
+      /** Height Mm */
+      height_mm?: number | null;
+      /**
+       * Is Active
+       * @default true
+       */
+      is_active: boolean;
+      /** Length Mm */
+      length_mm?: number | null;
+      /** Price Cents */
+      price_cents?: number | null;
+      /** Sku */
+      sku: string;
+      /** Weight Grams */
+      weight_grams?: number | null;
+      /** Width Mm */
+      width_mm?: number | null;
+    };
+    /** VariantOut */
+    VariantOut: {
+      /** Barcode */
+      barcode: string;
+      /** Height Mm */
+      height_mm: number | null;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Is Active */
+      is_active: boolean;
+      /** Length Mm */
+      length_mm: number | null;
+      /** Option Values */
+      option_values: {
+        [key: string]: string;
+      };
+      /** Price Cents */
+      price_cents: number | null;
+      /** Sku */
+      sku: string;
+      /** Stock */
+      stock: number | null;
+      /** Weight Grams */
+      weight_grams: number | null;
+      /** Width Mm */
+      width_mm: number | null;
     };
   };
   responses: never;
@@ -1315,6 +1650,72 @@ export interface operations {
       };
     };
   };
+  list_categories_api_v1_staff_categories_get: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CategoryOut"][];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  create_category_api_v1_staff_categories_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CategoryIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CreatedOut"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
   read_staff_user_api_v1_staff_me_get: {
     parameters: {
       query?: never;
@@ -1334,6 +1735,249 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["StaffUserOut"];
         };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  list_products_api_v1_staff_products_get: {
+    parameters: {
+      query?: {
+        before?: string | null;
+      };
+      header?: {
+        "x-session-token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProductPageOut"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  create_product_api_v1_staff_products_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ProductIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CreatedOut"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  read_product_api_v1_staff_products__product_id__get: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path: {
+        product_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProductOut"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  update_product_api_v1_staff_products__product_id__put: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path: {
+        product_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ProductDataIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  set_status_api_v1_staff_products__product_id__status_put: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path: {
+        product_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["StatusIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  update_variant_api_v1_staff_products__product_id__variants__variant_id__put: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path: {
+        product_id: string;
+        variant_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["VariantIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  move_stock_api_v1_staff_products__product_id__variants__variant_id__stock_movements_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path: {
+        product_id: string;
+        variant_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["StockMovementIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Client Error */
       "4XX": {

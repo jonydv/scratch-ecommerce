@@ -15,6 +15,7 @@ from app.modules.audit.router import router as audit_router
 from app.modules.auth.google_router import router as google_router
 from app.modules.auth.router import router as auth_router
 from app.modules.auth.staff_router import router as staff_router
+from app.modules.catalog.router import router as catalog_router
 from app.modules.notifications import service as notifications
 
 API_PREFIX = "/api/v1"
@@ -38,6 +39,7 @@ def create_module_router() -> APIRouter:
     router.include_router(google_router)
     router.include_router(staff_router)
     router.include_router(audit_router)
+    router.include_router(catalog_router)
     return router
 
 
