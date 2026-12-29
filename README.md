@@ -56,6 +56,12 @@ cd apps/api && uv run --env-file ../../.env python -m scripts.grant_role you@exa
 docker compose --profile app exec api python -m scripts.grant_role you@example.com admin
 ```
 
+To start with three example products (a T-shirt, a trainer and a mug, with invented prices):
+
+```sh
+docker compose --profile app exec api python -m scripts.seed_example_catalog
+```
+
 ## Test environment
 
 How to create it and publish to it: [`infra/README.md`](infra/README.md).
