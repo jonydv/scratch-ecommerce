@@ -22,7 +22,9 @@ def _messages() -> dict[str, Any]:
     return dict(json.loads(MESSAGES_FILE.read_text(encoding="utf-8")))
 
 
-def render(template: EmailTemplate, *, to: str, name: str, link: str = "", code: str = "") -> Email:
+def render(  # noqa: PLR0913
+    template: EmailTemplate, *, to: str, name: str, link: str = "", code: str = "", key: str = ""
+) -> Email:
     """Carries either a link to follow or a code to type."""
     messages = _messages()
     content = messages[template]
@@ -41,4 +43,4 @@ def render(template: EmailTemplate, *, to: str, name: str, link: str = "", code:
         f"<p>{escape(greeting)}</p><p>{escape(content['body'])}</p>"
         f"{action}<p>{escape(messages['store_name'])}</p></body></html>"
     )
-    return Email(to=to, subject=content["subject"], text=text, html=html)
+    return Email(to=to, subject=content["subject"], text=text, html=html, idempotency_key=key)

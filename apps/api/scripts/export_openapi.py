@@ -17,6 +17,7 @@ PLACEHOLDERS = {
     "SMTP_HOST": "localhost",
     "SMTP_PORT": "1025",
     "EMAIL_FROM": "tienda@example.com",
+    "RESEND_API_KEY": "",
     "GOOGLE_CLIENT_ID": "",
     "GOOGLE_CLIENT_SECRET": "",
 }

@@ -73,6 +73,7 @@ def send_for_event(db: Session, event: audit.Event) -> None:
             name=customers.get_full_name(db, user_id),
             link=link,
             code=code,
+            key=f"{event.id}/{template}",
         )
     )
     message.status = EmailStatus.SENT

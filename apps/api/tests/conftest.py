@@ -29,6 +29,7 @@ TEST_ENV = {
     "SMTP_HOST": "localhost",
     "SMTP_PORT": "1025",
     "EMAIL_FROM": "tienda@example.com",
+    "RESEND_API_KEY": "",
 }
 
 
