@@ -245,3 +245,73 @@ def test_the_audit_log_cannot_be_rewritten(client: TestClient, engine: Engine) -
     for statement in ("UPDATE audit_log SET action = 'x'", "DELETE FROM audit_log"):
         with pytest.raises(DatabaseError, match="only accepts new rows"), engine.begin() as db:
             db.execute(text(statement))
+
+
+def ask_new_email(client: TestClient, session: str, email: str, password: str = PASSWORD):  # type: ignore[no-untyped-def]
+    body = {"new_email": email, "password": password}
+    return post(client, "/auth/email-change-requests", body, session)
+
+
+def test_changing_the_email_is_confirmed_from_the_new_address(
+    client: TestClient, outbox: Outbox
+) -> None:
+    session = verified_session(client, outbox)
+    assert ask_new_email(client, session, "new@example.com", "no").status_code == 401
+
+    assert ask_new_email(client, session, "new@example.com").status_code == HTTPStatus.ACCEPTED
+    notice, confirmation = outbox.sent[-2:]
+    assert (notice.to, confirmation.to) == (EMAIL, "new@example.com")
+
+    changed = post(client, "/auth/email-changes", {"token": outbox.token()})
+
+    assert changed.status_code == HTTPStatus.NO_CONTENT
+    assert me(client, session).status_code == HTTPStatus.UNAUTHORIZED
+    assert log_in(client).status_code == HTTPStatus.UNAUTHORIZED
+    assert log_in(client, email="new@example.com").status_code == HTTPStatus.CREATED
+
+
+def test_an_address_in_use_is_not_disclosed_or_taken(client: TestClient, outbox: Outbox) -> None:
+    register(client, email="taken@example.com")
+    session = verified_session(client, outbox)
+
+    response = ask_new_email(client, session, "taken@example.com")
+
+    assert response.status_code == HTTPStatus.ACCEPTED
+    assert outbox.subjects()[-1] == "Ya tenés una cuenta"
+
+
+def test_a_new_password_cancels_a_pending_email_change(client: TestClient, outbox: Outbox) -> None:
+    session = verified_session(client, outbox)
+    ask_new_email(client, session, "thief@example.com")
+    token = outbox.token()
+    body = {"current_password": PASSWORD, "new_password": NEW_PASSWORD}
+    post(client, "/auth/password-changes", body, session)
+
+    assert post(client, "/auth/email-changes", {"token": token}).status_code == 400
+
+
+def test_closing_the_account_deletes_the_personal_data(
+    client: TestClient, outbox: Outbox, engine: Engine
+) -> None:
+    session = verified_session(client, outbox)
+    closure = "/auth/account-closures"
+    assert post(client, closure, {"password": "no"}, session).status_code == 401
+
+    assert post(client, closure, {"password": PASSWORD}, session).status_code == 204
+
+    with engine.connect() as connection:
+        dump = str(
+            connection.execute(
+                text(
+                    "SELECT (SELECT json_agg(u) FROM users u), "
+                    "(SELECT json_agg(c) FROM customers c), "
+                    "(SELECT json_agg(s) FROM sessions s), "
+                    "(SELECT json_agg(a) FROM audit_log a), "
+                    "(SELECT json_agg(o) FROM outbox_events o)"
+                )
+            ).one()
+        )
+    assert EMAIL not in dump
+    assert "Ana" not in dump
+    assert me(client, session).status_code == HTTPStatus.UNAUTHORIZED
+    assert register(client).status_code == HTTPStatus.ACCEPTED  # the address is free again

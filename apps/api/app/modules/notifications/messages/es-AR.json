@@ -26,6 +26,21 @@
     "body": "Usá este código para entrar al backoffice. Vence en 10 minutos. Si no estás ingresando, cambiá tu contraseña.",
     "action": "Código"
   },
+  "email_change_requested": {
+    "subject": "Pediste cambiar tu email",
+    "body": "Alguien pidió cambiar el email de tu cuenta. Falta confirmarlo desde la dirección nueva. Si no fuiste vos, cambiá tu contraseña enseguida: así el pedido se cancela.",
+    "action": "Ir a la tienda"
+  },
+  "confirm_new_email": {
+    "subject": "Confirmá tu email nuevo",
+    "body": "Para usar esta dirección en tu cuenta, confirmala. El enlace vence en 24 horas y sirve una sola vez. Si no lo pediste, ignorá este mensaje.",
+    "action": "Confirmar este email"
+  },
+  "email_changed": {
+    "subject": "Cambiaste tu email",
+    "body": "Desde ahora ingresás con esta dirección.",
+    "action": "Ir a la tienda"
+  },
   "password_changed": {
     "subject": "Cambiaste tu contraseña",
     "body": "Tu contraseña se cambió. Si no fuiste vos, recuperala enseguida desde la tienda.",

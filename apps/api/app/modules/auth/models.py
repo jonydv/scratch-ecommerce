@@ -34,6 +34,8 @@ class AuthToken(TableWithId):
 
     user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"), index=True)
     purpose: Mapped[str]
+    # Only for an email change: the address waiting to be confirmed.
+    new_email: Mapped[str | None]
     expires_at: Mapped[datetime]
     used_at: Mapped[datetime | None]
 

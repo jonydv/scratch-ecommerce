@@ -7,7 +7,9 @@ from fastapi import APIRouter
 from app.dependencies import Current, Db
 from app.modules.auth import service
 from app.modules.auth.schemas import (
+    AccountClosureIn,
     CurrentUserOut,
+    EmailChangeRequestIn,
     EmailIn,
     LoginIn,
     PasswordChangeIn,
@@ -63,6 +65,21 @@ def change_password(body: PasswordChangeIn, db: Db, current: Current) -> None:
     service.change_password(
         db, current, current_password=body.current_password, new_password=body.new_password
     )
+
+
+@router.post("/auth/email-change-requests", status_code=HTTPStatus.ACCEPTED)
+def request_email_change(body: EmailChangeRequestIn, db: Db, current: Current) -> None:
+    service.request_email_change(db, current, new_email=body.new_email, password=body.password)
+
+
+@router.post("/auth/email-changes", status_code=HTTPStatus.NO_CONTENT)
+def confirm_email_change(body: TokenIn, db: Db) -> None:
+    service.confirm_email_change(db, token=body.token)
+
+
+@router.post("/auth/account-closures", status_code=HTTPStatus.NO_CONTENT)
+def close_account(body: AccountClosureIn, db: Db, current: Current) -> None:
+    service.close_account(db, current, password=body.password)
 
 
 @router.get("/users/me")

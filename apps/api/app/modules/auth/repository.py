@@ -124,3 +124,10 @@ def expire_challenges(db: Session, user_id: UUID) -> None:
         .where(StaffChallenge.user_id == user_id, StaffChallenge.used_at.is_(None))
         .values(used_at=utc_now())
     )
+
+
+def delete_user(db: Session, user_id: UUID) -> None:
+    """Removes the account and everything that only served to use it."""
+    for model in (AuthToken, UserSession, StaffChallenge, UserRole):
+        db.execute(delete(model).where(model.user_id == user_id))
+    db.execute(delete(User).where(User.id == user_id))

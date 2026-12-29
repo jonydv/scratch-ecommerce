@@ -16,6 +16,7 @@ from app.core.settings import get_settings
 from app.modules.audit import service as audit
 from app.modules.auth import passwords, repository, throttle
 from app.modules.auth.constants import (
+    CHANGE_EMAIL_PATH,
     EMAIL_VERIFICATION_HOURS,
     PASSWORD_RESET_MINUTES,
     RESET_PASSWORD_PATH,
@@ -56,11 +57,19 @@ def _publish(db: Session, event: AuthEvent, user_id: UUID, **extra: str) -> None
     audit.publish(db, event, {"user_id": str(user_id), **extra})
 
 
-def _send_link(
-    db: Session, user: User, purpose: TokenPurpose, event: AuthEvent, lifetime: timedelta
+def _send_link(  # noqa: PLR0913
+    db: Session,
+    user: User,
+    purpose: TokenPurpose,
+    event: AuthEvent,
+    lifetime: timedelta,
+    *,
+    new_email: str | None = None,
 ) -> None:
     repository.expire_tokens(db, user.id, purpose)
-    token = AuthToken(user_id=user.id, purpose=purpose, expires_at=utc_now() + lifetime)
+    token = AuthToken(
+        user_id=user.id, purpose=purpose, new_email=new_email, expires_at=utc_now() + lifetime
+    )
     db.add(token)
     db.flush()
     _publish(db, event, user.id, token_id=str(token.id))
@@ -119,12 +128,12 @@ def _invalid_link() -> AppError:
     )
 
 
-def _use_link(db: Session, purpose: TokenPurpose, token: str) -> User:
+def _use_link(db: Session, purpose: TokenPurpose, token: str) -> tuple[User, AuthToken]:
     token_id = read_signed_id(purpose, token)
-    user_id = token_id and repository.consume_token(db, token_id, purpose, utc_now())
-    if not user_id:
+    if not token_id or not repository.consume_token(db, token_id, purpose, utc_now()):
         raise _invalid_link()
-    return db.get_one(User, user_id)
+    used = db.get_one(AuthToken, token_id)
+    return db.get_one(User, used.user_id), used
 
 
 def _mark_verified(db: Session, user: User) -> None:
@@ -136,7 +145,8 @@ def _mark_verified(db: Session, user: User) -> None:
 
 
 def verify_email(db: Session, *, token: str) -> None:
-    _mark_verified(db, _use_link(db, TokenPurpose.VERIFY_EMAIL, token))
+    user, _ = _use_link(db, TokenPurpose.VERIFY_EMAIL, token)
+    _mark_verified(db, user)
     db.commit()
 
 
@@ -222,7 +232,9 @@ def request_password_reset(db: Session, *, email: str) -> None:
 def reset_password(db: Session, *, token: str, password: str) -> IssuedSession:
     # Checked first, so a rejected password does not burn the link.
     passwords.check_new_password(password)
-    user = _use_link(db, TokenPurpose.RESET_PASSWORD, token)
+    user, _ = _use_link(db, TokenPurpose.RESET_PASSWORD, token)
+    # Whoever had the old password may have asked to move the account.
+    repository.expire_tokens(db, user.id, TokenPurpose.CHANGE_EMAIL)
     user.password_hash = passwords.hash_password(password)
     repository.revoke_sessions(db, user.id)
     throttle.clear_login_attempts(db, user.email)
@@ -245,18 +257,88 @@ def change_password(
     passwords.check_new_password(new_password)
     user.password_hash = passwords.hash_password(new_password)
     repository.revoke_sessions(db, user.id, keep=current.id)
+    repository.expire_tokens(db, user.id, TokenPurpose.CHANGE_EMAIL)
     _audit(db, AuthAction.PASSWORD_CHANGED, user.id)
     _publish(db, AuthEvent.PASSWORD_CHANGED, user.id)
     db.commit()
 
 
-def get_email(db: Session, user_id: UUID) -> str:
-    return db.get_one(User, user_id).email
+def _confirm_password(db: Session, current: CurrentSession, password: str) -> User:
+    """Asked again before changes that a stolen session should not be able to make."""
+    throttle.start_login_attempt(db, current.email)
+    user = db.get_one(User, current.user_id)
+    if not passwords.verify_password(user.password_hash, password):
+        raise invalid_credentials()
+    throttle.clear_login_attempts(db, current.email)
+    return user
+
+
+def request_email_change(
+    db: Session, current: CurrentSession, *, new_email: str, password: str
+) -> None:
+    """Answers the same whether or not the new address belongs to another account."""
+    user = _confirm_password(db, current, password)
+    new_email = normalize_email(new_email)
+    if new_email != user.email and throttle.may_send_email(db, new_email):
+        _publish(db, AuthEvent.EMAIL_CHANGE_REQUESTED, user.id)
+        owner = repository.find_user_by_email(db, new_email)
+        if owner:
+            _publish(db, AuthEvent.ALREADY_REGISTERED, owner.id)
+        else:
+            _send_link(
+                db,
+                user,
+                TokenPurpose.CHANGE_EMAIL,
+                AuthEvent.NEW_EMAIL_TO_CONFIRM,
+                timedelta(hours=EMAIL_VERIFICATION_HOURS),
+                new_email=new_email,
+            )
+    db.commit()
+
+
+def confirm_email_change(db: Session, *, token: str) -> None:
+    user, used = _use_link(db, TokenPurpose.CHANGE_EMAIL, token)
+    if not used.new_email or repository.find_user_by_email(db, used.new_email):
+        raise _invalid_link()
+    user.email = used.new_email
+    # Links sent to the old address stop working, and so do open sessions.
+    repository.expire_tokens(db, user.id, TokenPurpose.RESET_PASSWORD)
+    repository.revoke_sessions(db, user.id)
+    _audit(db, AuthAction.EMAIL_CHANGED, user.id)
+    _publish(db, AuthEvent.EMAIL_CHANGED, user.id)
+    db.commit()
+
+
+def close_account(db: Session, current: CurrentSession, *, password: str) -> None:
+    """Deletes the personal data. Sales records, once they exist, keep their own copy."""
+    user = _confirm_password(db, current, password)
+    if repository.roles_of(db, user.id):
+        raise AppError(
+            ErrorCode.STAFF_ACCOUNT_CANNOT_BE_CLOSED,
+            "Remove the staff roles first",
+            HTTPStatus.CONFLICT,
+        )
+    _audit(db, AuthAction.ACCOUNT_CLOSED, user.id)
+    customers.delete_profile(db, user.id)
+    repository.delete_user(db, user.id)
+    db.commit()
+
+
+def find_email(db: Session, user_id: UUID) -> str | None:
+    """None once the account is closed."""
+    user = db.get(User, user_id)
+    return user.email if user else None
+
+
+def get_new_email(db: Session, token_id: UUID) -> str | None:
+    token = db.get(AuthToken, token_id)
+    return token.new_email if token else None
 
 
 def build_link(purpose: TokenPurpose, token_id: UUID) -> str:
     paths = {
         TokenPurpose.VERIFY_EMAIL: VERIFY_EMAIL_PATH,
+        TokenPurpose.CHANGE_EMAIL: CHANGE_EMAIL_PATH,
         TokenPurpose.RESET_PASSWORD: RESET_PASSWORD_PATH,
     }
     query = urlencode({"token": sign_id(purpose, token_id)})

@@ -202,3 +202,11 @@ def test_lists_are_paged(
 
     assert [first["items"][0]["email"], second["items"][0]["email"]] == [OTHER, EMAIL]
     assert second["next_cursor"] is None
+
+
+def test_a_staff_account_cannot_be_closed(client: TestClient, admin: str) -> None:
+    customer = log_in(client).json()["token"]
+
+    response = post(client, "/auth/account-closures", {"password": PASSWORD}, customer)
+
+    assert response.json()["code"] == "STAFF_ACCOUNT_CANNOT_BE_CLOSED"
