@@ -35,3 +35,9 @@ playwright-report/
 Thumbs.db
 .idea/
 .vscode/
+
+# Terraform: local files, and variables of one environment
+.terraform/
+*.tfstate*
+*.tfvars
+*.tfplan

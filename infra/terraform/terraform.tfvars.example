@@ -1,0 +1,4 @@
+# Copy to terraform.tfvars (ignored by git). No secrets here.
+project_id        = ""
+github_repository = "owner/name"
+google_client_id  = ""
