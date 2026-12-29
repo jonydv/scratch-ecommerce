@@ -130,7 +130,6 @@ def test_publishing_says_what_is_missing(admin: Staff) -> None:
         "size_guide",
         "price",
         "stock",
-        "package",
     ]
     assert admin.status(product, "published").json()["code"] == "PRODUCT_INCOMPLETE"
 

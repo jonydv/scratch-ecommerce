@@ -16,7 +16,6 @@ class MissingItem(StrEnum):
     ACTIVE_VARIANT = "active_variant"
     PRICE = "price"
     STOCK = "stock"
-    PACKAGE = "package"
 
 
 class CatalogAction(StrEnum):

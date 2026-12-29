@@ -848,8 +848,7 @@ export interface components {
      * @description What a product still needs before it can be published.
      * @enum {string}
      */
-    MissingItem:
-      "category" | "description" | "size_guide" | "active_variant" | "price" | "stock" | "package";
+    MissingItem: "category" | "description" | "size_guide" | "active_variant" | "price" | "stock";
     /**
      * MovementReason
      * @description Why the stock changed. Sales and returns get their own reasons with orders.

@@ -44,7 +44,7 @@ export function VariantForm({ productId, variant }: Props) {
           {MEASURES.map((measure) => (
             <TextField
               key={measure}
-              label={<FieldLabel need="publish">{t(measure)}</FieldLabel>}
+              label={<FieldLabel need="optional">{t(measure)}</FieldLabel>}
               name={measure}
               inputMode="numeric"
               defaultValue={variant[measure] ?? ""}

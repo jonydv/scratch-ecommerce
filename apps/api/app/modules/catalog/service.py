@@ -40,7 +40,6 @@ from app.modules.pricing import service as pricing
 
 PRODUCT = "product"
 VARIANT = "variant"
-PACKAGE_FIELDS = ("weight_grams", "length_mm", "width_mm", "height_mm")
 
 # Allowed changes of status. A product with sales will never be deleted, only archived.
 TRANSITIONS = {
@@ -200,9 +199,6 @@ def _missing(db: Session, product: Product) -> list[MissingItem]:
         MissingItem.ACTIVE_VARIANT: not active,
         MissingItem.PRICE: len(pricing.get_prices(db, ids)) < len(active),
         MissingItem.STOCK: len(inventory.get_levels(db, ids)) < len(active),
-        MissingItem.PACKAGE: any(
-            getattr(variant, field) is None for variant in active for field in PACKAGE_FIELDS
-        ),
     }
     return [item for item, is_missing in checks.items() if is_missing]
 

@@ -59,7 +59,8 @@ Una sola persona puede operar la tienda al principio, con una rutina fija y un t
 2. Opciones y variantes, o producto único.
 3. SKU, precio y stock de cada variante.
 4. Guía de talles en indumentaria y calzado.
-5. Peso y medidas del paquete.
+
+El peso y las medidas del paquete son opcionales: hoy no se usan para calcular nada.
 
 Las fotos no son obligatorias: sin fotos se muestra una imagen de reemplazo. Se recomiendan al menos tres, y una por color si hay colores.
 

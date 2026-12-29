@@ -193,8 +193,7 @@
       "size_guide": "Completar la guía de talles",
       "active_variant": "Dejar al menos una variante activa",
       "price": "Poner precio a cada variante",
-      "stock": "Cargar el stock de cada variante (puede ser cero)",
-      "package": "Completar peso y medidas del paquete"
+      "stock": "Cargar el stock de cada variante (puede ser cero)"
     },
     "categories": {
       "title": "Categorías",
