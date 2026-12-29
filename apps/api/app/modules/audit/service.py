@@ -6,17 +6,19 @@ from functools import partial
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import event
+from sqlalchemy import event, select
 from sqlalchemy.orm import Session
 
 from app.core.clock import utc_now
 from app.core.database import get_session_factory
+from app.core.permissions import Actor, Permission, require
 from app.core.tasks import get_task_queue
 from app.core.tracing import current_trace_id
 from app.modules.audit.enums import ActorType
 from app.modules.audit.models import AuditLog, OutboxEvent
 
 PENDING_KEY = "pending_events"
+PAGE_SIZE = 50
 
 
 @dataclass(frozen=True)
@@ -58,6 +60,16 @@ def record(  # noqa: PLR0913
             trace_id=current_trace_id(),
         )
     )
+
+
+def list_entries(db: Session, actor: Actor, *, before: UUID | None) -> tuple[list[AuditLog], bool]:
+    """Newest first. The flag says whether there are older ones."""
+    require(actor, Permission.VIEW_AUDIT)
+    query = select(AuditLog).order_by(AuditLog.id.desc()).limit(PAGE_SIZE + 1)
+    if before:
+        query = query.where(AuditLog.id < before)
+    entries = list(db.scalars(query))
+    return entries[:PAGE_SIZE], len(entries) > PAGE_SIZE
 
 
 def publish(db: Session, event_type: str, payload: dict[str, Any]) -> None:

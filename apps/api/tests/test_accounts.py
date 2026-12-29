@@ -1,156 +1,33 @@
 """Account flows against a real PostgreSQL, with the schema built by the migrations."""
 
-import re
-from collections.abc import Callable, Iterator
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
-from datetime import UTC, datetime, timedelta
+from datetime import timedelta
 from http import HTTPStatus
-from pathlib import Path
-from urllib.parse import parse_qs, urlparse
 
 import pytest
-from alembic import command
-from alembic.config import Config
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine, create_engine, func, select, text
+from sqlalchemy import Engine, func, select, text
 from sqlalchemy.exc import DatabaseError
 from sqlalchemy.orm import Session
-from testcontainers.postgres import PostgresContainer
 
-from app.core import database, tasks
-from app.core.database import sqlalchemy_url
-from app.integrations.breached_passwords import get_breached_password_checker
-from app.integrations.email import Email
-from app.main import API_PREFIX, create_app
+from app.dependencies import SESSION_HEADER
+from app.main import API_PREFIX
 from app.modules.audit import service as audit
 from app.modules.audit.models import AuditLog
-from app.modules.auth import passwords
 from app.modules.auth.models import User
-from app.modules.auth.router import SESSION_HEADER
-from app.modules.notifications import service as notifications
-from tests.conftest import TEST_TOKEN
-
-API_DIR = Path(__file__).parents[1]
-EMAIL = "ana@example.com"
-PASSWORD = "correct horse battery"
-NEW_PASSWORD = "another long password"
-BREACHED = "password-from-a-leak"
-
-
-@pytest.fixture(scope="session")
-def database_url() -> Iterator[str]:
-    with PostgresContainer("postgres:18-alpine", driver=None) as container:
-        url = container.get_connection_url()
-        config = Config(str(API_DIR / "alembic.ini"))
-        config.attributes["database_url"] = url
-        command.upgrade(config, "head")
-        command.check(config)  # the models and the migrations say the same
-        yield url
-
-
-@pytest.fixture(scope="session")
-def engine(database_url: str) -> Iterator[Engine]:
-    engine = create_engine(sqlalchemy_url(database_url))
-    yield engine
-    engine.dispose()
-
-
-class Outbox:
-    def __init__(self) -> None:
-        self.sent: list[Email] = []
-
-    def send(self, email: Email) -> None:
-        self.sent.append(email)
-
-    def token(self) -> str:
-        link = re.search(r"https?://\S+", self.sent[-1].text)
-        assert link
-        return parse_qs(urlparse(link.group()).query)["token"][0]
-
-    def subjects(self) -> list[str]:
-        return [email.subject for email in self.sent]
-
-
-class InlineQueue:
-    def enqueue(self, task: tasks.Task) -> None:
-        task()
-
-
-class FakeChecker:
-    def is_breached(self, password: str) -> bool:
-        return password == BREACHED
-
-
-@pytest.fixture
-def outbox() -> Outbox:
-    return Outbox()
-
-
-@pytest.fixture
-def client(
-    monkeypatch: pytest.MonkeyPatch, database_url: str, engine: Engine, outbox: Outbox
-) -> Iterator[TestClient]:
-    with engine.begin() as connection:
-        connection.execute(text("ALTER TABLE audit_log DISABLE TRIGGER audit_log_append_only"))
-        connection.execute(
-            text(
-                "TRUNCATE users, customers, sessions, auth_tokens, auth_throttles, "
-                "email_messages, audit_log, outbox_events"
-            )
-        )
-        connection.execute(text("ALTER TABLE audit_log ENABLE TRIGGER audit_log_append_only"))
-    monkeypatch.setenv("DATABASE_URL", database_url)
-    database.get_engine.cache_clear()
-    database.get_session_factory.cache_clear()
-    monkeypatch.setattr(audit, "get_task_queue", InlineQueue)
-    monkeypatch.setattr(notifications, "get_email_sender", lambda: outbox)
-    monkeypatch.setattr(passwords, "get_breached_password_checker", FakeChecker)
-    get_breached_password_checker.cache_clear()
-    with TestClient(create_app(), headers={"Authorization": f"Bearer {TEST_TOKEN}"}) as client:
-        yield client
-    database.get_engine().dispose()
-    database.get_engine.cache_clear()
-    database.get_session_factory.cache_clear()
-
-
-@pytest.fixture
-def later(monkeypatch: pytest.MonkeyPatch) -> Callable[[timedelta], None]:
-    """Moves the clock of the application forward."""
-
-    def move(delta: timedelta) -> None:
-        moment = datetime.now(UTC) + delta
-        for module in (
-            "app.modules.auth.service",
-            "app.modules.auth.throttle",
-            "app.modules.auth.repository",
-        ):
-            monkeypatch.setattr(f"{module}.utc_now", lambda: moment)
-
-    return move
-
-
-def post(client: TestClient, path: str, body: dict[str, str], session: str = ""):  # type: ignore[no-untyped-def]
-    headers = {SESSION_HEADER: session} if session else {}
-    return client.post(f"{API_PREFIX}{path}", json=body, headers=headers)
-
-
-def register(client: TestClient, password: str = PASSWORD, email: str = EMAIL):  # type: ignore[no-untyped-def]
-    body = {"full_name": "Ana", "email": email, "password": password}
-    return post(client, "/auth/registrations", body)
-
-
-def log_in(client: TestClient, password: str = PASSWORD, email: str = EMAIL):  # type: ignore[no-untyped-def]
-    return post(client, "/auth/sessions", {"email": email, "password": password})
-
-
-def me(client: TestClient, session: str):  # type: ignore[no-untyped-def]
-    return client.get(f"{API_PREFIX}/users/me", headers={SESSION_HEADER: session})
-
-
-def verified_session(client: TestClient, outbox: Outbox) -> str:
-    register(client)
-    post(client, "/auth/email-verifications", {"token": outbox.token()})
-    return str(log_in(client).json()["token"])
+from tests.helpers import (
+    BREACHED,
+    EMAIL,
+    NEW_PASSWORD,
+    PASSWORD,
+    Outbox,
+    log_in,
+    me,
+    post,
+    register,
+    verified_session,
+)
 
 
 def test_register_verify_and_log_in(client: TestClient, outbox: Outbox) -> None:
