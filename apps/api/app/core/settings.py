@@ -3,8 +3,9 @@
 from enum import StrEnum
 from functools import lru_cache
 from pathlib import Path
+from typing import Self
 
-from pydantic import Field, HttpUrl, SecretStr
+from pydantic import Field, HttpUrl, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 MIN_SECRET_LENGTH = 32
@@ -34,14 +35,27 @@ class Settings(BaseSettings):
     session_secret: SecretStr = Field(min_length=MIN_SECRET_LENGTH)
     database_url: SecretStr
     site_url: HttpUrl
-    smtp_host: str
-    smtp_port: int
+    # The local mailbox.
+    smtp_host: str = "localhost"
+    smtp_port: int = 1025
     email_from: str
     # With a key, emails go through Resend instead of SMTP.
     resend_api_key: SecretStr = SecretStr("")
     # Without both, Google sign-in is not offered.
     google_client_id: str = ""
     google_client_secret: SecretStr = SecretStr("")
+    # Without a queue, background work runs inside this process.
+    cloud_tasks_queue: str = ""
+    tasks_caller_email: str = ""
+    api_public_url: str = ""
+
+    @model_validator(mode="after")
+    def check_deployed_settings(self) -> Self:
+        if self.app_env != AppEnv.LOCAL and not self.resend_api_key.get_secret_value():
+            raise ValueError("RESEND_API_KEY is required outside local development")
+        if self.cloud_tasks_queue and not (self.tasks_caller_email and self.api_public_url):
+            raise ValueError("CLOUD_TASKS_QUEUE needs TASKS_CALLER_EMAIL and API_PUBLIC_URL")
+        return self
 
 
 @lru_cache

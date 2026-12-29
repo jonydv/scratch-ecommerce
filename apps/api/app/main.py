@@ -10,6 +10,7 @@ from app.core.logs import configure_logging
 from app.core.security import require_internal_token
 from app.core.settings import AppEnv, get_settings
 from app.core.tracing import TraceIdMiddleware
+from app.modules.audit.internal_router import router as internal_router
 from app.modules.audit.router import router as audit_router
 from app.modules.auth.google_router import router as google_router
 from app.modules.auth.router import router as auth_router
@@ -54,5 +55,7 @@ def create_app(api_router: APIRouter | None = None) -> FastAPI:
     register_error_handlers(app)
     notifications.register_handlers()
     app.include_router(health.router)
+    # Its own credential: the caller is Google, not the web app.
+    app.include_router(internal_router)
     app.include_router(api_router or create_module_router())
     return app

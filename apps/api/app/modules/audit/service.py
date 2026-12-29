@@ -125,7 +125,11 @@ def process(event_id: UUID) -> None:
 @event.listens_for(Session, "after_commit")
 def _enqueue_committed_events(db: Session) -> None:
     for row in db.info.pop(PENDING_KEY, []):
-        get_task_queue().enqueue(partial(process, row.id))
+        try:
+            get_task_queue().enqueue(row.id, partial(process, row.id))
+        except Exception:
+            # The change is already saved: the scheduled retry picks the event up.
+            logger.exception("Event could not be queued, event_id=%s", row.id)
 
 
 @event.listens_for(Session, "after_rollback")

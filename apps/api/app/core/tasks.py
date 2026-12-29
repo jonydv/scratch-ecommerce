@@ -1,6 +1,6 @@
 """Background work with retries, behind one interface (docs/adr/0004).
 
-Cloud Tasks will be the second implementation, once there is a cloud project.
+Deployed environments use Cloud Tasks; a local run keeps the work in this process.
 """
 
 import logging
@@ -9,6 +9,9 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from typing import Protocol
+from uuid import UUID
+
+from app.core.settings import get_settings
 
 logger = logging.getLogger(__name__)
 
@@ -19,7 +22,7 @@ RETRY_DELAY_SECONDS = 2
 
 
 class TaskQueue(Protocol):
-    def enqueue(self, task: Task) -> None: ...
+    def enqueue(self, event_id: UUID, run: Task) -> None: ...
 
 
 class LocalTaskQueue:
@@ -28,8 +31,8 @@ class LocalTaskQueue:
     def __init__(self) -> None:
         self._pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="task")
 
-    def enqueue(self, task: Task) -> None:
-        self._pool.submit(self._run, task)
+    def enqueue(self, event_id: UUID, run: Task) -> None:
+        self._pool.submit(self._run, run)
 
     def _run(self, task: Task) -> None:
         for attempt in range(1, MAX_TASK_ATTEMPTS + 1):
@@ -43,4 +46,9 @@ class LocalTaskQueue:
 
 @lru_cache
 def get_task_queue() -> TaskQueue:
-    return LocalTaskQueue()
+    if not get_settings().cloud_tasks_queue:
+        return LocalTaskQueue()
+    # Imported here so that a local run does not load the Google client.
+    from app.integrations.cloud_tasks import get_cloud_tasks_queue  # noqa: PLC0415
+
+    return get_cloud_tasks_queue()

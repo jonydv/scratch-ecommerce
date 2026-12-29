@@ -18,6 +18,7 @@ PLACEHOLDERS = {
     "SMTP_PORT": "1025",
     "EMAIL_FROM": "tienda@example.com",
     "RESEND_API_KEY": "",
+    "CLOUD_TASKS_QUEUE": "",
     "GOOGLE_CLIENT_ID": "",
     "GOOGLE_CLIENT_SECRET": "",
 }

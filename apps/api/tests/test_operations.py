@@ -37,7 +37,7 @@ def test_log_lines_are_json_without_exception_messages() -> None:
 class LostQueue:
     """A process that stopped before running what it had queued."""
 
-    def enqueue(self, task: object) -> None:
+    def enqueue(self, event_id: object, run: object) -> None:
         pass
 
 

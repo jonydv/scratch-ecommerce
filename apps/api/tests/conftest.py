@@ -30,6 +30,9 @@ TEST_ENV = {
     "SMTP_PORT": "1025",
     "EMAIL_FROM": "tienda@example.com",
     "RESEND_API_KEY": "",
+    "CLOUD_TASKS_QUEUE": "",
+    "TASKS_CALLER_EMAIL": "",
+    "API_PUBLIC_URL": "",
 }
 
 

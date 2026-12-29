@@ -2,6 +2,7 @@
 
 import re
 from urllib.parse import parse_qs, urlparse
+from uuid import UUID
 
 from fastapi.testclient import TestClient
 
@@ -33,8 +34,8 @@ class Outbox:
 
 
 class InlineQueue:
-    def enqueue(self, task: tasks.Task) -> None:
-        task()
+    def enqueue(self, event_id: UUID, run: tasks.Task) -> None:
+        run()
 
 
 class FakeChecker:
