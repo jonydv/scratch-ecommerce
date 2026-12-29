@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { expectAccessible, linkFromEmail } from "./helpers";
+import { createAccount, expectAccessible, linkFromEmail } from "./helpers";
 
 test("register, verify, sign in, and recover the password", async ({ page }) => {
   const email = `prueba-${Date.now()}@example.com`;
@@ -93,5 +93,50 @@ test("register, verify, sign in, and recover the password", async ({ page }) => 
     await page.getByLabel("Contraseña nueva").filter({ visible: true }).fill(password);
     await page.getByRole("button", { name: "Cambiar contraseña" }).click();
     await expect(page.getByRole("status")).toContainText("Cambiaste tu contraseña");
+  });
+});
+
+test("change the email and close the account", async ({ page }) => {
+  const stamp = Date.now();
+  const email = `antes-${stamp}@example.com`;
+  const newEmail = `despues-${stamp}@example.com`;
+  const password = `clave larga de prueba ${stamp}`;
+
+  const signIn = async (address: string) => {
+    await page.goto("/ingresar");
+    await page.getByLabel("Email").fill(address);
+    await page.getByLabel("Contraseña").fill(password);
+    await page.getByRole("button", { name: "Ingresar" }).click();
+    await expect(page).toHaveURL(/\/mi-cuenta$/);
+  };
+
+  await createAccount(page, "Ema Cambia", email, password);
+  await signIn(email);
+
+  await test.step("asks for the new address", async () => {
+    await page.getByLabel("Email nuevo").fill(newEmail);
+    await page.getByLabel("Tu contraseña, para confirmar").fill(password);
+    await page.getByRole("button", { name: "Cambiar email" }).click();
+    await expect(page.getByRole("status")).toContainText(newEmail);
+    await expectAccessible(page);
+  });
+
+  await test.step("confirms it from there", async () => {
+    await page.goto(await linkFromEmail(page, newEmail, "Confirmá tu email nuevo"));
+    await expectAccessible(page);
+    await page.getByRole("button", { name: "Usar este email" }).click();
+    await expect(page.getByRole("status")).toContainText("Cambiaste tu email");
+  });
+
+  await test.step("closes the account", async () => {
+    await signIn(newEmail);
+    await page.getByRole("link", { name: "Cerrar mi cuenta" }).click();
+    await expect(page.getByRole("heading", { name: "Cerrar mi cuenta" })).toBeVisible();
+    await expectAccessible(page);
+    await page.getByLabel("Tu contraseña, para confirmar").filter({ visible: true }).fill(password);
+    await page.getByRole("button", { name: "Borrar mi cuenta" }).click();
+    await expect(page.getByRole("status")).toContainText("Borramos tu cuenta");
+    await page.goto("/mi-cuenta");
+    await expect(page).toHaveURL(/\/ingresar$/);
   });
 });

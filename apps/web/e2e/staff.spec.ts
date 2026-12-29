@@ -17,6 +17,9 @@ test("the team signs in with a code and manages roles", async ({ page }) => {
   const worker = `deposito-${stamp}@example.com`;
   const password = `clave larga de prueba ${stamp}`;
 
+  // Accounts from earlier runs stay, so each one is looked up by its email.
+  const account = page.getByRole("listitem").filter({ hasText: worker });
+
   await createAccount(page, "Dario Deposito", worker, password);
   await createAccount(page, "Alma Admin", admin, password);
   grantAdmin(admin);
@@ -47,15 +50,13 @@ test("the team signs in with a code and manages roles", async ({ page }) => {
 
   await test.step("gives a role", async () => {
     await page.getByRole("link", { name: "Usuarios" }).click();
-    const roles = page.getByRole("group", { name: "Roles de Dario Deposito" });
-    await roles.getByRole("checkbox", { name: "Depósito" }).click();
-    const account = page.getByRole("listitem").filter({ hasText: worker });
+    await account.getByRole("checkbox", { name: "Depósito" }).click();
     await account.getByRole("button", { name: "Guardar roles" }).click();
     await expect(account.getByRole("status")).toContainText("Roles guardados");
     await expectAccessible(page);
 
     await page.reload();
-    await expect(roles.getByRole("checkbox", { name: "Depósito" })).toBeChecked();
+    await expect(account.getByRole("checkbox", { name: "Depósito" })).toBeChecked();
   });
 
   await test.step("the change is in the audit log", async () => {
