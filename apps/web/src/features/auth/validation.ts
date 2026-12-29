@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { ErrorCode } from "@/lib/api/client";
 
-export type Field = "fullName" | "email" | "password" | "currentPassword";
+export type Field = "fullName" | "email" | "newEmail" | "password" | "currentPassword";
 
 export type FormState = {
   done?: boolean;
@@ -14,6 +14,7 @@ export type FormState = {
 const SCHEMAS: Record<Field, z.ZodType> = {
   fullName: z.string().trim().min(1).max(120),
   email: z.email(),
+  newEmail: z.email(),
   password: z.string().min(1),
   currentPassword: z.string().min(1),
 };

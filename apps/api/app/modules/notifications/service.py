@@ -19,6 +19,9 @@ from app.modules.notifications.templates import render
 # Event, its email, and the link it carries. Without a purpose it points to the store.
 EMAILS: dict[AuthEvent, tuple[EmailTemplate, TokenPurpose | None]] = {
     AuthEvent.STAFF_CODE_REQUESTED: (EmailTemplate.STAFF_CODE, None),
+    AuthEvent.EMAIL_CHANGE_REQUESTED: (EmailTemplate.EMAIL_CHANGE_REQUESTED, None),
+    AuthEvent.NEW_EMAIL_TO_CONFIRM: (EmailTemplate.CONFIRM_NEW_EMAIL, TokenPurpose.CHANGE_EMAIL),
+    AuthEvent.EMAIL_CHANGED: (EmailTemplate.EMAIL_CHANGED, None),
     AuthEvent.VERIFICATION_REQUESTED: (EmailTemplate.VERIFY_EMAIL, TokenPurpose.VERIFY_EMAIL),
     AuthEvent.EMAIL_VERIFIED: (EmailTemplate.WELCOME, None),
     AuthEvent.ALREADY_REGISTERED: (EmailTemplate.ALREADY_REGISTERED, None),
@@ -47,6 +50,16 @@ def send_for_event(db: Session, event: audit.Event) -> None:
     elif message.status == EmailStatus.SENT:
         return
 
+    # The one email that does not go to the address of the account.
+    recipient = (
+        auth.get_new_email(db, UUID(event.payload["token_id"]))
+        if purpose == TokenPurpose.CHANGE_EMAIL
+        else auth.find_email(db, user_id)
+    )
+    if recipient is None:  # the account was closed in the meantime
+        message.status = EmailStatus.FAILED
+        return
+
     link = str(get_settings().site_url)
     code = ""
     if purpose:
@@ -56,7 +69,7 @@ def send_for_event(db: Session, event: audit.Event) -> None:
     get_email_sender().send(
         render(
             template,
-            to=auth.get_email(db, user_id),
+            to=recipient,
             name=customers.get_full_name(db, user_id),
             link=link,
             code=code,

@@ -9,7 +9,7 @@ const rootEnvFile = resolve(process.cwd(), "../../.env");
 if (existsSync(rootEnvFile)) process.loadEnvFile(rootEnvFile);
 
 // The pages of email links keep their address, and its token, to themselves.
-const LINK_PAGES = ["/verificar-email", "/nueva-contrasena"];
+const LINK_PAGES = ["/verificar-email", "/nueva-contrasena", "/confirmar-email-nuevo"];
 
 const SECURITY_HEADERS = [
   { key: "X-Content-Type-Options", value: "nosniff" },

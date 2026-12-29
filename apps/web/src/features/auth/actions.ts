@@ -93,3 +93,43 @@ export async function logoutAction(): Promise<void> {
   await clearSession();
   redirect(ROUTES.login);
 }
+
+export async function changeEmailAction(_: FormState, form: FormData): Promise<FormState> {
+  const invalid = invalidFields(form, ["newEmail", "currentPassword"]);
+  if (invalid) return { invalid, values: { email: text(form, "newEmail") } };
+
+  const { error, response } = await api(await readSessionToken()).POST(
+    "/api/v1/auth/email-change-requests",
+    { body: { new_email: text(form, "newEmail"), password: text(form, "currentPassword") } },
+  );
+  const values = { email: text(form, "newEmail") };
+  if (response.ok) return { done: true, values };
+  if (errorCode(error) === "SESSION_EXPIRED") redirect(ROUTES.login);
+  return { error: errorCode(error), values };
+}
+
+export async function confirmNewEmailAction(_: FormState, form: FormData): Promise<FormState> {
+  const { error, response } = await api().POST("/api/v1/auth/email-changes", {
+    body: { token: text(form, "token") },
+  });
+  if (!response.ok) return { error: errorCode(error) };
+  // The API closed every session.
+  await clearSession();
+  return { done: true };
+}
+
+export async function closeAccountAction(_: FormState, form: FormData): Promise<FormState> {
+  const invalid = invalidFields(form, ["currentPassword"]);
+  if (invalid) return { invalid };
+
+  const { error, response } = await api(await readSessionToken()).POST(
+    "/api/v1/auth/account-closures",
+    { body: { password: text(form, "currentPassword") } },
+  );
+  if (!response.ok) {
+    if (errorCode(error) === "SESSION_EXPIRED") redirect(ROUTES.login);
+    return { error: errorCode(error) };
+  }
+  await clearSession();
+  return { done: true };
+}

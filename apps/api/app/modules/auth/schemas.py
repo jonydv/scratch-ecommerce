@@ -90,3 +90,12 @@ class AccountOut(BaseModel):
 class AccountPageOut(BaseModel):
     items: list[AccountOut]
     next_cursor: UUID | None
+
+
+class EmailChangeRequestIn(BaseModel):
+    new_email: EmailStr
+    password: Password
+
+
+class AccountClosureIn(BaseModel):
+    password: Password

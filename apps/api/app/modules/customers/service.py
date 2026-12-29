@@ -2,7 +2,7 @@
 
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.modules.customers.models import Customer
@@ -28,3 +28,7 @@ def get_full_name(db: Session, user_id: UUID) -> str:
 def get_full_names(db: Session, user_ids: list[UUID]) -> dict[UUID, str]:
     query = select(Customer).where(Customer.user_id.in_(user_ids))
     return {customer.user_id: customer.full_name for customer in db.scalars(query)}
+
+
+def delete_profile(db: Session, user_id: UUID) -> None:
+    db.execute(delete(Customer).where(Customer.user_id == user_id))

@@ -30,4 +30,5 @@ MAX_STAFF_CODE_ATTEMPTS = 5
 MAX_STAFF_CODES_PER_WINDOW = 5
 
 VERIFY_EMAIL_PATH = "/verificar-email"
+CHANGE_EMAIL_PATH = "/confirmar-email-nuevo"
 RESET_PASSWORD_PATH = "/nueva-contrasena"  # noqa: S105  (a page address)
