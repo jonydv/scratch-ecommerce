@@ -1,0 +1,13 @@
+{
+  "app": {
+    "name": "Tienda del Corredor",
+    "description": "Tienda online con reparto propio en la Costa de los Comechingones."
+  },
+  "home": {
+    "comingSoon": "Estamos preparando la tienda."
+  },
+  "notFound": {
+    "title": "No encontramos esta página",
+    "backHome": "Volver al inicio"
+  }
+}
