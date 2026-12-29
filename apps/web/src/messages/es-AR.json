@@ -12,6 +12,76 @@
       "next": "Siguiente"
     }
   },
+  "auth": {
+    "fields": {
+      "fullName": "Nombre y apellido",
+      "fullNameRequired": "Escribí tu nombre.",
+      "email": "Email",
+      "emailInvalid": "Revisá el email: tiene que ser como nombre@ejemplo.com.",
+      "password": "Contraseña",
+      "passwordHint": "Mínimo 12 caracteres. Una frase fácil de recordar sirve.",
+      "passwordRequired": "Escribí la contraseña."
+    },
+    "register": {
+      "title": "Crear cuenta",
+      "submit": "Crear mi cuenta",
+      "haveAccount": "Ya tengo cuenta",
+      "doneTitle": "Revisá tu email",
+      "doneBody": "Te escribimos a {email}. Abrí el enlace para seguir."
+    },
+    "login": {
+      "title": "Ingresar",
+      "submit": "Ingresar",
+      "forgot": "Olvidé mi contraseña",
+      "noAccount": "Crear una cuenta",
+      "resend": "Enviarme el enlace otra vez",
+      "resent": "Si la cuenta está sin confirmar, te enviamos un enlace nuevo."
+    },
+    "verify": {
+      "title": "Confirmar email",
+      "submit": "Confirmar mi email",
+      "done": "Tu email quedó confirmado.",
+      "goToLogin": "Ir a ingresar"
+    },
+    "forgot": {
+      "title": "Recuperar contraseña",
+      "submit": "Enviarme el enlace",
+      "doneTitle": "Revisá tu email",
+      "doneBody": "Si hay una cuenta con {email}, te enviamos un enlace. Vence en 30 minutos.",
+      "backToLogin": "Volver a ingresar"
+    },
+    "reset": {
+      "title": "Nueva contraseña",
+      "newPassword": "Contraseña nueva",
+      "submit": "Guardar contraseña",
+      "askAgain": "Pedir un enlace nuevo"
+    },
+    "account": {
+      "title": "Mi cuenta",
+      "name": "Nombre",
+      "email": "Email",
+      "passwordTitle": "Cambiar contraseña",
+      "currentPassword": "Contraseña actual",
+      "changePassword": "Cambiar contraseña",
+      "passwordChanged": "Cambiaste tu contraseña y cerramos tus otras sesiones.",
+      "logout": "Cerrar sesión"
+    }
+  },
+  "errors": {
+    "INTERNAL_ERROR": "Algo falló de nuestro lado. Probá de nuevo en un momento.",
+    "VALIDATION_ERROR": "Revisá los datos e intentá de nuevo.",
+    "UNAUTHORIZED": "Algo falló de nuestro lado. Probá de nuevo en un momento.",
+    "NOT_FOUND": "No encontramos lo que buscabas.",
+    "HTTP_ERROR": "Algo falló de nuestro lado. Probá de nuevo en un momento.",
+    "INVALID_CREDENTIALS": "El email o la contraseña no son correctos.",
+    "EMAIL_NOT_VERIFIED": "Todavía no confirmaste tu email.",
+    "TOO_MANY_ATTEMPTS": "Hubo demasiados intentos. Esperá un momento y probá de nuevo.",
+    "INVALID_OR_EXPIRED_LINK": "El enlace no sirve: venció o ya se usó.",
+    "SESSION_EXPIRED": "Tu sesión venció. Ingresá de nuevo.",
+    "PASSWORD_TOO_SHORT": "La contraseña necesita al menos 12 caracteres.",
+    "PASSWORD_TOO_LONG": "La contraseña puede tener hasta 128 caracteres.",
+    "PASSWORD_BREACHED": "Esa contraseña apareció en filtraciones conocidas. Elegí otra."
+  },
   "home": {
     "comingSoon": "Estamos preparando la tienda."
   },
