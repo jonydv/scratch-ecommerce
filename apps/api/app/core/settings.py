@@ -37,6 +37,9 @@ class Settings(BaseSettings):
     smtp_host: str
     smtp_port: int
     email_from: str
+    # Without both, Google sign-in is not offered.
+    google_client_id: str = ""
+    google_client_secret: SecretStr = SecretStr("")
 
 
 @lru_cache

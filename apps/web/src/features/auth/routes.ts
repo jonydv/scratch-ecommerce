@@ -6,6 +6,8 @@ export const ROUTES = {
   forgotPassword: "/olvide-mi-contrasena",
   resetPassword: "/nueva-contrasena",
   account: "/mi-cuenta",
+  google: "/ingresar/google",
+  linkGoogle: "/ingresar/google/confirmar",
   confirmNewEmail: "/confirmar-email-nuevo",
   closeAccount: "/mi-cuenta/cerrar",
 } as const;

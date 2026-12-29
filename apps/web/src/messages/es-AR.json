@@ -85,6 +85,12 @@
       "password": "Tu contraseña, para confirmar",
       "submit": "Borrar mi cuenta",
       "done": "Borramos tu cuenta."
+    },
+    "google": {
+      "continue": "Continuar con Google",
+      "linkTitle": "Vincular con Google",
+      "linkExplanation": "Ya tenés una cuenta con ese email. Escribí su contraseña para poder entrar también con Google.",
+      "link": "Vincular e ingresar"
     }
   },
   "errors": {
@@ -104,7 +110,8 @@
     "FORBIDDEN": "No tenés permiso para hacer esto.",
     "INVALID_CODE": "El código no es correcto o ya venció.",
     "CANNOT_REMOVE_OWN_ADMIN": "Tu rol de administración lo tiene que quitar otra persona administradora.",
-    "STAFF_ACCOUNT_CANNOT_BE_CLOSED": "Esta cuenta tiene roles del equipo. Primero hay que quitarlos."
+    "STAFF_ACCOUNT_CANNOT_BE_CLOSED": "Esta cuenta tiene roles del equipo. Primero hay que quitarlos.",
+    "GOOGLE_SIGN_IN_FAILED": "No pudimos ingresar con Google. Probá de nuevo o usá tu email y contraseña."
   },
   "home": {
     "comingSoon": "Estamos preparando la tienda."

@@ -51,6 +51,8 @@ services:
       SMTP_HOST: mail
       SMTP_PORT: 1025
       EMAIL_FROM: ${EMAIL_FROM:-tienda@example.com}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
     depends_on:
       migrate:
         condition: service_completed_successfully

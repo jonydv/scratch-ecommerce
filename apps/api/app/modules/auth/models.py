@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import ForeignKey
+from sqlalchemy import ForeignKey, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base, TableWithId
@@ -36,8 +36,21 @@ class AuthToken(TableWithId):
     purpose: Mapped[str]
     # Only for an email change: the address waiting to be confirmed.
     new_email: Mapped[str | None]
+    # Only to link Google: the account waiting for the password.
+    subject: Mapped[str | None]
     expires_at: Mapped[datetime]
     used_at: Mapped[datetime | None]
+
+
+class Identity(TableWithId):
+    """An account at another provider that opens this one."""
+
+    __tablename__ = "identities"
+    __table_args__ = (UniqueConstraint("provider", "subject"),)
+
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"), index=True)
+    provider: Mapped[str]
+    subject: Mapped[str]
 
 
 class UserRole(Base):

@@ -1,7 +1,9 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { api, errorCode } from "@/lib/api/client";
+import { GOOGLE_LINK_COOKIE } from "./google-cookies";
 import { ROUTES } from "./routes";
 import { clearSession, readSessionToken, saveSession } from "./session";
 import { type FormState, invalidFields, text } from "./validation";
@@ -132,4 +134,20 @@ export async function closeAccountAction(_: FormState, form: FormData): Promise<
   }
   await clearSession();
   return { done: true };
+}
+
+export async function linkGoogleAction(_: FormState, form: FormData): Promise<FormState> {
+  const invalid = invalidFields(form, ["currentPassword"]);
+  if (invalid) return { invalid };
+
+  const token = (await cookies()).get(GOOGLE_LINK_COOKIE)?.value;
+  if (!token) return { error: "INVALID_OR_EXPIRED_LINK" };
+
+  const { data, error } = await api().POST("/api/v1/auth/google/links", {
+    body: { token, password: text(form, "currentPassword") },
+  });
+  if (!data) return { error: errorCode(error) };
+
+  await saveSession(data);
+  redirect(ROUTES.account);
 }

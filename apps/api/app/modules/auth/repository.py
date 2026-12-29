@@ -11,6 +11,7 @@ from app.core.clock import utc_now
 from app.core.permissions import Role
 from app.modules.auth.models import (
     AuthToken,
+    Identity,
     StaffChallenge,
     Throttle,
     User,
@@ -126,8 +127,14 @@ def expire_challenges(db: Session, user_id: UUID) -> None:
     )
 
 
+def find_identity(db: Session, provider: str, subject: str) -> Identity | None:
+    return db.scalar(
+        select(Identity).where(Identity.provider == provider, Identity.subject == subject)
+    )
+
+
 def delete_user(db: Session, user_id: UUID) -> None:
     """Removes the account and everything that only served to use it."""
-    for model in (AuthToken, UserSession, StaffChallenge, UserRole):
+    for model in (AuthToken, UserSession, StaffChallenge, UserRole, Identity):
         db.execute(delete(model).where(model.user_id == user_id))
     db.execute(delete(User).where(User.id == user_id))
