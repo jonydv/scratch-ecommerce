@@ -3,6 +3,7 @@ export const STAFF_ROUTES = {
   signIn: "/backoffice/ingresar",
   users: "/backoffice/usuarios",
   audit: "/backoffice/auditoria",
+  waitingList: "/backoffice/lista-de-espera",
   categories: "/backoffice/categorias",
   products: "/backoffice/productos",
   newProduct: "/backoffice/productos/nuevo",

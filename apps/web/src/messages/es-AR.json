@@ -121,7 +121,16 @@
     "INSUFFICIENT_STOCK": "No hay stock suficiente para descontar esa cantidad."
   },
   "home": {
-    "comingSoon": "Estamos preparando la tienda."
+    "comingSoon": "Estamos preparando la tienda.",
+    "waitingList": {
+      "title": "Enterate cuando abramos",
+      "email": "Tu email",
+      "consent": "Acepto que me avisen por email cuando abra la tienda.",
+      "submit": "Anotarme",
+      "done": "Listo. Te vamos a avisar cuando abramos.",
+      "privacy": "Usamos tu email solo para ese aviso. Podés pedir que lo borremos cuando quieras.",
+      "failed": "No pudimos anotarte. Probá de nuevo en un momento."
+    }
   },
   "notFound": {
     "title": "No encontramos esta página",
@@ -284,5 +293,14 @@
       "publishByCategory": "para publicar ropa y calzado",
       "optional": "opcional"
     }
+  },
+  "waitingList": {
+    "title": "Lista de espera",
+    "total": "{count, plural, =0 {Todavía no se anotó nadie.} one {# persona anotada} other {# personas anotadas}}",
+    "newest": "Ver los más nuevos",
+    "remove": "Borrar {email}",
+    "confirmTitle": "¿Borrar este email de la lista?",
+    "confirm": "Sí, borrar",
+    "unavailable": "No pudimos mostrar la lista. Revisá que tengas permiso."
   }
 }

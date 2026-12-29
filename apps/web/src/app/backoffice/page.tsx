@@ -17,6 +17,11 @@ async function Home() {
   const t = await getTranslations("staff");
   const sections = [
     {
+      permission: "manage_waiting_list",
+      href: STAFF_ROUTES.waitingList,
+      label: (await getTranslations("waitingList"))("title"),
+    },
+    {
       permission: "access_backoffice",
       href: STAFF_ROUTES.products,
       label: (await getTranslations("catalog.products"))("title"),
