@@ -4,6 +4,57 @@
  */
 
 export interface paths {
+  "/api/v1/auth/account-closures": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Close Account */
+    post: operations["close_account_api_v1_auth_account_closures_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/email-change-requests": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Request Email Change */
+    post: operations["request_email_change_api_v1_auth_email_change_requests_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/email-changes": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Confirm Email Change */
+    post: operations["confirm_email_change_api_v1_auth_email_changes_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/auth/email-verifications": {
     parameters: {
       query?: never;
@@ -297,6 +348,11 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /** AccountClosureIn */
+    AccountClosureIn: {
+      /** Password */
+      password: string;
+    };
     /** AccountOut */
     AccountOut: {
       /** Email */
@@ -392,6 +448,16 @@ export interface components {
       /** Full Name */
       full_name: string;
     };
+    /** EmailChangeRequestIn */
+    EmailChangeRequestIn: {
+      /**
+       * New Email
+       * Format: email
+       */
+      new_email: string;
+      /** Password */
+      password: string;
+    };
     /** EmailIn */
     EmailIn: {
       /**
@@ -415,6 +481,7 @@ export interface components {
       | "TOO_MANY_ATTEMPTS"
       | "INVALID_OR_EXPIRED_LINK"
       | "SESSION_EXPIRED"
+      | "STAFF_ACCOUNT_CANNOT_BE_CLOSED"
       | "FORBIDDEN"
       | "INVALID_CODE"
       | "CANNOT_REMOVE_OWN_ADMIN"
@@ -529,6 +596,105 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  close_account_api_v1_auth_account_closures_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AccountClosureIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  request_email_change_api_v1_auth_email_change_requests_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["EmailChangeRequestIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  confirm_email_change_api_v1_auth_email_changes_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TokenIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
   verify_email_api_v1_auth_email_verifications_post: {
     parameters: {
       query?: never;

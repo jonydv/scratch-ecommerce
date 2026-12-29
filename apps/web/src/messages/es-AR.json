@@ -64,7 +64,27 @@
       "currentPassword": "Contraseña actual",
       "changePassword": "Cambiar contraseña",
       "passwordChanged": "Cambiaste tu contraseña y cerramos tus otras sesiones.",
-      "logout": "Cerrar sesión"
+      "logout": "Cerrar sesión",
+      "emailTitle": "Cambiar email",
+      "close": "Cerrar mi cuenta"
+    },
+    "changeEmail": {
+      "newEmail": "Email nuevo",
+      "password": "Tu contraseña, para confirmar",
+      "submit": "Cambiar email",
+      "sent": "Si {email} está disponible, te enviamos ahí un enlace para confirmarlo."
+    },
+    "confirmNewEmail": {
+      "title": "Confirmar email nuevo",
+      "submit": "Usar este email",
+      "done": "Cambiaste tu email. Ingresá con la dirección nueva."
+    },
+    "close": {
+      "title": "Cerrar mi cuenta",
+      "warning": "Vamos a borrar tu cuenta y tus datos, salvo los que la ley obliga a guardar. No se puede deshacer.",
+      "password": "Tu contraseña, para confirmar",
+      "submit": "Borrar mi cuenta",
+      "done": "Borramos tu cuenta."
     }
   },
   "errors": {
@@ -83,7 +103,8 @@
     "PASSWORD_BREACHED": "Esa contraseña apareció en filtraciones conocidas. Elegí otra.",
     "FORBIDDEN": "No tenés permiso para hacer esto.",
     "INVALID_CODE": "El código no es correcto o ya venció.",
-    "CANNOT_REMOVE_OWN_ADMIN": "Tu rol de administración lo tiene que quitar otra persona administradora."
+    "CANNOT_REMOVE_OWN_ADMIN": "Tu rol de administración lo tiene que quitar otra persona administradora.",
+    "STAFF_ACCOUNT_CANNOT_BE_CLOSED": "Esta cuenta tiene roles del equipo. Primero hay que quitarlos."
   },
   "home": {
     "comingSoon": "Estamos preparando la tienda."
