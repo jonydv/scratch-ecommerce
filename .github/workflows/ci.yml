@@ -49,8 +49,23 @@ jobs:
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm typecheck
+      - run: pnpm exec playwright install --with-deps chromium
+      # Unit tests, then every story with its keyboard checks and axe.
       - run: pnpm test
       - run: pnpm build
+      - run: pnpm test:pages
+      - run: pnpm test:speed
+      - run: pnpm build-storybook
+      - name: Compare component screenshots
+        run: |
+          pnpm visual:browser > visual-browser.log 2>&1 &
+          timeout 180 sh -c 'until grep -q Listening visual-browser.log; do sleep 2; done'
+          pnpm test:visual
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: failure()
+        with:
+          name: web-test-results
+          path: apps/web/test-results
 
   security:
     runs-on: ubuntu-latest
