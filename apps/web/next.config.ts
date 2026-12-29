@@ -30,6 +30,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   cacheComponents: true,
   partialPrefetching: true,
+  // Photos are sent one by one, up to 8 MB each plus the rest of the form.
+  experimental: { serverActions: { bodySizeLimit: "9mb" } },
   turbopack: {
     rules: {
       "*.css": {

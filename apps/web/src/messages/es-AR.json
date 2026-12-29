@@ -173,5 +173,111 @@
       "newest": "Ver lo más nuevo",
       "unavailable": "No pudimos mostrar la auditoría. Revisá que tengas permiso."
     }
+  },
+  "catalog": {
+    "saved": "Cambios guardados.",
+    "invalid": "Hay datos que no pudimos entender. Revisá los campos marcados.",
+    "status": {
+      "draft": "Borrador",
+      "published": "Publicado",
+      "archived": "Archivado"
+    },
+    "statusActions": {
+      "draft": "Pasar a borrador",
+      "published": "Publicar",
+      "archived": "Archivar"
+    },
+    "missing": {
+      "category": "Elegir una categoría",
+      "description": "Escribir la descripción",
+      "size_guide": "Completar la guía de talles",
+      "active_variant": "Dejar al menos una variante activa",
+      "price": "Poner precio a cada variante",
+      "stock": "Cargar el stock de cada variante (puede ser cero)",
+      "package": "Completar peso y medidas del paquete",
+      "photos": "Subir al menos 3 fotos",
+      "color_photos": "Subir una foto de cada color"
+    },
+    "categories": {
+      "title": "Categorías",
+      "new": "Nueva categoría",
+      "name": "Nombre de la categoría",
+      "requiresSizeGuide": "Necesita guía de talles (ropa y calzado)",
+      "create": "Crear categoría",
+      "empty": "Todavía no hay categorías.",
+      "unavailable": "No pudimos mostrar las categorías."
+    },
+    "products": {
+      "title": "Productos",
+      "new": "Nuevo producto",
+      "newest": "Ver los más nuevos",
+      "empty": "Todavía no hay productos.",
+      "variants": "{count, plural, one {# variante} other {# variantes}}",
+      "unavailable": "No pudimos mostrar los productos."
+    },
+    "product": {
+      "title": "Producto",
+      "newTitle": "Nuevo producto",
+      "back": "Volver a productos",
+      "name": "Nombre",
+      "brand": "Marca",
+      "category": "Categoría",
+      "noCategory": "Sin categoría",
+      "description": "Descripción",
+      "sizeGuide": "Guía de talles",
+      "sizeGuideHint": "Solo para las categorías que la necesitan.",
+      "options": "Opciones",
+      "optionsHint": "Por ejemplo, Talle con los valores S, M, L. Dejalas vacías si el producto no tiene variantes. Después no se pueden cambiar.",
+      "optionName": "Opción {number}",
+      "optionValues": "Valores de la opción {number}, separados por comas",
+      "create": "Crear producto",
+      "save": "Guardar datos",
+      "data": "Datos",
+      "variants": "Precio y stock",
+      "status": "Estado: {status}",
+      "missingTitle": "Para publicarlo falta",
+      "unavailable": "No pudimos mostrar el producto."
+    },
+    "variant": {
+      "only": "Producto sin variantes",
+      "summary": "{name}. Stock: {stock}",
+      "noStock": "sin cargar",
+      "price": "Precio en pesos",
+      "priceInvalid": "Escribilo como 1500 o 1.500,50.",
+      "sku": "Código (SKU)",
+      "barcode": "Código de barras",
+      "weight_grams": "Peso del paquete (gramos)",
+      "length_mm": "Largo (milímetros)",
+      "width_mm": "Ancho (milímetros)",
+      "height_mm": "Alto (milímetros)",
+      "measureInvalid": "Usá un número entero.",
+      "isActive": "A la venta",
+      "save": "Guardar variante"
+    },
+    "stock": {
+      "quantity": "Unidades a sumar",
+      "quantityHint": "Con signo menos para descontar.",
+      "quantityInvalid": "Usá un número entero.",
+      "reason": "Motivo",
+      "reasons": {
+        "initial": "Carga inicial",
+        "purchase": "Ingreso de mercadería",
+        "correction": "Corrección de conteo",
+        "damage": "Rotura o falla"
+      },
+      "save": "Registrar movimiento"
+    },
+    "photos": {
+      "title": "Fotos",
+      "files": "Elegir fotos",
+      "filesHint": "JPG, PNG o WebP de hasta 8 MB cada una.",
+      "color": "Color de estas fotos",
+      "anyColor": "Todos",
+      "upload": "Subir fotos",
+      "alt": "Foto {number} de {name} {color}",
+      "remove": "Quitar foto {number}",
+      "confirmTitle": "¿Quitar la foto?",
+      "confirm": "Sí, quitar"
+    }
   }
 }

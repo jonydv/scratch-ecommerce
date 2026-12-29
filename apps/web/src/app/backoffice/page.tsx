@@ -16,6 +16,16 @@ async function Home() {
   const { staff } = await requireStaff();
   const t = await getTranslations("staff");
   const sections = [
+    {
+      permission: "access_backoffice",
+      href: STAFF_ROUTES.products,
+      label: (await getTranslations("catalog.products"))("title"),
+    },
+    {
+      permission: "edit_catalog",
+      href: STAFF_ROUTES.categories,
+      label: (await getTranslations("catalog.categories"))("title"),
+    },
     { permission: "manage_users", href: STAFF_ROUTES.users, label: t("users.title") },
     { permission: "view_audit", href: STAFF_ROUTES.audit, label: t("audit.title") },
   ] as const;
