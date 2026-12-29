@@ -115,6 +115,9 @@
     "PRODUCT_INCOMPLETE": "Faltan datos para que el producto pueda estar publicado.",
     "INVALID_STATE": "Ese cambio de estado no está permitido.",
     "DUPLICATE_SKU": "Ya hay otra variante con ese código.",
+    "INVALID_IMAGE": "El archivo no sirve. Subí una foto JPG, PNG o WebP de hasta 8 MB.",
+    "TOO_MANY_IMAGES": "El producto ya tiene el máximo de fotos.",
+    "STORAGE_UNAVAILABLE": "Todavía no se pueden subir fotos en este entorno.",
     "INSUFFICIENT_STOCK": "No hay stock suficiente para descontar esa cantidad."
   },
   "home": {

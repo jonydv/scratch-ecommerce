@@ -30,6 +30,18 @@ class Product(TableWithId):
     options: Mapped[list[dict[str, object]]] = mapped_column(JSONB)
 
 
+class ProductImage(TableWithId):
+    """The file is in the storage, under a key made from both identifiers."""
+
+    __tablename__ = "product_images"
+
+    product_id: Mapped[UUID] = mapped_column(ForeignKey("products.id"), index=True)
+    # A value of the colour option, or empty for a photo of the whole product.
+    color: Mapped[str]
+    width: Mapped[int]
+    height: Mapped[int]
+
+
 class Variant(TableWithId):
     """Every product has at least one, so price, stock and cart work the same for all."""
 

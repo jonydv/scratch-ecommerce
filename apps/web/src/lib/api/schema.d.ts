@@ -259,6 +259,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/media/products/{product_id}/{image_id}.webp": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Photo */
+    get: operations["read_photo_api_v1_media_products__product_id___image_id__webp_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/staff/audit-entries": {
     parameters: {
       query?: never;
@@ -393,6 +410,40 @@ export interface paths {
     put: operations["update_product_api_v1_staff_products__product_id__put"];
     post?: never;
     delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/products/{product_id}/images": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Add Image */
+    post: operations["add_image_api_v1_staff_products__product_id__images_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/products/{product_id}/images/{image_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Remove Image */
+    delete: operations["remove_image_api_v1_staff_products__product_id__images__image_id__delete"];
     options?: never;
     head?: never;
     patch?: never;
@@ -596,6 +647,19 @@ export interface components {
       /** Next Cursor */
       next_cursor: string | null;
     };
+    /** Body_add_image_api_v1_staff_products__product_id__images_post */
+    Body_add_image_api_v1_staff_products__product_id__images_post: {
+      /**
+       * Color
+       * @default
+       */
+      color: string;
+      /**
+       * File
+       * Format: binary
+       */
+      file: string;
+    };
     /** CategoryIn */
     CategoryIn: {
       /** Name */
@@ -689,6 +753,9 @@ export interface components {
       | "PRODUCT_INCOMPLETE"
       | "INVALID_STATE"
       | "DUPLICATE_SKU"
+      | "INVALID_IMAGE"
+      | "TOO_MANY_IMAGES"
+      | "STORAGE_UNAVAILABLE"
       | "INSUFFICIENT_STOCK"
       | "GOOGLE_SIGN_IN_FAILED"
       | "STAFF_ACCOUNT_CANNOT_BE_CLOSED"
@@ -750,6 +817,22 @@ export interface components {
        */
       status: string;
     };
+    /** ImageOut */
+    ImageOut: {
+      /** Color */
+      color: string;
+      /** Height */
+      height: number;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Key */
+      key: string;
+      /** Width */
+      width: number;
+    };
     /** LoginIn */
     LoginIn: {
       /**
@@ -766,7 +849,15 @@ export interface components {
      * @enum {string}
      */
     MissingItem:
-      "category" | "description" | "size_guide" | "active_variant" | "price" | "stock" | "package";
+      | "category"
+      | "description"
+      | "size_guide"
+      | "active_variant"
+      | "price"
+      | "stock"
+      | "package"
+      | "photos"
+      | "color_photos";
     /**
      * MovementReason
      * @description Why the stock changed. Sales and returns get their own reasons with orders.
@@ -869,6 +960,8 @@ export interface components {
        * Format: uuid
        */
       id: string;
+      /** Images */
+      images: components["schemas"]["ImageOut"][];
       /** Missing */
       missing: components["schemas"]["MissingItem"][];
       /** Name */
@@ -1522,6 +1615,36 @@ export interface operations {
       };
     };
   };
+  read_photo_api_v1_media_products__product_id___image_id__webp_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        product_id: string;
+        image_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
   list_audit_entries_api_v1_staff_audit_entries_get: {
     parameters: {
       query?: {
@@ -1864,6 +1987,75 @@ export interface operations {
         "application/json": components["schemas"]["ProductDataIn"];
       };
     };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  add_image_api_v1_staff_products__product_id__images_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path: {
+        product_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["Body_add_image_api_v1_staff_products__product_id__images_post"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CreatedOut"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  remove_image_api_v1_staff_products__product_id__images__image_id__delete: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path: {
+        product_id: string;
+        image_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
     responses: {
       /** @description Successful Response */
       204: {

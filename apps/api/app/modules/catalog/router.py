@@ -1,12 +1,14 @@
 """HTTP for the catalogue of the backoffice."""
 
 from http import HTTPStatus
+from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Form, UploadFile
 
 from app.dependencies import CurrentStaff, Db
 from app.modules.catalog import service
+from app.modules.catalog.constants import MAX_UPLOAD_BYTES
 from app.modules.catalog.schemas import (
     CategoryIn,
     CategoryOut,
@@ -76,3 +78,21 @@ def move_stock(
     service.move_stock(
         db, current.actor, product_id, variant_id, quantity=body.quantity, reason=body.reason
     )
+
+
+@router.post("/products/{product_id}/images", status_code=HTTPStatus.CREATED)
+def add_image(
+    product_id: UUID,
+    file: UploadFile,
+    db: Db,
+    current: CurrentStaff,
+    color: Annotated[str, Form()] = "",
+) -> CreatedOut:
+    # One byte over the limit is enough to know that it is too big.
+    upload = file.file.read(MAX_UPLOAD_BYTES + 1)
+    return CreatedOut(id=service.add_image(db, current.actor, product_id, upload, color))
+
+
+@router.delete("/products/{product_id}/images/{image_id}", status_code=HTTPStatus.NO_CONTENT)
+def remove_image(product_id: UUID, image_id: UUID, db: Db, current: CurrentStaff) -> None:
+    service.remove_image(db, current.actor, product_id, image_id)

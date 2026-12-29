@@ -11,6 +11,8 @@ WORKDIR /srv
 RUN useradd --system --no-create-home app
 # Nothing installs packages at run time, and pip carries its own copies of old libraries.
 RUN python -m pip uninstall --yes pip
+# Uploaded photos. A volume keeps them in local development.
+RUN mkdir media && chown app media
 COPY --from=build /srv/.venv ./.venv
 COPY app ./app
 COPY scripts ./scripts

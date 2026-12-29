@@ -54,6 +54,8 @@ services:
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+    volumes:
+      - media:/srv/media
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -80,3 +82,4 @@ services:
 
 volumes:
   db-data:
+  media:

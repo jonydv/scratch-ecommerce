@@ -2,10 +2,12 @@
 
 from concurrent.futures import ThreadPoolExecutor
 from http import HTTPStatus
+from io import BytesIO
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from PIL import Image
 from sqlalchemy import Engine, text
 from sqlalchemy.exc import DatabaseError
 
@@ -16,6 +18,12 @@ from tests.helpers import EMAIL, Outbox
 from tests.test_staff import account, grant, sign_in
 
 PACKAGE = {"weight_grams": 300, "length_mm": 300, "width_mm": 200, "height_mm": 50}
+
+
+def picture(size: tuple[int, int] = (20, 10), kind: str = "JPEG", **save: Any) -> bytes:
+    output = BytesIO()
+    Image.new("RGB", size, "red").save(output, kind, **save)
+    return output.getvalue()
 
 
 class Staff:
@@ -48,6 +56,15 @@ class Staff:
         path = f"/products/{product['id']}/variants/{variant['id']}/stock-movements"
         return self.call("POST", path, {"quantity": quantity, "reason": "initial"})
 
+    def photo(self, product: dict[str, Any], content: bytes | None = None, color: str = "") -> Any:
+        url = f"{API_PREFIX}/staff/products/{product['id']}/images"
+        files = {"file": ("photo.jpg", content or picture(), "image/jpeg")}
+        return self.client.post(url, files=files, data={"color": color}, headers=self.headers)
+
+    def photos(self, product: dict[str, Any], color: str = "") -> None:
+        for _ in range(3):
+            self.photo(product, color=color)
+
     def status(self, product: dict[str, Any], status: str) -> Any:
         return self.call("PUT", f"/products/{product['id']}/status", {"status": status})
 
@@ -59,7 +76,7 @@ def admin(client: TestClient, outbox: Outbox, engine: Engine) -> Staff:
             db.execute(text(f"ALTER TABLE {table} DISABLE TRIGGER {table}_append_only"))
         db.execute(
             text(
-                "TRUNCATE products, variants, categories, prices, price_history, "
+                "TRUNCATE products, product_images, variants, categories, prices, price_history, "
                 "stock_levels, stock_movements"
             )
         )
@@ -112,7 +129,14 @@ def test_publishing_says_what_is_missing(admin: Staff) -> None:
     category = admin.category(size_guide=True)
     product = admin.product(category_id=category)
 
-    assert product["missing"] == ["description", "size_guide", "price", "stock", "package"]
+    assert product["missing"] == [
+        "description",
+        "size_guide",
+        "price",
+        "stock",
+        "package",
+        "photos",
+    ]
     assert admin.status(product, "published").json()["code"] == "PRODUCT_INCOMPLETE"
 
 
@@ -120,6 +144,7 @@ def test_a_complete_product_is_published_and_stays_complete(admin: Staff) -> Non
     product = admin.product(category_id=admin.category(), description="Cerámica.")
     admin.variant(product)
     admin.stock(product, 0)
+    admin.photos(product)
 
     assert admin.status(product, "published").status_code == HTTPStatus.NO_CONTENT
     emptied = {"name": "Taza Sierra", "category_id": product["category_id"], "description": ""}
@@ -198,3 +223,58 @@ def test_each_role_does_only_its_part(  # noqa: PLR0913, PLR0917
     assert worker.variant(product).status_code == edits
     assert worker.stock(product, 1).status_code == stock
     assert worker.read(product["id"])["name"] == "Taza Sierra"
+
+
+def test_a_photo_is_resized_cleaned_and_served(admin: Staff) -> None:
+    exif = Image.Exif()
+    exif[0x010F] = "PrivateCamera"
+    product = admin.product()
+
+    created = admin.photo(product, picture((3200, 1000), exif=exif))
+
+    assert created.status_code == HTTPStatus.CREATED
+    [image] = admin.read(product["id"])["images"]
+    assert (image["width"], image["height"]) == (1600, 500)
+    served = admin.client.get(f"{API_PREFIX}/media/{image['key']}")
+    assert served.headers["content-type"] == "image/webp"
+    assert b"PrivateCamera" not in served.content
+
+
+@pytest.mark.parametrize(
+    "content",
+    [b"<svg onload=alert(1)>", picture(kind="GIF"), picture((8000, 6000), "PNG"), b"x" * 9_000_000],
+    ids=["not-an-image", "format", "too-many-pixels", "too-big"],
+)
+def test_unacceptable_files_are_rejected(admin: Staff, content: bytes) -> None:
+    product = admin.product()
+
+    assert admin.photo(product, content).json()["code"] == "INVALID_IMAGE"
+    assert admin.read(product["id"])["images"] == []
+
+
+def test_each_colour_needs_its_photo(admin: Staff) -> None:
+    product = admin.product(options=[{"name": "Color", "values": ["Negro", "Blanco"]}])
+    admin.photos(product, color="Negro")
+
+    assert "color_photos" in admin.read(product["id"])["missing"]
+    assert admin.photo(product, color="Verde").status_code == HTTPStatus.NOT_FOUND
+
+    admin.photo(product, color="Blanco")
+    assert "color_photos" not in admin.read(product["id"])["missing"]
+
+
+def test_a_published_product_keeps_its_photos(admin: Staff) -> None:
+    product = admin.product(category_id=admin.category(), description="Cerámica.")
+    admin.variant(product)
+    admin.stock(product, 1)
+    admin.photos(product)
+    admin.status(product, "published")
+    first = admin.read(product["id"])["images"][0]
+    path = f"/products/{product['id']}/images/{first['id']}"
+
+    assert admin.call("DELETE", path).json()["code"] == "PRODUCT_INCOMPLETE"
+    admin.status(product, "draft")
+    assert admin.call("DELETE", path).status_code == HTTPStatus.NO_CONTENT
+
+    gone = admin.client.get(f"{API_PREFIX}/media/{first['key']}")
+    assert gone.status_code == HTTPStatus.NOT_FOUND

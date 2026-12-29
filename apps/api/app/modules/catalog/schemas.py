@@ -112,6 +112,14 @@ class VariantOut(BaseModel):
     stock: int | None
 
 
+class ImageOut(BaseModel):
+    id: UUID
+    key: str
+    color: str
+    width: int
+    height: int
+
+
 class ProductOut(BaseModel):
     id: UUID
     name: str
@@ -123,6 +131,7 @@ class ProductOut(BaseModel):
     status: ProductStatus
     options: list[OptionOut]
     variants: list[VariantOut]
+    images: list[ImageOut]
     missing: list[MissingItem]
 
 

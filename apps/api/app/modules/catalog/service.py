@@ -5,7 +5,7 @@ import unicodedata
 from http import HTTPStatus
 from itertools import product as combine
 from typing import Any
-from uuid import UUID
+from uuid import UUID, uuid7
 
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
@@ -13,12 +13,21 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import AppError, ErrorCode
 from app.core.permissions import Actor, Permission, require
+from app.integrations.storage import get_storage
 from app.modules.audit import service as audit
-from app.modules.catalog.constants import MAX_SKU_LENGTH, PAGE_SIZE
+from app.modules.catalog import images
+from app.modules.catalog.constants import (
+    COLOR_OPTION_NAME,
+    MAX_PRODUCT_PHOTOS,
+    MAX_SKU_LENGTH,
+    MIN_PRODUCT_PHOTOS,
+    PAGE_SIZE,
+)
 from app.modules.catalog.enums import CatalogAction, MissingItem, ProductStatus
-from app.modules.catalog.models import Category, Product, Variant
+from app.modules.catalog.models import Category, Product, ProductImage, Variant
 from app.modules.catalog.schemas import (
     CategoryIn,
+    ImageOut,
     ProductDataIn,
     ProductIn,
     ProductOut,
@@ -161,11 +170,32 @@ def _variant_of(db: Session, product_id: UUID, variant_id: UUID) -> Variant:
     return variant
 
 
+def image_key(product_id: UUID, image_id: UUID) -> str:
+    return f"products/{product_id}/{image_id}.webp"
+
+
+def _images(db: Session, product_id: UUID) -> list[ProductImage]:
+    query = select(ProductImage).where(ProductImage.product_id == product_id)
+    return list(db.scalars(query.order_by(ProductImage.id)))
+
+
+def _color_option(product: Product) -> tuple[str, list[str]]:
+    """Name and values of the colour option. No values when the product has none."""
+    for option in product.options:
+        name, values = str(option["name"]), option["values"]
+        if name.casefold() == COLOR_OPTION_NAME and isinstance(values, list):
+            return name, [str(value) for value in values]
+    return "", []
+
+
 def _missing(db: Session, product: Product) -> list[MissingItem]:
     """docs/plan/08-emails-and-operations.md. Photos join this list with their upload."""
     category = db.get(Category, product.category_id) if product.category_id else None
     active = [variant for variant in _variants(db, product.id) if variant.is_active]
     ids = [variant.id for variant in active]
+    photos = _images(db, product.id)
+    color_name, _ = _color_option(product)
+    colors = {variant.option_values[color_name] for variant in active if color_name}
     checks = {
         MissingItem.CATEGORY: category is None,
         MissingItem.DESCRIPTION: not product.description,
@@ -177,6 +207,8 @@ def _missing(db: Session, product: Product) -> list[MissingItem]:
         MissingItem.PACKAGE: any(
             getattr(variant, field) is None for variant in active for field in PACKAGE_FIELDS
         ),
+        MissingItem.PHOTOS: len(photos) < MIN_PRODUCT_PHOTOS,
+        MissingItem.COLOR_PHOTOS: not colors <= {photo.color for photo in photos},
     }
     return [item for item, is_missing in checks.items() if is_missing]
 
@@ -199,7 +231,7 @@ def get_product(db: Session, actor: Actor, product_id: UUID) -> ProductOut:
     data: dict[str, Any] = {
         column: getattr(product, column)
         for column in ProductOut.model_fields
-        if column not in {"variants", "missing"}
+        if column not in {"variants", "images", "missing"}
     }
     return ProductOut(
         **data,
@@ -214,6 +246,16 @@ def get_product(db: Session, actor: Actor, product_id: UUID) -> ProductOut:
                 },
             )
             for variant in variants
+        ],
+        images=[
+            ImageOut(
+                id=image.id,
+                key=image_key(product.id, image.id),
+                color=image.color,
+                width=image.width,
+                height=image.height,
+            )
+            for image in _images(db, product_id)
         ],
         missing=_missing(db, product),
     )
@@ -327,3 +369,49 @@ def set_status(db: Session, actor: Actor, product_id: UUID, status: ProductStatu
         after={"status": status},
     )
     db.commit()
+
+
+def add_image(db: Session, actor: Actor, product_id: UUID, upload: bytes, color: str) -> UUID:
+    require(actor, Permission.EDIT_CATALOG)
+    product = _locked_product(db, product_id)
+    if color and color not in _color_option(product)[1]:
+        raise _not_found()
+    if len(_images(db, product_id)) >= MAX_PRODUCT_PHOTOS:
+        raise _conflict(ErrorCode.TOO_MANY_IMAGES, "The product has too many photos")
+    photo = images.process(upload)
+    image = ProductImage(
+        id=uuid7(), product_id=product_id, color=color, width=photo.width, height=photo.height
+    )
+    db.add(image)
+    audit.record(
+        db,
+        action=CatalogAction.PHOTO_ADDED,
+        entity_type=PRODUCT,
+        entity_id=product_id,
+        actor_id=actor.user_id,
+        after={"image_id": str(image.id), "color": color},
+    )
+    # Before the commit: a file without a row is harmless, a row without a file is not.
+    get_storage().save(image_key(product_id, image.id), photo.content)
+    db.commit()
+    return image.id
+
+
+def remove_image(db: Session, actor: Actor, product_id: UUID, image_id: UUID) -> None:
+    require(actor, Permission.EDIT_CATALOG)
+    product = _locked_product(db, product_id)
+    image = db.get(ProductImage, image_id)
+    if image is None or image.product_id != product_id:
+        raise _not_found()
+    db.delete(image)
+    _keep_complete(db, product)
+    audit.record(
+        db,
+        action=CatalogAction.PHOTO_REMOVED,
+        entity_type=PRODUCT,
+        entity_id=product_id,
+        actor_id=actor.user_id,
+        before={"image_id": str(image_id)},
+    )
+    db.commit()
+    get_storage().delete(image_key(product_id, image_id))
