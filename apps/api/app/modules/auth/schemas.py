@@ -99,3 +99,32 @@ class EmailChangeRequestIn(BaseModel):
 
 class AccountClosureIn(BaseModel):
     password: Password
+
+
+class ProvidersOut(BaseModel):
+    google: bool
+
+
+class GoogleAuthorizationOut(BaseModel):
+    url: str
+    state: str
+    nonce: str
+    code_verifier: str
+
+
+class GoogleCodeIn(BaseModel):
+    code: Annotated[str, Field(min_length=1, max_length=2048)]
+    code_verifier: LinkToken
+    nonce: LinkToken
+
+
+class GoogleSessionOut(BaseModel):
+    """A session, or else the token to link an existing account."""
+
+    session: SessionOut | None
+    link_token: str | None
+
+
+class GoogleLinkIn(BaseModel):
+    token: LinkToken
+    password: Password

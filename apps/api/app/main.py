@@ -10,6 +10,7 @@ from app.core.security import require_internal_token
 from app.core.settings import AppEnv, get_settings
 from app.core.tracing import TraceIdMiddleware
 from app.modules.audit.router import router as audit_router
+from app.modules.auth.google_router import router as google_router
 from app.modules.auth.router import router as auth_router
 from app.modules.auth.staff_router import router as staff_router
 from app.modules.notifications import service as notifications
@@ -32,6 +33,7 @@ def create_api_router() -> APIRouter:
 def create_module_router() -> APIRouter:
     router = create_api_router()
     router.include_router(auth_router)
+    router.include_router(google_router)
     router.include_router(staff_router)
     router.include_router(audit_router)
     return router

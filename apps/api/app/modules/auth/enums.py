@@ -1,7 +1,12 @@
 from enum import StrEnum
 
 
+class IdentityProvider(StrEnum):
+    GOOGLE = "google"
+
+
 class TokenPurpose(StrEnum):
+    LINK_GOOGLE = "link_google"
     CHANGE_EMAIL = "change_email"
     VERIFY_EMAIL = "verify_email"
     RESET_PASSWORD = "reset_password"  # noqa: S105  (a purpose, not a password)
@@ -27,6 +32,7 @@ class AuthEvent(StrEnum):
 
 
 class AuthAction(StrEnum):
+    GOOGLE_LINKED = "user.google_linked"
     EMAIL_CHANGED = "user.email_changed"
     ACCOUNT_CLOSED = "user.account_closed"
     ROLES_CHANGED = "user.roles_changed"
