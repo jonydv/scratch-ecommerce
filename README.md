@@ -38,3 +38,22 @@ PostgreSQL listens on port 5440.
 cd apps/api && uv run ruff check . && uv run ruff format --check . && uv run mypy app tests && uv run pytest
 cd apps/web && pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build
 ```
+
+The web tests need a browser once: `pnpm exec playwright install chromium`.
+
+## Design system
+
+Tokens are in [`apps/web/src/styles/tokens.css`](apps/web/src/styles/tokens.css) and components in
+`apps/web/src/components/ui`. Run these from `apps/web`.
+
+| What | Command |
+| --- | --- |
+| Browse the components | `pnpm storybook` (http://localhost:6006) |
+| Accessibility of whole pages | `pnpm build && pnpm test:pages` |
+| Speed and size budgets | `pnpm build && pnpm test:speed` |
+| Visual comparison | `pnpm visual:browser` in one terminal, then `pnpm build-storybook && pnpm test:visual` |
+
+After an intended visual change, update the screenshots with
+`pnpm test:visual --update-snapshots=all`, and review the new images in the pull request.
+
+`test:speed` needs Chrome. If it is not installed, set `CHROME_PATH` to the Playwright Chromium.
