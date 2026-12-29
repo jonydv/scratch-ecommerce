@@ -13,6 +13,11 @@ describe("parseEnv", () => {
     expect(parseEnv(valid)).toEqual(valid);
   });
 
+  it("asks for a password where the site has to stay closed", () => {
+    expect(() => parseEnv({ ...valid, APP_ENV: "staging" })).toThrow("SITE_ACCESS_PASSWORD");
+    expect(parseEnv({ ...valid, APP_ENV: "staging", SITE_ACCESS_PASSWORD: "x" })).toBeTruthy();
+  });
+
   it("names every missing variable", () => {
     expect(() => parseEnv({})).toThrow(Object.keys(valid).join(", "));
   });
