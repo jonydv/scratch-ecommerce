@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { invalidFields, isPasswordError } from "./validation";
+import { isPasswordError } from "./form-state";
+import { invalidFields } from "./validation";
 
 function form(values: Record<string, string>): FormData {
   const data = new FormData();

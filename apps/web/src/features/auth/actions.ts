@@ -6,7 +6,8 @@ import { api, errorCode } from "@/lib/api/client";
 import { GOOGLE_LINK_COOKIE } from "./google-cookies";
 import { ROUTES } from "./routes";
 import { clearSession, readSessionToken, saveSession } from "./session";
-import { type FormState, invalidFields, text } from "./validation";
+import { type FormState } from "./form-state";
+import { invalidFields, text } from "./validation";
 
 export async function registerAction(_: FormState, form: FormData): Promise<FormState> {
   const values = { fullName: text(form, "fullName"), email: text(form, "email") };
