@@ -5,3 +5,8 @@ node_modules
 coverage
 Dockerfile
 .dockerignore
+storybook-static
+test-results
+playwright-report
+.lighthouseci
+e2e

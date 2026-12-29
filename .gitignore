@@ -23,6 +23,9 @@ coverage/
 *.tsbuildinfo
 next-env.d.ts
 storybook-static/
+test-results/
+playwright-report/
+.lighthouseci/
 
 # OS and editors
 .DS_Store
