@@ -69,6 +69,8 @@ El repositorio incluye solo `.env.example`, con estos nombres y sin valores. En 
 | `R2_ACCOUNT_ID`, `R2_BUCKET` | API | No |
 | `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | API | Sí |
 | `CLOUD_TASKS_QUEUE` | API | No |
+| `TASKS_CALLER_EMAIL`, `API_PUBLIC_URL` | API | No |
+| `SITE_ACCESS_PASSWORD` | Web | Sí |
 | `SENTRY_DSN` | Las dos | No |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | Las dos | No |
 | `OTEL_EXPORTER_OTLP_HEADERS` | Las dos | Sí |
