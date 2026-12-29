@@ -72,6 +72,57 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/auth/google/authorizations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Start */
+    post: operations["start_api_v1_auth_google_authorizations_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/google/links": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Confirm Link */
+    post: operations["confirm_link_api_v1_auth_google_links_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/google/sessions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Sign In */
+    post: operations["sign_in_api_v1_auth_google_sessions_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/auth/password-changes": {
     parameters: {
       query?: never;
@@ -117,6 +168,23 @@ export interface paths {
     put?: never;
     /** Reset Password */
     post: operations["reset_password_api_v1_auth_password_resets_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/providers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Providers */
+    get: operations["read_providers_api_v1_auth_providers_get"];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -481,6 +549,7 @@ export interface components {
       | "TOO_MANY_ATTEMPTS"
       | "INVALID_OR_EXPIRED_LINK"
       | "SESSION_EXPIRED"
+      | "GOOGLE_SIGN_IN_FAILED"
       | "STAFF_ACCOUNT_CANNOT_BE_CLOSED"
       | "FORBIDDEN"
       | "INVALID_CODE"
@@ -495,6 +564,42 @@ export interface components {
       message: string;
       /** Trace Id */
       trace_id: string;
+    };
+    /** GoogleAuthorizationOut */
+    GoogleAuthorizationOut: {
+      /** Code Verifier */
+      code_verifier: string;
+      /** Nonce */
+      nonce: string;
+      /** State */
+      state: string;
+      /** Url */
+      url: string;
+    };
+    /** GoogleCodeIn */
+    GoogleCodeIn: {
+      /** Code */
+      code: string;
+      /** Code Verifier */
+      code_verifier: string;
+      /** Nonce */
+      nonce: string;
+    };
+    /** GoogleLinkIn */
+    GoogleLinkIn: {
+      /** Password */
+      password: string;
+      /** Token */
+      token: string;
+    };
+    /**
+     * GoogleSessionOut
+     * @description A session, or else the token to link an existing account.
+     */
+    GoogleSessionOut: {
+      /** Link Token */
+      link_token: string | null;
+      session: components["schemas"]["SessionOut"] | null;
     };
     /** Health */
     Health: {
@@ -533,6 +638,11 @@ export interface components {
      * @enum {string}
      */
     Permission: "access_backoffice" | "manage_users" | "view_audit";
+    /** ProvidersOut */
+    ProvidersOut: {
+      /** Google */
+      google: boolean;
+    };
     /** RegistrationIn */
     RegistrationIn: {
       /**
@@ -726,6 +836,101 @@ export interface operations {
       };
     };
   };
+  start_api_v1_auth_google_authorizations_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GoogleAuthorizationOut"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  confirm_link_api_v1_auth_google_links_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["GoogleLinkIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SessionOut"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  sign_in_api_v1_auth_google_sessions_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["GoogleCodeIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GoogleSessionOut"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
   change_password_api_v1_auth_password_changes_post: {
     parameters: {
       query?: never;
@@ -812,6 +1017,35 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["SessionOut"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  read_providers_api_v1_auth_providers_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProvidersOut"];
         };
       };
       /** @description Client Error */
