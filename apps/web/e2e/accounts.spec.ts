@@ -140,3 +140,15 @@ test("change the email and close the account", async ({ page }) => {
     await expect(page).toHaveURL(/\/ingresar$/);
   });
 });
+
+test("Google is not offered without credentials, and a forged answer is refused", async ({
+  page,
+}) => {
+  await page.goto("/ingresar");
+  await expect(page.getByRole("link", { name: "Continuar con Google" })).toHaveCount(0);
+
+  await page.goto("/ingresar/google/callback?code=forged&state=forged");
+  await expect(page).toHaveURL(/\/ingresar\?error=google$/);
+  await expect(page.getByRole("alert").filter({ hasText: "Google" })).toBeVisible();
+  await expectAccessible(page);
+});
