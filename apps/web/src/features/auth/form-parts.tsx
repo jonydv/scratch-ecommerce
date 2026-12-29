@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { Alert } from "@/components/ui/alert";
 import { TextField } from "@/components/ui/text-field";
-import { type FormState, isPasswordError } from "./validation";
+import { type FormState, isPasswordError } from "./form-state";
 
 /** Errors about the whole form. Password policy errors go next to their field instead. */
 export function FormError({ state }: { state: FormState }) {

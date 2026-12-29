@@ -1,7 +1,9 @@
 """Audit entries, and the events that other modules react to."""
 
+import logging
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import timedelta
 from functools import partial
 from typing import Any
 from uuid import UUID
@@ -19,6 +21,10 @@ from app.modules.audit.models import AuditLog, OutboxEvent
 
 PENDING_KEY = "pending_events"
 PAGE_SIZE = 50
+# Younger events may still be in the queue.
+RETRY_AFTER = timedelta(minutes=5)
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -80,6 +86,27 @@ def publish(db: Session, event_type: str, payload: dict[str, Any]) -> None:
     row = OutboxEvent(type=event_type, payload=payload)
     db.add(row)
     db.info.setdefault(PENDING_KEY, []).append(row)
+
+
+def retry_pending(older_than: timedelta = RETRY_AFTER) -> tuple[int, int]:
+    """Handles events left behind. Returns how many succeeded and how many failed."""
+    with get_session_factory()() as db:
+        query = (
+            select(OutboxEvent.id)
+            .where(
+                OutboxEvent.processed_at.is_(None), OutboxEvent.created_at <= utc_now() - older_than
+            )
+            .order_by(OutboxEvent.id)
+        )
+        ids = list(db.scalars(query))
+    failed = 0
+    for event_id in ids:
+        try:
+            process(event_id)
+        except Exception:
+            logger.exception("Event could not be handled, event_id=%s", event_id)
+            failed += 1
+    return len(ids) - failed, failed
 
 
 def process(event_id: UUID) -> None:

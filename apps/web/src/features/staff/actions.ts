@@ -3,7 +3,8 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { clearSession, readSessionToken, saveSession, STAFF_COOKIE } from "@/features/auth/session";
-import { type FormState, invalidFields, text } from "@/features/auth/validation";
+import { type FormState } from "@/features/auth/form-state";
+import { invalidFields, text } from "@/features/auth/validation";
 import { api, errorCode } from "@/lib/api/client";
 import { ROLES } from "./roles";
 import { STAFF_ROUTES } from "./routes";
