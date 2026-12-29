@@ -6,6 +6,7 @@ import { SelectField } from "@/components/ui/select-field";
 import { TextField } from "@/components/ui/text-field";
 import { moveStockAction, updateVariantAction } from "./actions";
 import { MEASURES, STOCK_REASONS, type Variant } from "./constants";
+import { FieldLabel } from "./field-label";
 import { CatalogForm } from "./form-shell";
 import { formatPesosInput } from "./values";
 
@@ -23,18 +24,27 @@ export function VariantForm({ productId, variant }: Props) {
       {(state) => (
         <div className="grid w-full gap-4 sm:grid-cols-2">
           <TextField
-            label={t("price")}
+            label={<FieldLabel need="publish">{t("price")}</FieldLabel>}
             name="price"
             inputMode="decimal"
             defaultValue={variant.price_cents ? formatPesosInput(variant.price_cents) : ""}
             error={state.invalid?.includes("price") && t("priceInvalid")}
           />
-          <TextField label={t("sku")} name="sku" defaultValue={variant.sku} required />
-          <TextField label={t("barcode")} name="barcode" defaultValue={variant.barcode} />
+          <TextField
+            label={<FieldLabel need="required">{t("sku")}</FieldLabel>}
+            name="sku"
+            defaultValue={variant.sku}
+            required
+          />
+          <TextField
+            label={<FieldLabel need="optional">{t("barcode")}</FieldLabel>}
+            name="barcode"
+            defaultValue={variant.barcode}
+          />
           {MEASURES.map((measure) => (
             <TextField
               key={measure}
-              label={t(measure)}
+              label={<FieldLabel need="publish">{t(measure)}</FieldLabel>}
               name={measure}
               inputMode="numeric"
               defaultValue={variant[measure] ?? ""}
@@ -62,10 +72,11 @@ export function StockForm({ productId, variant }: Props) {
         // Emptied once the balance changes, so that a movement is not sent twice.
         <div key={variant.stock ?? "none"} className="grid w-full gap-4 sm:grid-cols-2">
           <TextField
-            label={t("quantity")}
+            label={<FieldLabel need="required">{t("quantity")}</FieldLabel>}
             description={t("quantityHint")}
             name="quantity"
             inputMode="numeric"
+            required
             error={state.invalid && t("quantityInvalid")}
           />
           <SelectField

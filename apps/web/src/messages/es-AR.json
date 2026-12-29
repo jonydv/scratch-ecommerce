@@ -194,9 +194,7 @@
       "active_variant": "Dejar al menos una variante activa",
       "price": "Poner precio a cada variante",
       "stock": "Cargar el stock de cada variante (puede ser cero)",
-      "package": "Completar peso y medidas del paquete",
-      "photos": "Subir al menos 3 fotos",
-      "color_photos": "Subir una foto de cada color"
+      "package": "Completar peso y medidas del paquete"
     },
     "categories": {
       "title": "Categorías",
@@ -225,7 +223,6 @@
       "noCategory": "Sin categoría",
       "description": "Descripción",
       "sizeGuide": "Guía de talles",
-      "sizeGuideHint": "Solo para las categorías que la necesitan.",
       "options": "Opciones",
       "optionsHint": "Por ejemplo, Talle con los valores S, M, L. Dejalas vacías si el producto no tiene variantes. Después no se pueden cambiar.",
       "optionName": "Opción {number}",
@@ -236,7 +233,8 @@
       "variants": "Precio y stock",
       "status": "Estado: {status}",
       "missingTitle": "Para publicarlo falta",
-      "unavailable": "No pudimos mostrar el producto."
+      "unavailable": "No pudimos mostrar el producto.",
+      "draftHint": "Para guardar un borrador alcanza con el nombre. El resto lo podés completar después."
     },
     "variant": {
       "only": "Producto sin variantes",
@@ -270,14 +268,22 @@
     "photos": {
       "title": "Fotos",
       "files": "Elegir fotos",
-      "filesHint": "JPG, PNG o WebP de hasta 8 MB cada una.",
+      "filesHint": "O arrastralas hasta acá. Se suben solas. JPG, PNG o WebP de hasta 8 MB.",
       "color": "Color de estas fotos",
       "anyColor": "Todos",
-      "upload": "Subir fotos",
       "alt": "Foto {number} de {name} {color}",
       "remove": "Quitar foto {number}",
       "confirmTitle": "¿Quitar la foto?",
-      "confirm": "Sí, quitar"
+      "confirm": "Sí, quitar",
+      "uploading": "Subiendo foto {current} de {total}…",
+      "advice": "Conviene subir al menos 3, y una de cada color",
+      "none": "Sin foto"
+    },
+    "need": {
+      "required": "obligatorio",
+      "publish": "para publicar",
+      "publishByCategory": "para publicar ropa y calzado",
+      "optional": "opcional"
     }
   }
 }

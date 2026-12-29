@@ -74,14 +74,14 @@ test("the team loads a product and publishes it", async ({ page }) => {
     await expect(page.getByText("Stock: 5")).toBeVisible();
   });
 
-  await test.step("uploads three photos and publishes", async () => {
+  await test.step("shows a placeholder, takes photos and publishes", async () => {
     const files = [1, 2, 3].map((n) => ({
       name: `foto-${n}.png`,
       mimeType: "image/png",
       buffer: PHOTO,
     }));
+    await expect(page.getByText("Sin foto")).toBeVisible();
     await page.getByLabel("Elegir fotos").setInputFiles(files);
-    await page.getByRole("button", { name: "Subir fotos" }).click();
     const photo = page.getByRole("img", { name: `Foto 3 de ${name}` });
     await expect(photo).toBeVisible();
     await expect

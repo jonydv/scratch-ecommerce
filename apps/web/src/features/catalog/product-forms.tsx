@@ -12,6 +12,7 @@ import {
   updateProductAction,
 } from "./actions";
 import { type Category, MAX_OPTIONS, type Product, STATUS_CHANGES } from "./constants";
+import { FieldLabel } from "./field-label";
 import { CatalogForm } from "./form-shell";
 
 export function CategoryForm({ count }: { count: number }) {
@@ -23,7 +24,11 @@ export function CategoryForm({ count }: { count: number }) {
         // Emptied once the new category is on the list.
         <fieldset key={count} className="flex w-full flex-col gap-2">
           <legend className="text-lg font-semibold">{t("new")}</legend>
-          <TextField label={t("name")} name="name" required />
+          <TextField
+            label={<FieldLabel need="required">{t("name")}</FieldLabel>}
+            name="name"
+            required
+          />
           <Checkbox name="requiresSizeGuide" label={t("requiresSizeGuide")} />
         </fieldset>
       )}
@@ -38,15 +43,20 @@ function ProductFields({ product, categories }: { product?: Product; categories:
     <>
       <TextField
         className="w-full"
-        label={t("name")}
+        label={<FieldLabel need="required">{t("name")}</FieldLabel>}
         name="name"
         defaultValue={product?.name}
         required
       />
-      <TextField className="w-full" label={t("brand")} name="brand" defaultValue={product?.brand} />
+      <TextField
+        className="w-full"
+        label={<FieldLabel need="optional">{t("brand")}</FieldLabel>}
+        name="brand"
+        defaultValue={product?.brand}
+      />
       <SelectField
         className="w-full"
-        label={t("category")}
+        label={<FieldLabel need="publish">{t("category")}</FieldLabel>}
         name="categoryId"
         defaultValue={product?.category_id ?? ""}
         options={[
@@ -56,14 +66,13 @@ function ProductFields({ product, categories }: { product?: Product; categories:
       />
       <TextareaField
         className="w-full"
-        label={t("description")}
+        label={<FieldLabel need="publish">{t("description")}</FieldLabel>}
         name="description"
         defaultValue={product?.description}
       />
       <TextareaField
         className="w-full"
-        label={t("sizeGuide")}
-        description={t("sizeGuideHint")}
+        label={<FieldLabel need="publishByCategory">{t("sizeGuide")}</FieldLabel>}
         name="sizeGuide"
         defaultValue={product?.size_guide}
       />
@@ -78,9 +87,12 @@ export function NewProductForm({ categories }: { categories: Category[] }) {
     <CatalogForm action={createProductAction} submit={t("create")}>
       {() => (
         <>
+          <p className="text-text-muted">{t("draftHint")}</p>
           <ProductFields categories={categories} />
           <fieldset className="flex w-full flex-col gap-4">
-            <legend className="text-lg font-semibold">{t("options")}</legend>
+            <legend className="text-lg font-semibold">
+              <FieldLabel need="optional">{t("options")}</FieldLabel>
+            </legend>
             <p className="text-sm text-text-muted">{t("optionsHint")}</p>
             {Array.from({ length: MAX_OPTIONS }, (_, index) => (
               <div key={index} className="flex flex-col gap-2 sm:flex-row">

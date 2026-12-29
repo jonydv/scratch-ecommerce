@@ -2,73 +2,79 @@
 
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { type FormEvent, useState, useTransition } from "react";
+import { type ChangeEvent, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { FileField } from "@/components/ui/file-field";
 import { SelectField } from "@/components/ui/select-field";
-import { TextField } from "@/components/ui/text-field";
 import { addPhotoAction, removePhotoAction } from "./actions";
 import { ACCEPTED_IMAGES, COLOR_OPTION_NAME, MAX_UPLOAD_BYTES, type Product } from "./constants";
+import { FieldLabel } from "./field-label";
 import { CatalogForm, Outcome } from "./form-shell";
+import { PhotoPlaceholder } from "./photo-placeholder";
 import type { CatalogState } from "./state";
 
-function UploadForm({ product }: { product: Product }) {
+/** Photos are sent as soon as they are chosen: there is no second button to find. */
+function Uploader({ product }: { product: Product }) {
   const t = useTranslations("catalog.photos");
   const [state, setState] = useState<CatalogState>({});
+  const [progress, setProgress] = useState({ current: 0, total: 0 });
+  const [color, setColor] = useState("");
   const [pending, startTransition] = useTransition();
   const colors =
     product.options.find((option) => option.name.toLowerCase() === COLOR_OPTION_NAME)?.values ?? [];
 
   /** One request for each file, so that several photos do not add up to a huge one. */
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const data = new FormData(form);
-    const files = data.getAll("files") as File[];
+  function upload(event: ChangeEvent<HTMLInputElement>) {
+    const input = event.currentTarget;
+    const files = Array.from(input.files ?? []);
+    // Emptied, so that choosing the same file again is noticed.
+    input.value = "";
+    if (!files.length) return;
     if (files.some((file) => file.size > MAX_UPLOAD_BYTES)) {
       setState({ error: "INVALID_IMAGE" });
       return;
     }
+    setState({});
     startTransition(async () => {
       let outcome: CatalogState = {};
-      for (const file of files) {
+      for (const [index, file] of files.entries()) {
+        setProgress({ current: index + 1, total: files.length });
+        const data = new FormData();
+        data.set("productId", product.id);
+        data.set("color", color);
         data.set("file", file);
-        data.delete("files");
         outcome = await addPhotoAction(data);
         if (outcome.error) break;
       }
-      if (!outcome.error) form.reset();
       setState(outcome);
     });
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col items-start gap-4">
-      <input type="hidden" name="productId" value={product.id} />
-      <TextField
-        label={t("files")}
-        description={t("filesHint")}
-        name="files"
-        type="file"
-        accept={ACCEPTED_IMAGES}
-        multiple
-        required
-      />
+    <div className="flex flex-col items-start gap-4">
       {colors.length > 0 && (
         <SelectField
           label={t("color")}
-          name="color"
+          value={color}
+          onChange={(event) => setColor(event.target.value)}
           options={[
             { value: "", label: t("anyColor") },
-            ...colors.map((color) => ({ value: color, label: color })),
+            ...colors.map((value) => ({ value, label: value })),
           ]}
         />
       )}
+      <FileField
+        label={t("files")}
+        description={t("filesHint")}
+        accept={ACCEPTED_IMAGES}
+        multiple
+        disabled={pending}
+        onChange={upload}
+      />
+      {pending && <p role="status">{t("uploading", progress)}</p>}
       <Outcome state={state} />
-      <Button type="submit" variant="secondary" loading={pending}>
-        {t("upload")}
-      </Button>
-    </form>
+    </div>
   );
 }
 
@@ -77,6 +83,10 @@ export function Photos({ product }: { product: Product }) {
 
   return (
     <>
+      <p className="text-sm text-text-muted">
+        <FieldLabel need="optional">{t("advice")}</FieldLabel>
+      </p>
+      {product.images.length === 0 && <PhotoPlaceholder className="w-full max-w-md self-start" />}
       <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
         {product.images.map((image, index) => {
           const label = t("alt", { number: index + 1, name: product.name, color: image.color });
@@ -109,7 +119,7 @@ export function Photos({ product }: { product: Product }) {
           );
         })}
       </ul>
-      <UploadForm product={product} />
+      <Uploader product={product} />
     </>
   );
 }
