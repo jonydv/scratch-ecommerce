@@ -1,0 +1,54 @@
+from datetime import datetime
+from typing import Annotated
+
+from pydantic import BaseModel, EmailStr, Field, StringConstraints
+
+# Bounds the work of hashing; the real policy is checked by the service.
+MAX_SUBMITTED_PASSWORD_LENGTH = 1024
+MAX_NAME_LENGTH = 120
+MAX_TOKEN_LENGTH = 200
+
+Password = Annotated[str, Field(min_length=1, max_length=MAX_SUBMITTED_PASSWORD_LENGTH)]
+LinkToken = Annotated[str, Field(min_length=1, max_length=MAX_TOKEN_LENGTH)]
+FullName = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=MAX_NAME_LENGTH)
+]
+
+
+class RegistrationIn(BaseModel):
+    full_name: FullName
+    email: EmailStr
+    password: Password
+
+
+class EmailIn(BaseModel):
+    email: EmailStr
+
+
+class TokenIn(BaseModel):
+    token: LinkToken
+
+
+class LoginIn(BaseModel):
+    email: EmailStr
+    password: Password
+
+
+class PasswordResetIn(BaseModel):
+    token: LinkToken
+    password: Password
+
+
+class PasswordChangeIn(BaseModel):
+    current_password: Password
+    new_password: Password
+
+
+class SessionOut(BaseModel):
+    token: str
+    expires_at: datetime
+
+
+class CurrentUserOut(BaseModel):
+    email: str
+    full_name: str
