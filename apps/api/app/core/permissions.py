@@ -29,6 +29,7 @@ class Permission(StrEnum):
     VIEW_AUDIT = "view_audit"
     EDIT_CATALOG = "edit_catalog"
     ADJUST_STOCK = "adjust_stock"
+    MANAGE_WAITING_LIST = "manage_waiting_list"
 
 
 _BACKOFFICE = frozenset({Permission.ACCESS_BACKOFFICE})

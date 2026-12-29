@@ -534,6 +534,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/staff/waiting-list": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Entries */
+    get: operations["list_entries_api_v1_staff_waiting_list_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/waiting-list/{entry_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Remove */
+    delete: operations["remove_api_v1_staff_waiting_list__entry_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/users/me": {
     parameters: {
       query?: never;
@@ -545,6 +579,23 @@ export interface paths {
     get: operations["read_current_user_api_v1_users_me_get"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/waiting-list": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Join */
+    post: operations["join_api_v1_waiting_list_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -888,7 +939,12 @@ export interface components {
      * @enum {string}
      */
     Permission:
-      "access_backoffice" | "manage_users" | "view_audit" | "edit_catalog" | "adjust_stock";
+      | "access_backoffice"
+      | "manage_users"
+      | "view_audit"
+      | "edit_catalog"
+      | "adjust_stock"
+      | "manage_waiting_list";
     /** ProductDataIn */
     ProductDataIn: {
       /**
@@ -1117,6 +1173,43 @@ export interface components {
       weight_grams: number | null;
       /** Width Mm */
       width_mm: number | null;
+    };
+    /** WaitingListEntryOut */
+    WaitingListEntryOut: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Email */
+      email: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+    };
+    /** WaitingListIn */
+    WaitingListIn: {
+      /**
+       * Consent
+       * @constant
+       */
+      consent: true;
+      /**
+       * Email
+       * Format: email
+       */
+      email: string;
+    };
+    /** WaitingListPageOut */
+    WaitingListPageOut: {
+      /** Items */
+      items: components["schemas"]["WaitingListEntryOut"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+      /** Total */
+      total: number;
     };
   };
   responses: never;
@@ -2243,6 +2336,70 @@ export interface operations {
       };
     };
   };
+  list_entries_api_v1_staff_waiting_list_get: {
+    parameters: {
+      query?: {
+        before?: string | null;
+      };
+      header?: {
+        "x-session-token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WaitingListPageOut"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  remove_api_v1_staff_waiting_list__entry_id__delete: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path: {
+        entry_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
   read_current_user_api_v1_users_me_get: {
     parameters: {
       query?: never;
@@ -2261,6 +2418,39 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["CurrentUserOut"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  join_api_v1_waiting_list_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["WaitingListIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
         };
       };
       /** @description Client Error */
