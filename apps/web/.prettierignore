@@ -2,3 +2,8 @@
 next-env.d.ts
 pnpm-lock.yaml
 AGENTS.md
+storybook-static
+.storybook/storybook.lock
+.lighthouseci
+test-results
+playwright-report
