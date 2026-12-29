@@ -1,0 +1,59 @@
+name: Deploy to test
+
+# What reaches main is published to the test environment (docs/plan/12-testing-and-deployment.md).
+# It does nothing until the variables of `terraform output github_variables` exist.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-test
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: vars.GCP_PROJECT_ID != '' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      PROJECT: ${{ vars.GCP_PROJECT_ID }}
+      REGION: ${{ vars.GCP_REGION }}
+      IMAGES: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/store
+      TAG: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF }}
+          service_account: ${{ vars.GCP_DEPLOYER }}
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+      - run: gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+
+      - name: Build and push the images
+        run: |
+          docker build -t "$IMAGES/api:$TAG" apps/api
+          docker build -t "$IMAGES/web:$TAG" \
+            --build-arg NEXT_PUBLIC_SITE_URL="${{ vars.WEB_URL }}" apps/web
+          docker push "$IMAGES/api:$TAG"
+          docker push "$IMAGES/web:$TAG"
+
+      # Migrations only add, so the version that is running keeps working.
+      - name: Migrate the database
+        run: |
+          gcloud run jobs update store-migrate --project "$PROJECT" --region "$REGION" \
+            --image "$IMAGES/api:$TAG"
+          gcloud run jobs execute store-migrate --project "$PROJECT" --region "$REGION" --wait
+
+      - name: Publish
+        run: |
+          for app in api web; do
+            gcloud run deploy "store-$app" --project "$PROJECT" --region "$REGION" \
+              --image "$IMAGES/$app:$TAG" --quiet
+          done
+
+      - name: Check that the site asks for its password
+        run: test "$(curl -s -o /dev/null -w '%{http_code}' "${{ vars.WEB_URL }}")" = 401
