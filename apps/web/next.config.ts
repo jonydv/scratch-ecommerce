@@ -8,7 +8,24 @@ import createNextIntlPlugin from "next-intl/plugin";
 const rootEnvFile = resolve(process.cwd(), "../../.env");
 if (existsSync(rootEnvFile)) process.loadEnvFile(rootEnvFile);
 
+// The pages of email links keep their address, and its token, to themselves.
+const LINK_PAGES = ["/verificar-email", "/nueva-contrasena"];
+
+const SECURITY_HEADERS = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+];
+
 const nextConfig: NextConfig = {
+  // Later entries win when two set the same header.
+  headers: async () => [
+    { source: "/:path*", headers: SECURITY_HEADERS },
+    ...LINK_PAGES.map((source) => ({
+      source,
+      headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
+    })),
+  ],
   output: "standalone",
   poweredByHeader: false,
   cacheComponents: true,
