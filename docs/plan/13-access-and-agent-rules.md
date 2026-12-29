@@ -49,9 +49,11 @@ El repositorio incluye solo `.env.example`, con estos nombres y sin valores. En 
 | `APP_ENV` | Las dos | No |
 | `NEXT_PUBLIC_SITE_URL` | Web | No |
 | `API_BASE_URL` | Web | No |
-| `SESSION_SECRET` | Las dos | Sí |
+| `SESSION_SECRET` | API | Sí |
 | `INTERNAL_API_TOKEN` | Las dos | Sí |
 | `DATABASE_URL` | API | Sí |
+| `SITE_URL` | API | No |
+| `SMTP_HOST`, `SMTP_PORT`, `EMAIL_FROM` | API | No |
 | `GOOGLE_CLIENT_ID` | API | No |
 | `GOOGLE_CLIENT_SECRET` | API | Sí |
 | `CARD_PAYMENT_PROVIDER` | API | No |

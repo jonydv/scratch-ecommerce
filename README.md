@@ -19,12 +19,25 @@ docker compose up -d       # PostgreSQL and the local mailbox
 ```
 
 For local development use `APP_ENV=local` and `NEXT_PUBLIC_SITE_URL=http://localhost:3000`.
-Generate `INTERNAL_API_TOKEN` with `python -c "import secrets; print(secrets.token_hex(32))"`.
+Generate `INTERNAL_API_TOKEN` and `SESSION_SECRET` with
+`python -c "import secrets; print(secrets.token_hex(32))"`, one value each. The rest of the local values:
+
+```sh
+API_BASE_URL=http://localhost:8100
+DATABASE_URL=postgresql://store:local-only@localhost:5440/store
+SITE_URL=http://localhost:3000
+SMTP_HOST=localhost
+SMTP_PORT=1025
+EMAIL_FROM=tienda@example.com
+```
+
+The commands below chain with `&&`. In Windows PowerShell 5.1, run each part on its own line.
 
 ## Run
 
 | What | Command | Address |
 | --- | --- | --- |
+| Database schema | `cd apps/api && uv run --env-file ../../.env alembic upgrade head` | |
 | API | `cd apps/api && uv run uvicorn app.main:create_app --factory --reload --port 8100` | http://localhost:8100/docs |
 | Web | `cd apps/web && pnpm install && pnpm dev` | http://localhost:3000 |
 | Mailbox | `docker compose up -d` | http://localhost:8025 |
@@ -35,11 +48,20 @@ PostgreSQL listens on port 5440.
 ## Check
 
 ```sh
-cd apps/api && uv run ruff check . && uv run ruff format --check . && uv run mypy app tests && uv run pytest
+cd apps/api && uv run ruff check . && uv run ruff format --check . && uv run mypy app tests scripts && uv run pytest
 cd apps/web && pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build
 ```
 
-The web tests need a browser once: `pnpm exec playwright install chromium`.
+The web tests need a browser once: `pnpm exec playwright install chromium`. The API tests need Docker.
+
+The account journeys run against the whole stack:
+
+```sh
+docker compose --profile app up -d --build
+cd apps/web && pnpm test:flows
+```
+
+After changing the API contract, run `pnpm api:types` in `apps/web` and commit the result.
 
 ## Design system
 
