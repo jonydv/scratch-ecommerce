@@ -27,12 +27,35 @@ services:
       - "127.0.0.1:8025:8025"
 
   # The next two run the production images, with: docker compose --profile app up --build
+  migrate:
+    profiles: [app]
+    build: ./apps/api
+    image: store-api
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      DATABASE_URL: postgresql://store:local-only@db:5432/store
+    depends_on:
+      db:
+        condition: service_healthy
+
   api:
     profiles: [app]
     build: ./apps/api
+    image: store-api
     environment:
       APP_ENV: ${APP_ENV:-local}
       INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-}
+      SESSION_SECRET: ${SESSION_SECRET:-}
+      DATABASE_URL: postgresql://store:local-only@db:5432/store
+      SITE_URL: ${SITE_URL:-http://localhost:3000}
+      SMTP_HOST: mail
+      SMTP_PORT: 1025
+      EMAIL_FROM: ${EMAIL_FROM:-tienda@example.com}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      mail:
+        condition: service_started
     ports:
       - "127.0.0.1:8100:8080"
 
@@ -45,6 +68,10 @@ services:
     environment:
       APP_ENV: ${APP_ENV:-local}
       NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+      API_BASE_URL: http://api:8080
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-}
+    depends_on:
+      - api
     ports:
       - "127.0.0.1:3000:8080"
 

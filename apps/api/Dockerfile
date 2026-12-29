@@ -11,6 +11,8 @@ WORKDIR /srv
 RUN useradd --system --no-create-home app
 COPY --from=build /srv/.venv ./.venv
 COPY app ./app
+COPY alembic.ini ./
+COPY migrations ./migrations
 USER app
 ENV PATH="/srv/.venv/bin:$PATH" PORT=8080
 # Cloud Run sets PORT.
