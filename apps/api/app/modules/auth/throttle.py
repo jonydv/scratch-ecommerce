@@ -16,6 +16,7 @@ from app.modules.auth.constants import (
     LOGIN_MAX_DELAY_SECONDS,
     MAX_EMAILS_PER_WINDOW,
     MAX_LOGIN_ATTEMPTS,
+    MAX_STAFF_CODES_PER_WINDOW,
 )
 
 
@@ -51,11 +52,19 @@ def clear_login_attempts(db: Session, email: str) -> None:
 
 
 def may_send_email(db: Session, email: str) -> bool:
+    return _count_send(db, f"email:{email}", MAX_EMAILS_PER_WINDOW)
+
+
+def may_send_staff_code(db: Session, email: str) -> bool:
+    return _count_send(db, f"staff-code:{email}", MAX_STAFF_CODES_PER_WINDOW)
+
+
+def _count_send(db: Session, name: str, limit: int) -> bool:
     now = utc_now()
-    throttle = repository.lock_throttle(db, keyed_digest(f"email:{email}"), now)
+    throttle = repository.lock_throttle(db, keyed_digest(name), now)
     if now - throttle.window_started_at > EMAIL_WINDOW:
         throttle.attempts, throttle.window_started_at = 0, now
-    if throttle.attempts >= MAX_EMAILS_PER_WINDOW:
+    if throttle.attempts >= limit:
         return False
     throttle.attempts += 1
     return True

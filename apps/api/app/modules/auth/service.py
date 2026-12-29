@@ -10,7 +10,7 @@ from uuid import UUID
 from sqlalchemy.orm import Session
 
 from app.core.clock import utc_now
-from app.core.crypto import digest, read_signed_id, sign_id
+from app.core.crypto import digest, numeric_code, read_signed_id, sign_id
 from app.core.errors import AppError, ErrorCode
 from app.core.settings import get_settings
 from app.modules.audit import service as audit
@@ -21,9 +21,10 @@ from app.modules.auth.constants import (
     RESET_PASSWORD_PATH,
     SESSION_LIFETIME,
     SESSION_TOKEN_BYTES,
+    STAFF_CODE_DIGITS,
     VERIFY_EMAIL_PATH,
 )
-from app.modules.auth.enums import AuthAction, AuthEvent, TokenPurpose
+from app.modules.auth.enums import AuthAction, AuthEvent, SessionKind, TokenPurpose
 from app.modules.auth.models import AuthToken, User, UserSession
 from app.modules.customers import service as customers
 
@@ -139,15 +140,22 @@ def verify_email(db: Session, *, token: str) -> None:
     db.commit()
 
 
-def _open_session(db: Session, user: User) -> IssuedSession:
+def open_session(
+    db: Session,
+    user: User,
+    kind: SessionKind = SessionKind.CUSTOMER,
+    lifetime: timedelta = SESSION_LIFETIME,
+) -> IssuedSession:
     token = secrets.token_urlsafe(SESSION_TOKEN_BYTES)
-    expires_at = utc_now() + SESSION_LIFETIME
-    db.add(UserSession(user_id=user.id, token_digest=digest(token), expires_at=expires_at))
+    expires_at = utc_now() + lifetime
+    db.add(
+        UserSession(user_id=user.id, token_digest=digest(token), kind=kind, expires_at=expires_at)
+    )
     _audit(db, AuthAction.LOGGED_IN, user.id)
     return IssuedSession(token=token, expires_at=expires_at)
 
 
-def _invalid_credentials() -> AppError:
+def invalid_credentials() -> AppError:
     return AppError(
         ErrorCode.INVALID_CREDENTIALS, "Wrong email or password", HTTPStatus.UNAUTHORIZED
     )
@@ -158,30 +166,42 @@ def log_in(db: Session, *, email: str, password: str) -> IssuedSession:
     throttle.start_login_attempt(db, email)
     user = repository.find_user_by_email(db, email)
     if not passwords.verify_password(user.password_hash if user else None, password) or not user:
-        raise _invalid_credentials()
+        raise invalid_credentials()
 
     throttle.clear_login_attempts(db, email)
     # Checked after the password, so only its owner learns that the account is unverified.
     if not user.email_verified_at:
         db.commit()
         raise AppError(ErrorCode.EMAIL_NOT_VERIFIED, "Email is not verified", HTTPStatus.FORBIDDEN)
-    session = _open_session(db, user)
+    session = open_session(db, user)
     db.commit()
     return session
 
 
+def session_expired() -> AppError:
+    return AppError(ErrorCode.SESSION_EXPIRED, "Sign in again", HTTPStatus.UNAUTHORIZED)
+
+
 def authenticate(db: Session, token: str) -> CurrentSession:
-    session = repository.find_session(db, digest(token), utc_now())
+    session = repository.find_session(db, digest(token), SessionKind.CUSTOMER, utc_now())
     if not session:
-        raise AppError(ErrorCode.SESSION_EXPIRED, "Sign in again", HTTPStatus.UNAUTHORIZED)
+        raise session_expired()
     user = db.get_one(User, session.user_id)
     return CurrentSession(id=session.id, user_id=user.id, email=user.email)
 
 
-def log_out(db: Session, current: CurrentSession) -> None:
-    db.get_one(UserSession, current.id).revoked_at = utc_now()
-    _audit(db, AuthAction.LOGGED_OUT, current.user_id)
+def revoke_session(db: Session, session_id: UUID, user_id: UUID) -> None:
+    db.get_one(UserSession, session_id).revoked_at = utc_now()
+    _audit(db, AuthAction.LOGGED_OUT, user_id)
     db.commit()
+
+
+def log_out(db: Session, current: CurrentSession) -> None:
+    revoke_session(db, current.id, current.user_id)
+
+
+def staff_code(challenge_id: UUID) -> str:
+    return numeric_code("staff_code", challenge_id, STAFF_CODE_DIGITS)
 
 
 def request_password_reset(db: Session, *, email: str) -> None:
@@ -209,7 +229,7 @@ def reset_password(db: Session, *, token: str, password: str) -> IssuedSession:
     _mark_verified(db, user)  # receiving the link proves the address
     _audit(db, AuthAction.PASSWORD_RESET, user.id)
     _publish(db, AuthEvent.PASSWORD_CHANGED, user.id)
-    session = _open_session(db, user)
+    session = open_session(db, user)
     db.commit()
     return session
 
@@ -220,7 +240,7 @@ def change_password(
     throttle.start_login_attempt(db, current.email)
     user = db.get_one(User, current.user_id)
     if not passwords.verify_password(user.password_hash, current_password):
-        raise _invalid_credentials()
+        raise invalid_credentials()
     throttle.clear_login_attempts(db, current.email)
     passwords.check_new_password(new_password)
     user.password_hash = passwords.hash_password(new_password)

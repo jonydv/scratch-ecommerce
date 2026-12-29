@@ -23,3 +23,8 @@ def save_profile(db: Session, user_id: UUID, full_name: str) -> None:
 def get_full_name(db: Session, user_id: UUID) -> str:
     customer = _find(db, user_id)
     return customer.full_name if customer else ""
+
+
+def get_full_names(db: Session, user_ids: list[UUID]) -> dict[UUID, str]:
+    query = select(Customer).where(Customer.user_id.in_(user_ids))
+    return {customer.user_id: customer.full_name for customer in db.scalars(query)}
