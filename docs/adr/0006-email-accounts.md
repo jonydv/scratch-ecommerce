@@ -22,6 +22,6 @@ Registration, verification, sign-in and recovery, as described in `docs/plan/07-
 
 ## Consequences
 
-- With the local queue, a restart loses pending tasks, and a failed event stays unprocessed. Deployed environments need the Cloud Tasks implementation and a job that retries unprocessed events.
+- With the local queue, a restart loses pending tasks, and a failed event stays unprocessed. `python -m scripts.retry_events` processes what was left; deployed environments need the Cloud Tasks implementation and that command on a schedule.
 - There is no limit per IP address yet. It belongs at Cloudflare and has to be in place before opening.
-- Changing the email, closing the account and saved addresses are still to be built.
+- Saved addresses are still to be built: they need the localities of the shipping stage. Email change and closure are in ADR 0008.

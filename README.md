@@ -56,6 +56,11 @@ cd apps/api && uv run --env-file ../../.env python -m scripts.grant_role you@exa
 docker compose --profile app exec api python -m scripts.grant_role you@example.com admin
 ```
 
+## Operations
+
+Emails that were not sent, for example because the API restarted, are retried with
+`cd apps/api && uv run --env-file ../../.env python -m scripts.retry_events`.
+
 ## Check
 
 ```sh
