@@ -1,0 +1,52 @@
+name: store
+
+# Local development only. Ports are bound to this computer and the database
+# password is not a secret: it protects invented data.
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: store
+      POSTGRES_PASSWORD: local-only
+      POSTGRES_DB: store
+    ports:
+      - "127.0.0.1:5440:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U store"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mail:
+    # Catches every email. Read them at http://localhost:8025
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
+  # The next two run the production images, with: docker compose --profile app up --build
+  api:
+    profiles: [app]
+    build: ./apps/api
+    environment:
+      APP_ENV: ${APP_ENV:-local}
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-}
+    ports:
+      - "127.0.0.1:8100:8080"
+
+  web:
+    profiles: [app]
+    build:
+      context: ./apps/web
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+    environment:
+      APP_ENV: ${APP_ENV:-local}
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+    ports:
+      - "127.0.0.1:3000:8080"
+
+volumes:
+  db-data:

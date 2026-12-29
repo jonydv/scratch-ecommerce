@@ -1,0 +1,17 @@
+FROM ghcr.io/astral-sh/uv:0.13.10 AS uv
+
+FROM python:3.14-slim AS build
+COPY --from=uv /uv /usr/local/bin/uv
+WORKDIR /srv
+COPY pyproject.toml uv.lock ./
+RUN uv sync --locked --no-dev --compile-bytecode
+
+FROM python:3.14-slim
+WORKDIR /srv
+RUN useradd --system --no-create-home app
+COPY --from=build /srv/.venv ./.venv
+COPY app ./app
+USER app
+ENV PATH="/srv/.venv/bin:$PATH" PORT=8080
+# Cloud Run sets PORT.
+CMD ["sh", "-c", "exec uvicorn app.main:create_app --factory --host 0.0.0.0 --port $PORT"]
