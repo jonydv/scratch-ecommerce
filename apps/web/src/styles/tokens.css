@@ -1,0 +1,83 @@
+/*
+ * The only file with raw colours and sizes. Values come from
+ * docs/plan/09-design-system.md and are provisional until there is a brand.
+ */
+
+/* Level 1: base values. Only this file uses them. Changing the brand means editing these. */
+:root {
+  --white: #ffffff;
+  --gray-50: #f5f6f4;
+  --gray-200: #d9ddd9;
+  --gray-500: #7a857e;
+  --gray-600: #56605a;
+  --gray-900: #1f2421;
+  --green-700: #1f5f4a;
+  --green-800: #174a3a;
+  --emerald-700: #1b6e3c;
+  --rust-700: #a63a1e;
+  --red-700: #b3261e;
+  --amber-800: #8a5200;
+  --blue-700: #0b57d0;
+}
+
+/* Level 2: values with a meaning. Components use these, and no Tailwind default exists. */
+@theme static {
+  --color-*: initial;
+  --color-background: var(--white);
+  --color-surface: var(--gray-50);
+  --color-text: var(--gray-900);
+  --color-text-muted: var(--gray-600);
+  --color-on-primary: var(--white);
+  --color-primary: var(--green-700);
+  --color-primary-hover: var(--green-800);
+  --color-sale: var(--rust-700);
+  --color-danger: var(--red-700);
+  --color-success: var(--emerald-700);
+  --color-warning: var(--amber-800);
+  --color-focus: var(--blue-700);
+  --color-control-border: var(--gray-500);
+  /* Decorative separators only: not enough contrast to mark a control. */
+  --color-divider: var(--gray-200);
+  --color-backdrop: color-mix(in srgb, var(--gray-900) 60%, transparent);
+
+  --text-*: initial;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl: 2rem;
+  --text-3xl--line-height: 2.5rem;
+
+  /* Utilities multiply this: p-1 is 4px. Allowed steps are 1 2 3 4 6 8 12 16. */
+  --spacing: 0.25rem;
+
+  --radius-*: initial;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+
+  --shadow-*: initial;
+  --shadow-card: 0 1px 3px color-mix(in srgb, var(--gray-900) 16%, transparent);
+  --shadow-window: 0 12px 32px color-mix(in srgb, var(--gray-900) 24%, transparent);
+
+  --breakpoint-*: initial;
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+
+  /* Fast is 150ms. Slow transitions use duration-250. */
+  --default-transition-duration: 150ms;
+
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+
+  /* Level 3: component values. Buttons and fields are at least 44px tall. */
+  --spacing-control: 2.75rem;
+  --spacing-indicator: 1.25rem;
+}

@@ -1,3 +1,23 @@
 @import "tailwindcss";
+@import "../styles/tokens.css";
 
-/* Design tokens arrive with the design system, in src/styles/tokens.css. */
+@layer base {
+  body {
+    @apply bg-background font-sans text-base text-text;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-focus outline-solid;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
