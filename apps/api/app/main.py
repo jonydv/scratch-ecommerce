@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, FastAPI
 
 from app.core import health
 from app.core.errors import ErrorResponse, register_error_handlers
+from app.core.logs import configure_logging
 from app.core.security import require_internal_token
 from app.core.settings import AppEnv, get_settings
 from app.core.tracing import TraceIdMiddleware
@@ -41,6 +42,7 @@ def create_module_router() -> APIRouter:
 
 def create_app(api_router: APIRouter | None = None) -> FastAPI:
     settings = get_settings()  # fails here if a variable is missing
+    configure_logging()
     show_docs = settings.app_env == AppEnv.LOCAL
     app = FastAPI(
         title="Store API",
