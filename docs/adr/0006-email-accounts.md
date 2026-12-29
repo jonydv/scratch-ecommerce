@@ -17,7 +17,7 @@ Registration, verification, sign-in and recovery, as described in `docs/plan/07-
 - **Confirming needs a click**, so mail scanners that open links do not use them up.
 - **Password reset** also verifies the email, closes every session and signs the person in.
 - **Breached passwords** are checked against Pwned Passwords. Only 5 characters of the hash are sent. If the service is down, the password is accepted.
-- **Email** goes through SMTP. Locally it reaches Mailpit; Resend comes when the account exists.
+- **Email** goes through Resend's API when `RESEND_API_KEY` is set, with one idempotency key per event and email. Without it, SMTP reaches the local Mailpit.
 - `SESSION_SECRET` is read by the API only. The web app does not need it.
 
 ## Consequences
