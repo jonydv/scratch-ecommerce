@@ -24,9 +24,10 @@ Stage 3 was started without the payment sandbox keys and with several values sti
 - **Catalogue:** sorting by newest or price, and filtering by sale and stock. Filtering by size or colour is not built.
 - **Free delivery:** from a subtotal of products, per locality, empty by default. The cart shows it; checkout will have to apply it.
 - **Closed days:** a day without delivery applies to every locality.
+- **Cut-off (provisional):** 18:00 of the day before the run, the same for every locality (`DELIVERY_CUTOFF_HOUR`). To be reviewed with real runs.
 
 ## Not built
 
-- Checkout, orders and payments. They need the sandbox keys and `STOCK_RESERVATION_MINUTES`.
+- Checkout, orders and payments. They need the sandbox keys. Stock stays reserved while the payment is open, for the times of `docs/plan/02-architecture.md` (30 minutes by card, 24 hours by transfer).
 - Invoicing.
 - A new visual style. It was chosen later: see ADR 0013.

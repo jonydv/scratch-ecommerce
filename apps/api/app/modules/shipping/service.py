@@ -11,7 +11,11 @@ from app.core.clock import utc_now
 from app.core.errors import AppError, ErrorCode
 from app.core.permissions import Actor, Permission, require
 from app.modules.audit import service as audit
-from app.modules.shipping.constants import MAX_DAYS_AHEAD, STORE_TIMEZONE
+from app.modules.shipping.constants import (
+    DELIVERY_CUTOFF_HOUR,
+    MAX_DAYS_AHEAD,
+    STORE_TIMEZONE,
+)
 from app.modules.shipping.enums import ShippingAction
 from app.modules.shipping.models import DeliveryClosure, Locality
 from app.modules.shipping.schemas import ClosureIn, DeliveryOptionOut, LocalityIn
@@ -20,10 +24,11 @@ from app.modules.shipping.schemas import ClosureIn, DeliveryOptionOut, LocalityI
 def next_delivery(
     weekdays: list[int], now: datetime, closed: frozenset[date] = frozenset()
 ) -> date | None:
-    """The first delivery day after today. The cut-off hour of each run is not decided yet."""
-    today = now.astimezone(STORE_TIMEZONE).date()
-    for days in range(1, MAX_DAYS_AHEAD + 1):
-        day = today + timedelta(days=days)
+    """The first delivery day after today, or after tomorrow once past the cut-off."""
+    local = now.astimezone(STORE_TIMEZONE)
+    first = 2 if local.hour >= DELIVERY_CUTOFF_HOUR else 1
+    for days in range(first, MAX_DAYS_AHEAD + 1):
+        day = local.date() + timedelta(days=days)
         if day.weekday() in weekdays and day not in closed:
             return day
     return None

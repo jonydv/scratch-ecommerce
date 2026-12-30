@@ -134,8 +134,12 @@ def test_an_unknown_token_sees_an_empty_cart(client: TestClient) -> None:
     [
         ([1, 4], datetime(2026, 12, 29, 15, tzinfo=UTC), date(2027, 1, 1)),
         ([3], datetime(2026, 12, 31, 15, tzinfo=UTC), date(2027, 1, 7)),
+        # Monday 17:59 in San Luis: still in time for Tuesday.
+        ([1], datetime(2026, 12, 28, 20, 59, tzinfo=UTC), date(2026, 12, 29)),
+        # Monday 18:00: past the cut-off, so the Tuesday after.
+        ([1], datetime(2026, 12, 28, 21, tzinfo=UTC), date(2027, 1, 5)),
         # Still Monday in San Luis, although it is Tuesday in UTC.
-        ([1], datetime(2026, 12, 29, 1, tzinfo=UTC), date(2026, 12, 29)),
+        ([2], datetime(2026, 12, 29, 1, tzinfo=UTC), date(2026, 12, 30)),
         ([], datetime(2026, 12, 29, tzinfo=UTC), None),
     ],
 )
