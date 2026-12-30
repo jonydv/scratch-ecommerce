@@ -29,12 +29,7 @@ TRANSITIONS: dict[OrderStatus, frozenset[OrderStatus]] = {
 }
 # Only these still wait for money.
 AWAITING_PAYMENT = frozenset({OrderStatus.PENDING_PAYMENT, OrderStatus.EXPIRED})
-# What the team still has to do something about.
-TO_FULFIL = (
-    OrderStatus.PAID,
-    OrderStatus.PREPARING,
-    OrderStatus.IN_TRANSIT,
-    OrderStatus.DELIVERY_FAILED,
-)
+# What is on the delivery route: ready to leave, out, or to be tried again.
+ON_ROUTE = (OrderStatus.PREPARING, OrderStatus.IN_TRANSIT, OrderStatus.DELIVERY_FAILED)
 MAX_DELIVERY_ATTEMPTS = 2
-FULFILMENT_LIMIT = 200
+ROUTE_LIMIT = 200

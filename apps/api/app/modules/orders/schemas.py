@@ -5,7 +5,7 @@ from uuid import UUID
 from pydantic import BaseModel, EmailStr, Field, StringConstraints
 
 from app.modules.customers.schemas import AddressIn
-from app.modules.orders.enums import OrderStatus
+from app.modules.orders.enums import OrderStatus, OrderView
 from app.modules.payments.schemas import PaymentOut
 from app.modules.shipping.enums import RunZone
 from app.modules.shipping.schemas import AttemptOut
@@ -58,14 +58,6 @@ class OwnOrderOut(OrderSummaryOut):
     access_token: str
 
 
-class StaffOrderSummaryOut(OrderSummaryOut):
-    full_name: str
-    locality_name: str
-    delivery_date: date
-    # Money arrived that did not confirm the order: a person has to look.
-    needs_review: bool
-
-
 class OrderHistoryOut(BaseModel):
     created_at: datetime
     status: OrderStatus
@@ -73,36 +65,62 @@ class OrderHistoryOut(BaseModel):
     reason: str
 
 
-class StaffOrderOut(OrderOut):
+class StaffOrderSummaryOut(BaseModel):
+    id: UUID
+    number: str
+    created_at: datetime
+    status: OrderStatus
     full_name: str
+    locality_name: str
+    delivery_date: date
+    # Empty for whoever cannot see what was charged.
+    total_cents: int | None
+    # Money arrived that did not confirm the order: a person has to look.
+    needs_review: bool
+
+
+class StaffOrderItemOut(BaseModel):
+    product_name: str
+    option_values: dict[str, str]
+    quantity: int
+    total_cents: int | None
+
+
+class StaffOrderOut(StaffOrderSummaryOut):
+    items: list[StaffOrderItemOut]
+    subtotal_cents: int | None
+    shipping_cents: int | None
+    payment: PaymentOut | None
     email: str
     phone: str
     street: str
     street_number: str
     reference: str
     available_until: date | None
-    needs_review: bool
     history: list[OrderHistoryOut]
     attempts: list[AttemptOut]
+    # False once the only retry was used.
+    can_retry: bool
 
 
 class StaffOrderPageOut(BaseModel):
     items: list[StaffOrderSummaryOut]
     next_cursor: UUID | None
+    counts: dict[OrderView, int]
 
 
 class ConfirmOrderIn(BaseModel):
     reason: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)]
 
 
-class FulfilmentItemOut(BaseModel):
+class RouteItemOut(BaseModel):
     product_name: str
     option_values: dict[str, str]
     quantity: int
 
 
-class FulfilmentOrderOut(BaseModel):
-    """What it takes to pack and deliver, without what was charged."""
+class RouteOrderOut(BaseModel):
+    """What it takes to deliver, without what was charged."""
 
     id: UUID
     number: str
@@ -116,9 +134,12 @@ class FulfilmentOrderOut(BaseModel):
     street_number: str
     reference: str
     available_until: date | None
-    items: list[FulfilmentItemOut]
-    # False once the only retry was used.
+    items: list[RouteItemOut]
     can_retry: bool
+
+
+class DepartureIn(BaseModel):
+    order_ids: Annotated[list[UUID], Field(min_length=1, max_length=200)]
 
 
 class DeliveredIn(BaseModel):

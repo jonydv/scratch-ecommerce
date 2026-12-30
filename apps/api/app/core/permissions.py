@@ -34,8 +34,9 @@ class Permission(StrEnum):
     EDIT_CONTENT = "edit_content"
     VIEW_ORDERS = "view_orders"
     MANAGE_ORDERS = "manage_orders"
-    # Prepare and deliver. It does not show what was charged.
-    FULFIL_ORDERS = "fulfil_orders"
+    # Neither of these two shows what was charged.
+    PREPARE_ORDERS = "prepare_orders"
+    DELIVER_ORDERS = "deliver_orders"
 
 
 _BACKOFFICE = frozenset({Permission.ACCESS_BACKOFFICE})
@@ -45,7 +46,12 @@ ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {
     Role.SUPPORT: _BACKOFFICE | {Permission.VIEW_ORDERS},
     Role.FINANCE: _BACKOFFICE | {Permission.VIEW_ORDERS, Permission.MANAGE_ORDERS},
     Role.CATALOG_MANAGER: _BACKOFFICE | {Permission.EDIT_CATALOG},
-    Role.WAREHOUSE: _BACKOFFICE | {Permission.ADJUST_STOCK, Permission.FULFIL_ORDERS},
+    Role.WAREHOUSE: _BACKOFFICE
+    | {
+        Permission.ADJUST_STOCK,
+        Permission.PREPARE_ORDERS,
+        Permission.DELIVER_ORDERS,
+    },
     Role.STORE_MANAGER: _BACKOFFICE
     | {
         Permission.EDIT_CATALOG,
@@ -54,7 +60,8 @@ ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {
         Permission.EDIT_CONTENT,
         Permission.VIEW_ORDERS,
         Permission.MANAGE_ORDERS,
-        Permission.FULFIL_ORDERS,
+        Permission.PREPARE_ORDERS,
+        Permission.DELIVER_ORDERS,
     },
     Role.ADMIN: frozenset(Permission),
 }

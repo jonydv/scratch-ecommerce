@@ -14,6 +14,16 @@ class OrderStatus(StrEnum):
     RETURNED = "returned"
 
 
+class OrderView(StrEnum):
+    """The quick filters of the orders table."""
+
+    TO_PREPARE = "to_prepare"
+    READY = "ready"
+    IN_TRANSIT = "in_transit"
+    PROBLEM = "problem"
+    ALL = "all"
+
+
 class OrderEvent(StrEnum):
     """Published for other modules."""
 

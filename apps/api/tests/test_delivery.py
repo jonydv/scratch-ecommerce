@@ -29,33 +29,64 @@ def paid(client: TestClient, talo: ReplayTalo, locality: str, variant: str) -> A
 
 
 def step(admin: Staff, placed: Any, name: str, body: object = None) -> Any:
-    return admin.call("POST", f"/fulfilment/{placed.json()['order_id']}/{name}", body)
+    return admin.call("POST", f"/orders/{placed.json()['order_id']}/{name}", body)
 
 
-def to_fulfil(admin: Staff) -> list[dict[str, Any]]:
-    return list(admin.call("GET", "/fulfilment").json())
+def route(admin: Staff) -> list[dict[str, Any]]:
+    return list(admin.call("GET", "/route").json())
+
+
+def listed(admin: Staff, query: str = "") -> dict[str, Any]:
+    return dict(admin.call("GET", f"/orders{query}").json())
 
 
 def test_an_order_is_prepared_taken_out_and_delivered(
     admin: Staff, client: TestClient, paid: Any, outbox: Outbox
 ) -> None:
-    listed = to_fulfil(admin)
+    assert route(admin) == []
+    assert listed(admin)["counts"]["to_prepare"] == 1
 
-    for name in ("preparation", "dispatch"):
-        assert step(admin, paid, name).status_code == HTTPStatus.NO_CONTENT
+    assert step(admin, paid, "preparation").status_code == HTTPStatus.NO_CONTENT
+    ready = route(admin)
+    assert step(admin, paid, "dispatch").status_code == HTTPStatus.NO_CONTENT
     assert "en camino" in outbox.sent[-1].subject
     assert step(admin, paid, "delivery", PROOF).status_code == HTTPStatus.NO_CONTENT
 
-    assert [(o["status"], o["zone"]) for o in listed] == [("paid", listed[0]["zone"])]
-    assert "total_cents" not in listed[0]
+    assert [o["status"] for o in ready] == ["preparing"]
+    assert "total_cents" not in ready[0]
     assert order(client, paid)["status"] == "delivered"
     assert "Entregamos" in outbox.sent[-1].subject
-    assert to_fulfil(admin) == []
+    assert route(admin) == []
     seen = admin.call("GET", f"/orders/{paid.json()['order_id']}").json()
     assert [(a["delivered"], a["receiver_document"]) for a in seen["attempts"]] == [
         (True, "30123456")
     ]
     assert not seen["needs_review"]
+
+
+def test_the_table_filters_and_searches(admin: Staff, paid: Any) -> None:
+    number = listed(admin)["items"][0]["number"]
+
+    def found(query: str) -> int:
+        return len(listed(admin, query)["items"])
+
+    assert found("?view=to_prepare") == 1
+    assert found("?view=ready") == 0
+    assert found(f"?q={number.lower()}") == 1
+    assert found("?q=perez") == 1
+    assert found("?q=nadie") == 0
+
+
+def test_what_is_ready_leaves_at_once(admin: Staff, paid: Any, outbox: Outbox) -> None:
+    order_id = paid.json()["order_id"]
+    step(admin, paid, "preparation")
+
+    for _ in range(2):  # twice does not send it twice
+        answer = admin.call("POST", "/route/departure", {"order_ids": [order_id]})
+        assert answer.status_code == HTTPStatus.NO_CONTENT
+
+    assert route(admin)[0]["status"] == "in_transit"
+    assert sum("en camino" in subject for subject in outbox.subjects()) == 1
 
 
 @pytest.mark.parametrize("name", ["dispatch", "delivery", "failure", "return"])
@@ -72,15 +103,15 @@ def test_there_is_one_retry(admin: Staff, paid: Any, outbox: Outbox) -> None:
     step(admin, paid, "dispatch")
     step(admin, paid, "failure", {"reason": "No había nadie"})
     assert "No pudimos entregar" in outbox.sent[-1].subject
-    assert to_fulfil(admin)[0]["can_retry"]
+    assert route(admin)[0]["can_retry"]
 
     step(admin, paid, "dispatch")
     step(admin, paid, "failure", {"reason": "Otra vez nadie"})
 
-    assert not to_fulfil(admin)[0]["can_retry"]
+    assert not route(admin)[0]["can_retry"]
     assert step(admin, paid, "dispatch").status_code == HTTPStatus.CONFLICT
     assert step(admin, paid, "return", {"reason": "Volvió"}).status_code == HTTPStatus.NO_CONTENT
-    assert to_fulfil(admin) == []
+    assert route(admin) == []
 
 
 def test_delivery_needs_who_received_it(admin: Staff, paid: Any) -> None:
@@ -105,7 +136,7 @@ def test_the_document_stays_out_of_the_records(admin: Staff, paid: Any, engine: 
             assert found.scalar() == 0
 
 
-def test_the_warehouse_delivers_without_seeing_payments(
+def test_the_warehouse_works_without_seeing_money(
     admin: Staff, client: TestClient, paid: Any, outbox: Outbox, engine: Engine
 ) -> None:
     email = "deposito@example.com"
@@ -113,6 +144,14 @@ def test_the_warehouse_delivers_without_seeing_payments(
     grant(engine, email, Role.WAREHOUSE)
     warehouse = Staff(client, sign_in(client, outbox, email))
 
-    assert warehouse.call("GET", "/fulfilment").status_code == HTTPStatus.OK
-    assert warehouse.call("GET", "/orders").status_code == HTTPStatus.FORBIDDEN
+    seen = warehouse.call("GET", f"/orders/{paid.json()['order_id']}").json()
+    rows = warehouse.call("GET", "/orders").json()["items"]
+
+    assert (seen["total_cents"], seen["payment"], seen["items"][0]["total_cents"]) == (
+        None,
+        None,
+        None,
+    )
+    assert rows[0]["total_cents"] is None
     assert step(warehouse, paid, "preparation").status_code == HTTPStatus.NO_CONTENT
+    assert warehouse.call("GET", "/route").status_code == HTTPStatus.OK

@@ -54,6 +54,14 @@ def order_of(db: Session, provider_payment_id: str) -> UUID | None:
     return db.scalar(query)
 
 
+def with_unsettled_money(db: Session) -> list[UUID]:
+    """Orders that received money that did not confirm them."""
+    query = select(Payment.order_id).where(
+        Payment.received_cents > 0, Payment.status != PaymentStatus.APPROVED
+    )
+    return list(db.scalars(query))
+
+
 def _matches(payment: Payment, remote: TaloPayment) -> bool:
     """The answer has to be about this payment and for its amount."""
     return (

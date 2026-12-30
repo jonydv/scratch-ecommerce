@@ -6,7 +6,7 @@ from datetime import timedelta
 from http import HTTPStatus
 from uuid import UUID, uuid7
 
-from sqlalchemy import func, select
+from sqlalchemy import ColumnElement, and_, func, or_, select, true
 from sqlalchemy.orm import Session
 
 from app.core.clock import utc_now
@@ -20,30 +20,31 @@ from app.modules.inventory import service as inventory
 from app.modules.orders.constants import (
     AWAITING_PAYMENT,
     EXPIRATIONS_PER_SWEEP,
-    FULFILMENT_LIMIT,
     MAX_DELIVERY_ATTEMPTS,
     MAX_OPEN_ORDERS_PER_EMAIL,
     NUMBER_ALPHABET,
     NUMBER_LENGTH,
+    ON_ROUTE,
     ORDER_PATH,
     PAGE_SIZE,
     PAYMENT_CHECK_INTERVAL,
-    TO_FULFIL,
+    ROUTE_LIMIT,
     TRANSFER_PAYMENT_EXPIRATION_HOURS,
     TRANSITIONS,
 )
-from app.modules.orders.enums import OrderEvent, OrderStatus
+from app.modules.orders.enums import OrderEvent, OrderStatus, OrderView
 from app.modules.orders.models import Order, OrderHistory, OrderItem
 from app.modules.orders.schemas import (
     CheckoutIn,
     CheckoutOut,
     DeliveredIn,
-    FulfilmentItemOut,
-    FulfilmentOrderOut,
     OrderHistoryOut,
     OrderItemOut,
     OrderOut,
     OwnOrderOut,
+    RouteItemOut,
+    RouteOrderOut,
+    StaffOrderItemOut,
     StaffOrderOut,
     StaffOrderPageOut,
     StaffOrderSummaryOut,
@@ -286,54 +287,106 @@ def _needs_review(order: Order, payment: PaymentOut | None) -> bool:
     return order.status in AWAITING_PAYMENT and bool(payment and payment.received_cents)
 
 
-def list_all(db: Session, actor: Actor, *, before: UUID | None) -> StaffOrderPageOut:
-    require(actor, Permission.VIEW_ORDERS)
-    expire_due(db)
-    query = select(Order).order_by(Order.id.desc()).limit(PAGE_SIZE + 1)
-    if before:
-        query = query.where(Order.id < before)
-    orders = list(db.scalars(query))
-    page = orders[:PAGE_SIZE]
-    return StaffOrderPageOut(
-        items=[
-            StaffOrderSummaryOut(
-                id=order.id,
-                number=order.number,
-                created_at=order.created_at,
-                status=OrderStatus(order.status),
-                total_cents=order.total_cents,
-                full_name=order.full_name,
-                locality_name=order.locality_name,
-                delivery_date=order.delivery_date,
-                needs_review=_needs_review(order, payments.get(db, order.id)),
-            )
-            for order in page
-        ],
-        next_cursor=page[-1].id if len(orders) > PAGE_SIZE else None,
+def _require_to_see(actor: Actor) -> bool:
+    """Whether the person may see money. Whoever only prepares sees the rest."""
+    money = Permission.VIEW_ORDERS in actor.permissions
+    if not money:
+        require(actor, Permission.PREPARE_ORDERS)
+    return money
+
+
+def _filtered(view_of: OrderView, unsettled: list[UUID]) -> ColumnElement[bool]:
+    problem = or_(
+        Order.status == OrderStatus.DELIVERY_FAILED,
+        and_(Order.status.in_(AWAITING_PAYMENT), Order.id.in_(unsettled)),
+    )
+    conditions = {
+        OrderView.TO_PREPARE: Order.status == OrderStatus.PAID,
+        OrderView.READY: Order.status == OrderStatus.PREPARING,
+        OrderView.IN_TRANSIT: Order.status == OrderStatus.IN_TRANSIT,
+        OrderView.PROBLEM: problem,
+        OrderView.ALL: true(),
+    }
+    return conditions[view_of]
+
+
+def _summary(order: Order, *, money: bool, needs_review: bool) -> StaffOrderSummaryOut:
+    return StaffOrderSummaryOut(
+        id=order.id,
+        number=order.number,
+        created_at=order.created_at,
+        status=OrderStatus(order.status),
+        full_name=order.full_name,
+        locality_name=order.locality_name,
+        delivery_date=order.delivery_date,
+        total_cents=order.total_cents if money else None,
+        needs_review=money and needs_review,
     )
 
 
+def list_all(
+    db: Session,
+    actor: Actor,
+    *,
+    view_of: OrderView = OrderView.ALL,
+    q: str = "",
+    before: UUID | None = None,
+) -> StaffOrderPageOut:
+    """Newest first, filtered and searched by number or name, with how many each filter has."""
+    money = _require_to_see(actor)
+    expire_due(db)
+    unsettled = payments.with_unsettled_money(db)
+    query = select(Order).where(_filtered(view_of, unsettled))
+    if q := q.strip():
+        escaped = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        name = func.unaccent(Order.full_name).ilike(func.unaccent(f"%{escaped}%"))
+        query = query.where(or_(Order.number == q.upper(), name))
+    if before:
+        query = query.where(Order.id < before)
+    orders = list(db.scalars(query.order_by(Order.id.desc()).limit(PAGE_SIZE + 1)))
+    page = orders[:PAGE_SIZE]
+    count = select(func.count()).select_from(Order)
+    return StaffOrderPageOut(
+        items=[_summary(o, money=money, needs_review=o.id in unsettled) for o in page],
+        next_cursor=page[-1].id if len(orders) > PAGE_SIZE else None,
+        counts={v: db.scalar(count.where(_filtered(v, unsettled))) or 0 for v in OrderView},
+    )
+
+
+def _can_retry(db: Session, order_id: UUID) -> bool:
+    return len(shipping.attempts(db, order_id)) < MAX_DELIVERY_ATTEMPTS
+
+
 def read(db: Session, actor: Actor, order_id: UUID) -> StaffOrderOut:
-    require(actor, Permission.VIEW_ORDERS)
+    money = _require_to_see(actor)
     sync(db, order_id)
     order = db.get(Order, order_id, populate_existing=True)
     if order is None:
         raise _not_found()
-    base = _out(db, order)
+    payment = payments.get(db, order_id)
     history = (
         select(OrderHistory).where(OrderHistory.order_id == order_id).order_by(OrderHistory.id)
     )
     return StaffOrderOut(
-        **base.model_dump(),
-        full_name=order.full_name,
+        **_summary(order, money=money, needs_review=_needs_review(order, payment)).model_dump(),
+        items=[
+            StaffOrderItemOut(
+                product_name=item.product_name,
+                option_values=item.option_values,
+                quantity=item.quantity,
+                total_cents=item.unit_price_cents * item.quantity if money else None,
+            )
+            for item in _items(db, order_id)
+        ],
+        subtotal_cents=order.subtotal_cents if money else None,
+        shipping_cents=order.shipping_cents if money else None,
+        payment=payment if money else None,
         email=order.email,
         phone=order.phone,
         street=order.street,
         street_number=order.street_number,
         reference=order.reference,
         available_until=order.available_until,
-        needs_review=_needs_review(order, base.payment),
-        attempts=shipping.attempts(db, order_id),
         history=[
             OrderHistoryOut(
                 created_at=entry.created_at,
@@ -343,6 +396,9 @@ def read(db: Session, actor: Actor, order_id: UUID) -> StaffOrderOut:
             )
             for entry in db.scalars(history)
         ],
+        # The proof carries a document: only for whoever follows orders.
+        attempts=shipping.attempts(db, order_id) if money else [],
+        can_retry=_can_retry(db, order_id),
     )
 
 
@@ -364,15 +420,15 @@ def confirm(db: Session, actor: Actor, order_id: UUID, reason: str) -> None:
     db.commit()
 
 
-def to_fulfil(db: Session, actor: Actor) -> list[FulfilmentOrderOut]:
+def route(db: Session, actor: Actor) -> list[RouteOrderOut]:
     """Soonest first, and together what goes out on the same run."""
-    require(actor, Permission.FULFIL_ORDERS)
-    query = select(Order).where(Order.status.in_(TO_FULFIL)).order_by(Order.delivery_date, Order.id)
+    require(actor, Permission.DELIVER_ORDERS)
+    query = select(Order).where(Order.status.in_(ON_ROUTE)).order_by(Order.delivery_date, Order.id)
     zones = shipping.locality_zones(db)
-    orders = list(db.scalars(query.limit(FULFILMENT_LIMIT)))
+    orders = list(db.scalars(query.limit(ROUTE_LIMIT)))
     orders.sort(key=lambda o: (o.delivery_date, zones[o.locality_id], o.locality_name))
     return [
-        FulfilmentOrderOut(
+        RouteOrderOut(
             id=order.id,
             number=order.number,
             status=OrderStatus(order.status),
@@ -386,22 +442,22 @@ def to_fulfil(db: Session, actor: Actor) -> list[FulfilmentOrderOut]:
             reference=order.reference,
             available_until=order.available_until,
             items=[
-                FulfilmentItemOut(
+                RouteItemOut(
                     product_name=item.product_name,
                     option_values=item.option_values,
                     quantity=item.quantity,
                 )
                 for item in _items(db, order.id)
             ],
-            can_retry=len(shipping.attempts(db, order.id)) < MAX_DELIVERY_ATTEMPTS,
+            can_retry=_can_retry(db, order.id),
         )
         for order in orders
     ]
 
 
-def _for_delivery(db: Session, actor: Actor, order_id: UUID) -> Order:
+def _for_step(db: Session, actor: Actor, permission: Permission, order_id: UUID) -> Order:
     """Locked, so the same step is not taken twice."""
-    require(actor, Permission.FULFIL_ORDERS)
+    require(actor, permission)
     order = db.get(Order, order_id, with_for_update=True)
     if order is None:
         raise _not_found()
@@ -409,22 +465,40 @@ def _for_delivery(db: Session, actor: Actor, order_id: UUID) -> Order:
 
 
 def prepare(db: Session, actor: Actor, order_id: UUID) -> None:
-    order = _for_delivery(db, actor, order_id)
+    """The package is packed and can be taken."""
+    order = _for_step(db, actor, Permission.PREPARE_ORDERS, order_id)
     _move(db, order, OrderStatus.PREPARING, actor_id=actor.user_id)
     db.commit()
 
 
-def dispatch(db: Session, actor: Actor, order_id: UUID) -> None:
-    order = _for_delivery(db, actor, order_id)
-    if len(shipping.attempts(db, order_id)) >= MAX_DELIVERY_ATTEMPTS:
+def _leave(db: Session, actor: Actor, order: Order) -> None:
+    if not _can_retry(db, order.id):
         raise _conflict(ErrorCode.INVALID_STATE_TRANSITION, "The only retry was already used")
     _move(db, order, OrderStatus.IN_TRANSIT, actor_id=actor.user_id)
     audit.publish(db, OrderEvent.DISPATCHED, {"order_id": str(order.id)})
+
+
+def dispatch(db: Session, actor: Actor, order_id: UUID) -> None:
+    _leave(db, actor, _for_step(db, actor, Permission.DELIVER_ORDERS, order_id))
+    db.commit()
+
+
+def depart(db: Session, actor: Actor, order_ids: list[UUID]) -> None:
+    """Everything that is ready leaves at once. What moved meanwhile is left as it is."""
+    require(actor, Permission.DELIVER_ORDERS)
+    query = (
+        select(Order)
+        .where(Order.id.in_(order_ids), Order.status == OrderStatus.PREPARING)
+        .order_by(Order.id)
+        .with_for_update()
+    )
+    for order in db.scalars(query):
+        _leave(db, actor, order)
     db.commit()
 
 
 def deliver(db: Session, actor: Actor, order_id: UUID, proof: DeliveredIn) -> None:
-    order = _for_delivery(db, actor, order_id)
+    order = _for_step(db, actor, Permission.DELIVER_ORDERS, order_id)
     _move(db, order, OrderStatus.DELIVERED, actor_id=actor.user_id)
     shipping.record_attempt(
         db,
@@ -439,7 +513,7 @@ def deliver(db: Session, actor: Actor, order_id: UUID, proof: DeliveredIn) -> No
 
 def fail_delivery(db: Session, actor: Actor, order_id: UUID, reason: str) -> None:
     """A new date is set at once, for the one retry there is."""
-    order = _for_delivery(db, actor, order_id)
+    order = _for_step(db, actor, Permission.DELIVER_ORDERS, order_id)
     _move(db, order, OrderStatus.DELIVERY_FAILED, actor_id=actor.user_id, reason=reason)
     shipping.record_attempt(db, order_id, actor.user_id)
     option = shipping.delivery_option(db, order.locality_id)
@@ -451,7 +525,7 @@ def fail_delivery(db: Session, actor: Actor, order_id: UUID, reason: str) -> Non
 
 def give_up(db: Session, actor: Actor, order_id: UUID, reason: str) -> None:
     """The goods are back. Stock and money are settled by hand until returns are built."""
-    order = _for_delivery(db, actor, order_id)
+    order = _for_step(db, actor, Permission.DELIVER_ORDERS, order_id)
     _move(db, order, OrderStatus.RETURNED, actor_id=actor.user_id, reason=reason)
     db.commit()
 
