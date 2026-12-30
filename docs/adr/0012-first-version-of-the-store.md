@@ -21,4 +21,4 @@ Stage 3 was started without the payment sandbox keys and with several values sti
 
 - Checkout, orders and payments. They need the sandbox keys and `STOCK_RESERVATION_MINUTES`.
 - Invoicing.
-- A new visual style. The proposals are in [`docs/design/propuesta.html`](../design/propuesta.html); none was applied.
+- A new visual style. It was chosen later: see ADR 0013.

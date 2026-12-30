@@ -1,7 +1,7 @@
 ---
 title: "Sistema de diseño"
 read_when: "Cualquier pantalla, componente, estilo o imagen"
-updated: 2026-12-29
+updated: 2026-12-30
 language: es-AR
 ---
 
@@ -9,7 +9,7 @@ language: es-AR
 
 La tienda y el backoffice comparten los mismos colores, medidas y componentes. Todo cumple WCAG 2.2 AA y entra en un presupuesto de peso que se controla en cada cambio.
 
-La marca todavía no está definida. Los colores de este documento son provisorios y se reemplazan en un solo archivo cuando haya logo.
+El estilo se llama **Pulso** (lima sobre casi negro, formas muy redondeadas), con tema claro y oscuro. Se eligió sobre el [boceto](../design/propuesta.html). El logo todavía no existe; cuando esté, los colores se cambian en un solo archivo.
 
 ## Herramientas
 
@@ -35,39 +35,44 @@ Un token es un valor con nombre. Ningún componente usa un color o una medida es
 
 Para cambiar la marca se edita el primer nivel. Los componentes no se tocan.
 
-### Colores provisorios
+### Colores
 
-WCAG AA pide un contraste de 4,5 en texto normal y de 3 en bordes de campos, íconos y foco. Todos los pares cumplen.
+WCAG AA pide un contraste de 4,5 en texto normal y de 3 en bordes de campos, íconos y foco. Un test revisa todos los pares en los dos temas, así que la tabla no repite las cifras.
 
-| Token | Color | Sobre | Contraste |
+| Token | Claro | Oscuro | Uso |
 | --- | --- | --- | --- |
-| `color-text` | `#1F2421` | Blanco | 15,8 |
-| `color-text-muted` | `#56605A` | `color-surface` | 6,0 |
-| `color-primary` | `#1F5F4A` | Blanco | 7,5 |
-| `color-primary-hover` | `#174A3A` | Blanco | 10,1 |
-| `color-sale` | `#A63A1E` | Blanco | 6,5 |
-| `color-danger` | `#B3261E` | Blanco | 6,5 |
-| `color-success` | `#1B6E3C` | Blanco | 6,3 |
-| `color-warning` | `#8A5200` | Blanco | 6,4 |
-| `color-focus` | `#0B57D0` | `color-surface` | 5,9 |
-| `color-control-border` | `#7A857E` | `color-surface` | 3,5 |
+| `color-background` | `#F3F4EE` | `#0B0C0A` | Fondo de la página |
+| `color-card` | `#FFFFFF` | `#151713` | Tarjetas, campos y ventanas |
+| `color-surface` | `#E9EBE1` | `#1F221B` | Zonas secundarias |
+| `color-text` | `#0D0F0C` | `#F2F5EA` | Texto |
+| `color-text-muted` | `#4F5449` | `#A8AE9D` | Texto secundario |
+| `color-primary` | `#0D0F0C` | `#D2FA45` | Acción principal y enlaces |
+| `color-on-primary` | `#D2FA45` | `#0D0F0C` | Texto sobre la acción principal |
+| `color-accent` | `#D2FA45` | `#D2FA45` | Bloques de marca y opción elegida |
+| `color-sale` | `#B80F45` | `#FF7BA3` | Precio rebajado |
+| `color-danger` | `#B3261E` | `#FF8A80` | Errores y borrar |
+| `color-focus` | `#0B57D0` | `#9CC0FF` | Foco del teclado |
 
-`color-surface` es `#F5F6F4`, el fondo gris claro de las secciones. Los colores de estado siempre van con un texto o un ícono, nunca solos.
+**El lima nunca se usa como texto sobre fondo claro**, porque no se lee. Los colores de estado siempre van con un texto o un ícono, nunca solos.
+
+**Tema:** sigue al del sistema hasta que la persona lo cambia con el botón, y esa elección se recuerda en su navegador.
 
 ### Medidas
 
 | Grupo | Valores |
 | --- | --- |
-| Letra | 14, 16, 18, 20, 24 y 32 px, escritos en `rem`. Texto normal de 16 px |
-| Fuente | Una sola familia variable, servida desde la tienda |
+| Letra | 14, 16, 18, 20, 24, 32, 40 y 72 px, escritos en `rem`. Texto normal de 16 px |
+| Fuente | Figtree para el texto y Bricolage Grotesque 800 para los títulos, servidas desde la tienda |
 | Espacios | 4, 8, 12, 16, 24, 32, 48 y 64 px |
-| Bordes redondeados | 4, 8 y 12 px |
+| Bordes redondeados | 6, 14 y 24 px; los botones, redondos |
 | Sombras | 2 niveles: tarjeta y ventana |
 | Anchos de pantalla | 640, 768, 1024 y 1280 px |
 | Botones y campos | 44 px de alto como mínimo en la tienda |
 | Movimiento | 150 y 250 ms, y se anula si la persona pidió menos animaciones |
 
-La primera versión tiene solo tema claro. El oscuro se puede sumar después con otro juego de valores.
+Cada color se define una vez como `light-dark(claro, oscuro)`, así que ningún componente sabe qué tema está activo.
+
+**Celular y computadora:** en pantallas angostas la navegación va abajo, al alcance del pulgar; desde 768 px va arriba. El backoffice tiene su propio menú y no muestra el de la tienda.
 
 ## Componentes
 
