@@ -17,6 +17,14 @@ Stage 3 was started without the payment sandbox keys and with several values sti
 - **Addresses:** street, optional number, a required reference and phone, at most 5 an account. They can be added and removed, not edited. The point on a map that the plan asks for waits for a map provider.
 - **Store time:** Argentina as a fixed UTC-3.
 
+## Added on 2026-12-30
+
+- **Banners:** at most three, all in view (side by side on a computer, stacked on a phone). Title and button go under the picture, never inside it. The picture for phones is optional.
+- **Home blocks:** what is on sale appears by itself; featured products are marked in the product form; "how to buy" lists the delivery days of each locality.
+- **Catalogue:** sorting by newest or price, and filtering by sale and stock. Filtering by size or colour is not built.
+- **Free delivery:** from a subtotal of products, per locality, empty by default. The cart shows it; checkout will have to apply it.
+- **Closed days:** a day without delivery applies to every locality.
+
 ## Not built
 
 - Checkout, orders and payments. They need the sandbox keys and `STOCK_RESERVATION_MINUTES`.
