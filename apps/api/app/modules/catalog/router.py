@@ -113,3 +113,19 @@ def create_promotion(body: PromotionIn, db: Db, current: CurrentStaff) -> Create
 @router.post("/promotions/{promotion_id}/end", status_code=HTTPStatus.NO_CONTENT)
 def end_promotion(promotion_id: UUID, db: Db, current: CurrentStaff) -> None:
     pricing.end_promotion(db, current.actor, promotion_id)
+
+
+@router.post("/categories/{category_id}/up", status_code=HTTPStatus.NO_CONTENT)
+def move_category_up(category_id: UUID, db: Db, current: CurrentStaff) -> None:
+    service.move_category_up(db, current.actor, category_id)
+
+
+@router.put("/categories/{category_id}/image", status_code=HTTPStatus.NO_CONTENT)
+def set_category_image(category_id: UUID, file: UploadFile, db: Db, current: CurrentStaff) -> None:
+    upload = file.file.read(MAX_UPLOAD_BYTES + 1)
+    service.set_category_image(db, current.actor, category_id, upload)
+
+
+@router.delete("/categories/{category_id}/image", status_code=HTTPStatus.NO_CONTENT)
+def remove_category_image(category_id: UUID, db: Db, current: CurrentStaff) -> None:
+    service.set_category_image(db, current.actor, category_id, None)

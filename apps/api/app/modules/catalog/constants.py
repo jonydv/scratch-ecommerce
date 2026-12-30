@@ -10,3 +10,5 @@ MAX_SEARCH_LENGTH = 80
 # The option whose values need their own photo.
 COLOR_OPTION_NAME = "color"
 MAX_PRODUCT_PHOTOS = 20
+# Shown as a small circle.
+CATEGORY_IMAGE_MAX_SIDE_PIXELS = 400

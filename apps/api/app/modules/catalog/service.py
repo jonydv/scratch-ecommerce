@@ -7,7 +7,7 @@ from itertools import product as combine
 from typing import Any
 from uuid import UUID, uuid7
 
-from sqlalchemy import ColumnElement, func, select
+from sqlalchemy import ColumnElement, Select, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -17,6 +17,7 @@ from app.core.permissions import Actor, Permission, require
 from app.integrations.storage import get_storage
 from app.modules.audit import service as audit
 from app.modules.catalog.constants import (
+    CATEGORY_IMAGE_MAX_SIDE_PIXELS,
     COLOR_OPTION_NAME,
     MAX_PRODUCT_PHOTOS,
     MAX_SKU_LENGTH,
@@ -26,6 +27,7 @@ from app.modules.catalog.enums import CatalogAction, MissingItem, ProductStatus
 from app.modules.catalog.models import Category, Product, ProductImage, Variant
 from app.modules.catalog.schemas import (
     CategoryIn,
+    CategoryOut,
     ImageOut,
     ProductDataIn,
     ProductIn,
@@ -74,9 +76,76 @@ def _free_slug(db: Session, model: type[Category] | type[Product], name: str) ->
     return slug
 
 
-def list_categories(db: Session, actor: Actor) -> list[Category]:
+def category_image_key(image_id: UUID) -> str:
+    return f"categories/{image_id}.webp"
+
+
+def ordered_categories() -> Select[Category]:
+    return select(Category).order_by(Category.position, Category.id)
+
+
+def list_categories(db: Session, actor: Actor) -> list[CategoryOut]:
     require(actor, Permission.ACCESS_BACKOFFICE)
-    return list(db.scalars(select(Category).order_by(Category.name)))
+    return [
+        CategoryOut(
+            id=category.id,
+            name=category.name,
+            slug=category.slug,
+            requires_size_guide=category.requires_size_guide,
+            image_key=category_image_key(category.image_id) if category.image_id else None,
+        )
+        for category in db.scalars(ordered_categories())
+    ]
+
+
+def _category(db: Session, category_id: UUID) -> Category:
+    category = db.get(Category, category_id, with_for_update=True)
+    if category is None:
+        raise not_found()
+    return category
+
+
+def _audit_category(db: Session, actor: Actor, category_id: UUID, change: str) -> None:
+    audit.record(
+        db,
+        action=CatalogAction.CATEGORY_CHANGED,
+        entity_type="category",
+        entity_id=category_id,
+        actor_id=actor.user_id,
+        after={"change": change},
+    )
+
+
+def move_category_up(db: Session, actor: Actor, category_id: UUID) -> None:
+    require(actor, Permission.EDIT_CATALOG)
+    categories = list(db.scalars(ordered_categories().with_for_update()))
+    index = next((i for i, item in enumerate(categories) if item.id == category_id), None)
+    if index is None:
+        raise not_found()
+    if index == 0:
+        return
+    categories[index - 1], categories[index] = categories[index], categories[index - 1]
+    for position, category in enumerate(categories, start=1):
+        category.position = position
+    _audit_category(db, actor, category_id, "order")
+    db.commit()
+
+
+def set_category_image(db: Session, actor: Actor, category_id: UUID, upload: bytes | None) -> None:
+    """Without a file, the picture is taken out."""
+    require(actor, Permission.EDIT_CATALOG)
+    category = _category(db, category_id)
+    old = category.image_id
+    if upload is None:
+        category.image_id = None
+    else:
+        photo = images.process(upload, max_side=CATEGORY_IMAGE_MAX_SIDE_PIXELS)
+        category.image_id = uuid7()
+        get_storage().save(category_image_key(category.image_id), photo.content)
+    _audit_category(db, actor, category_id, "picture")
+    db.commit()
+    if old:
+        get_storage().delete(category_image_key(old))
 
 
 def create_category(db: Session, actor: Actor, data: CategoryIn) -> UUID:
@@ -85,6 +154,7 @@ def create_category(db: Session, actor: Actor, data: CategoryIn) -> UUID:
         name=data.name,
         slug=_free_slug(db, Category, data.name),
         requires_size_guide=data.requires_size_guide,
+        position=(db.scalar(select(func.max(Category.position))) or 0) + 1,
     )
     db.add(category)
     db.flush()

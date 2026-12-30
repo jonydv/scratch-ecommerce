@@ -24,8 +24,11 @@ def list_products(
     category: str | None = None,
     q: Annotated[str, Query(max_length=MAX_SEARCH_LENGTH)] = "",
     before: UUID | None = None,
+    featured: bool = False,
 ) -> StoreProductPageOut:
-    items, cursor = store.list_products(db, category=category, text=q, before=before)
+    items, cursor = store.list_products(
+        db, category=category, text=q, before=before, featured=featured
+    )
     return StoreProductPageOut(items=items, next_cursor=cursor)
 
 

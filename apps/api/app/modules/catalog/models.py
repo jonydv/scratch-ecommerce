@@ -14,6 +14,10 @@ class Category(TableWithId):
     slug: Mapped[str] = mapped_column(unique=True)
     # Clothing and footwear cannot be published without a size guide.
     requires_size_guide: Mapped[bool]
+    # The order in which the store lists them.
+    position: Mapped[int]
+    # Its picture, or none. A new one gets a new identifier, so a new address.
+    image_id: Mapped[UUID | None]
 
 
 class Product(TableWithId):
@@ -25,6 +29,8 @@ class Product(TableWithId):
     brand: Mapped[str]
     category_id: Mapped[UUID | None] = mapped_column(ForeignKey("categories.id"), index=True)
     size_guide: Mapped[str]
+    # Chosen by the team to be shown first on the home.
+    is_featured: Mapped[bool]
     status: Mapped[str] = mapped_column(index=True)
     # [{"name": "Talle", "values": ["S", "M"]}], in the order they are offered.
     options: Mapped[list[dict[str, object]]] = mapped_column(JSONB)

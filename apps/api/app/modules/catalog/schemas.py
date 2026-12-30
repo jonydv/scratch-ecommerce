@@ -42,6 +42,7 @@ class CategoryOut(BaseModel):
     name: str
     slug: str
     requires_size_guide: bool
+    image_key: str | None = None
 
 
 class OptionIn(BaseModel):
@@ -60,6 +61,7 @@ class ProductDataIn(BaseModel):
     brand: ShortText = ""
     category_id: UUID | None = None
     size_guide: LongText = ""
+    is_featured: bool = False
 
 
 class ProductIn(ProductDataIn):
@@ -128,6 +130,7 @@ class ProductOut(BaseModel):
     brand: str
     category_id: UUID | None
     size_guide: str
+    is_featured: bool
     status: ProductStatus
     options: list[OptionOut]
     variants: list[VariantOut]
@@ -155,6 +158,7 @@ class CreatedOut(BaseModel):
 class StoreCategoryOut(BaseModel):
     name: str
     slug: str
+    image_key: str | None = None
 
 
 class StoreProductSummaryOut(BaseModel):

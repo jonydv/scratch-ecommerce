@@ -20,6 +20,7 @@ class MissingItem(StrEnum):
 
 class CatalogAction(StrEnum):
     CATEGORY_CREATED = "category.created"
+    CATEGORY_CHANGED = "category.changed"
     PRODUCT_CREATED = "product.created"
     PRODUCT_CHANGED = "product.changed"
     PRODUCT_STATUS_CHANGED = "product.status_changed"

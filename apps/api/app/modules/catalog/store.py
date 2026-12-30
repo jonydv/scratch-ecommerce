@@ -17,14 +17,29 @@ from app.modules.catalog.schemas import (
     StoreProductSummaryOut,
     StoreVariantOut,
 )
-from app.modules.catalog.service import image_key, images_of, not_found, sellable_variants_of
+from app.modules.catalog.service import (
+    category_image_key,
+    image_key,
+    images_of,
+    not_found,
+    ordered_categories,
+    sellable_variants_of,
+)
+
+
+def _category_out(category: Category) -> StoreCategoryOut:
+    return StoreCategoryOut(
+        name=category.name,
+        slug=category.slug,
+        image_key=category_image_key(category.image_id) if category.image_id else None,
+    )
 
 
 def list_categories(db: Session) -> list[StoreCategoryOut]:
     """Only those with something to show."""
     published = select(Product.category_id).where(Product.status == ProductStatus.PUBLISHED)
-    query = select(Category).where(Category.id.in_(published)).order_by(Category.name)
-    return [StoreCategoryOut(name=c.name, slug=c.slug) for c in db.scalars(query)]
+    query = ordered_categories().where(Category.id.in_(published))
+    return [_category_out(c) for c in db.scalars(query)]
 
 
 def _matching(query: Select[Any], text: str) -> Select[Any]:
@@ -38,12 +53,14 @@ def _matching(query: Select[Any], text: str) -> Select[Any]:
 
 
 def list_products(
-    db: Session, *, category: str | None, text: str, before: UUID | None
+    db: Session, *, category: str | None, text: str, before: UUID | None, featured: bool = False
 ) -> tuple[list[StoreProductSummaryOut], UUID | None]:
     """Newest first, with the cursor of the next page."""
     query = select(Product).where(Product.status == ProductStatus.PUBLISHED)
     if category:
         query = query.join(Category).where(Category.slug == category)
+    if featured:
+        query = query.where(Product.is_featured)
     query = _matching(query, text).order_by(Product.id.desc())
     if before:
         query = query.where(Product.id < before)
@@ -88,7 +105,7 @@ def get_product(db: Session, slug: str) -> StoreProductOut:
         slug=product.slug,
         description=product.description,
         brand=product.brand,
-        category=StoreCategoryOut(name=category.name, slug=category.slug) if category else None,
+        category=_category_out(category) if category else None,
         size_guide=product.size_guide,
         options=[OptionOut.model_validate(option) for option in product.options],
         variants=[
