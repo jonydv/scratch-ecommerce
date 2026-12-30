@@ -38,6 +38,12 @@ class CategoryIn(BaseModel):
     requires_size_guide: bool = False
 
 
+class CategoryOrderIn(BaseModel):
+    """Every category, in the order to show them."""
+
+    ids: list[UUID] = Field(min_length=1, max_length=500)
+
+
 class CategoryOut(BaseModel):
     id: UUID
     name: str

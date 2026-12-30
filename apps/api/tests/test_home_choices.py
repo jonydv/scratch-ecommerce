@@ -59,3 +59,16 @@ def test_only_what_is_featured_is_asked_for(admin: Staff, client: TestClient) ->
 
     assert response.status_code == HTTPStatus.OK
     assert response.json()["items"] == []
+
+
+def test_a_whole_order_of_categories_is_saved_at_once(admin: Staff) -> None:
+    first, second, third = (admin.category(name) for name in ("Uno", "Dos", "Tres"))
+
+    saved = admin.call("PUT", "/categories/order", {"ids": [third, first, second]})
+
+    assert saved.status_code == HTTPStatus.NO_CONTENT, saved.json()
+    listed = [item["id"] for item in admin.call("GET", "/categories").json()]
+    assert listed == [third, first, second]
+    for stale in ([third, first], [third, third, first, second]):
+        response = admin.call("PUT", "/categories/order", {"ids": stale})
+        assert response.json()["code"] == "INVALID_STATE"

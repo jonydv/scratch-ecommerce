@@ -11,6 +11,7 @@ from app.dependencies import CurrentStaff, Db
 from app.modules.catalog import service
 from app.modules.catalog.schemas import (
     CategoryIn,
+    CategoryOrderIn,
     CategoryOut,
     CreatedOut,
     ProductDataIn,
@@ -113,6 +114,11 @@ def create_promotion(body: PromotionIn, db: Db, current: CurrentStaff) -> Create
 @router.post("/promotions/{promotion_id}/end", status_code=HTTPStatus.NO_CONTENT)
 def end_promotion(promotion_id: UUID, db: Db, current: CurrentStaff) -> None:
     pricing.end_promotion(db, current.actor, promotion_id)
+
+
+@router.put("/categories/order", status_code=HTTPStatus.NO_CONTENT)
+def reorder_categories(body: CategoryOrderIn, db: Db, current: CurrentStaff) -> None:
+    service.reorder_categories(db, current.actor, body.ids)
 
 
 @router.post("/categories/{category_id}/up", status_code=HTTPStatus.NO_CONTENT)

@@ -131,6 +131,19 @@ def move_category_up(db: Session, actor: Actor, category_id: UUID) -> None:
     db.commit()
 
 
+def reorder_categories(db: Session, actor: Actor, ids: list[UUID]) -> None:
+    require(actor, Permission.EDIT_CATALOG)
+    categories = {item.id: item for item in db.scalars(ordered_categories().with_for_update())}
+    # Someone added one, or one was sent twice: the order on screen is out of date.
+    if sorted(ids) != sorted(categories):
+        raise AppError(ErrorCode.INVALID_STATE, "The categories changed", HTTPStatus.CONFLICT)
+    for position, category_id in enumerate(ids, start=1):
+        if categories[category_id].position != position:
+            categories[category_id].position = position
+            _audit_category(db, actor, category_id, "order")
+    db.commit()
+
+
 def set_category_image(db: Session, actor: Actor, category_id: UUID, upload: bytes | None) -> None:
     """Without a file, the picture is taken out."""
     require(actor, Permission.EDIT_CATALOG)
