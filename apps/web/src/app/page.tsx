@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { Banners } from "@/features/store/banners";
 import { HomeProducts } from "@/features/store/home-products";
+import { HowToBuy } from "@/features/store/how-to-buy";
 import { RESULT_PARAM } from "@/features/waiting-list/results";
 import { WaitingListForm } from "@/features/waiting-list/waiting-list-form";
 
@@ -45,6 +46,9 @@ export default function Home({ searchParams }: Props) {
       </Suspense>
       <Suspense>
         <HomeProducts />
+      </Suspense>
+      <Suspense>
+        <HowToBuy />
       </Suspense>
       <section
         aria-labelledby="waiting-list"

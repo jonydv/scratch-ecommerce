@@ -35,6 +35,8 @@ class LocalityOut(BaseModel):
 class DeliveryOptionOut(BaseModel):
     id: UUID
     name: str
+    # 0 is Monday.
+    weekdays: list[int]
     fee_cents: int | None
     free_from_cents: int | None
     next_date: date | None

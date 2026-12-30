@@ -40,6 +40,7 @@ def delivery_options(db: Session) -> list[DeliveryOptionOut]:
         DeliveryOptionOut(
             id=locality.id,
             name=locality.name,
+            weekdays=locality.weekdays,
             fee_cents=locality.fee_cents,
             free_from_cents=locality.free_from_cents,
             next_date=next_delivery(locality.weekdays, now, closed),

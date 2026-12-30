@@ -147,6 +147,13 @@
     "day": {
       "title": "Con día de entrega",
       "text": "Vas a saber cuándo llega antes de pagar."
+    },
+    "howToBuy": {
+      "title": "Cómo vas a comprar",
+      "choose": "Elegís los productos y los sumás al carrito.",
+      "locality": "Marcás tu localidad y ves qué día llega.",
+      "receive": "Lo recibís en tu casa con nuestro reparto.",
+      "days": "Días de reparto"
     }
   },
   "notFound": {
@@ -198,6 +205,11 @@
       "after": "Después: {value}",
       "newest": "Ver lo más nuevo",
       "unavailable": "No pudimos mostrar la auditoría. Revisá que tengas permiso."
+    },
+    "pending": {
+      "title": "Pendientes",
+      "fees": "{n, plural, one {# localidad sin costo de envío} other {# localidades sin costo de envío}}",
+      "pages": "{n, plural, one {# página sin publicar} other {# páginas sin publicar}}"
     }
   },
   "catalog": {

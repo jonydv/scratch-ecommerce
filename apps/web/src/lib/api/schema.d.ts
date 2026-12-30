@@ -1479,6 +1479,8 @@ export interface components {
       name: string;
       /** Next Date */
       next_date: string | null;
+      /** Weekdays */
+      weekdays: number[];
     };
     /**
      * DiscountKind
