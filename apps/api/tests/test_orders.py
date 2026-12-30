@@ -367,10 +367,10 @@ def test_an_order_keeps_the_point_and_can_save_the_address(
         body = {
             "idempotency_key": str(uuid4()),
             "email": "bea@example.com",
-            "full_name": "Ana PÃ©rez",
+            "full_name": "Ana Pérez",
             "locality_id": locality,
-            "street": "Los Ãlamos",
-            "reference": "PortÃ³n verde",
+            "street": "Los Álamos",
+            "reference": "Portón verde",
             "phone": "2656 123456",
             "expected_total_cents": 150_000 + FEE,
             "save_address": True,
@@ -381,7 +381,7 @@ def test_an_order_keeps_the_point_and_can_save_the_address(
         assert placed.status_code == HTTPStatus.CREATED, placed.json()
 
     saved = client.get(f"{API_PREFIX}/users/me/addresses", headers=ana).json()
-    assert [(a["street"], a["latitude"]) for a in saved] == [("Los Ãlamos", -32.501)]
+    assert [(a["street"], a["latitude"]) for a in saved] == [("Los Álamos", -32.501)]
     detail = admin.call("GET", f"/orders/{placed.json()['order_id']}").json()
     assert (detail["latitude"], detail["longitude"]) == (-32.501, -64.987)
 
