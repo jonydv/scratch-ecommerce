@@ -89,6 +89,21 @@ cd apps/web && pnpm test:flows
 
 The store journey needs the example products loaded (see Backoffice).
 
+## Payments
+
+Transfers go through the [Talo sandbox](https://docs.talo.com.ar/sandbox). Put the four `TALO_` variables of
+`.env.example` in `.env`; without them the store takes no orders. A locality needs a delivery fee
+(backoffice) before anyone can buy there.
+
+Run these on any change to payments. Both create test payments in the sandbox:
+
+```sh
+cd apps/api && TALO_SANDBOX_TESTS=1 uv run pytest tests/test_talo_sandbox.py
+cd apps/web && pnpm test:flows   # includes a whole purchase
+```
+
+The purchase journey sells one unit of the example trainer each time, so it needs stock.
+
 After changing the API contract, run `pnpm api:types` in `apps/web` and commit the result.
 
 ## Design system

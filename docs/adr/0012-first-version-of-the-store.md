@@ -28,6 +28,6 @@ Stage 3 was started without the payment sandbox keys and with several values sti
 
 ## Not built
 
-- Checkout, orders and payments. They need the sandbox keys. Stock stays reserved while the payment is open, for the times of `docs/plan/02-architecture.md` (30 minutes by card, 24 hours by transfer).
+- Card payments. Checkout, orders and transfers came later: see ADR 0014.
 - Invoicing.
 - A new visual style. It was chosen later: see ADR 0013.
