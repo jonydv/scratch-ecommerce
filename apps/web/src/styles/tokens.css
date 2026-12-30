@@ -1,44 +1,80 @@
 /*
- * The only file with raw colours and sizes. Values come from
- * docs/plan/09-design-system.md and are provisional until there is a brand.
+ * The only file with raw colours and sizes. The style is "Pulso", chosen from
+ * docs/design/propuesta.html and written down in docs/plan/09-design-system.md.
  */
 
 /* Level 1: base values. Only this file uses them. Changing the brand means editing these. */
 :root {
   --white: #ffffff;
-  --gray-50: #f5f6f4;
-  --gray-200: #d9ddd9;
-  --gray-500: #7a857e;
-  --gray-600: #56605a;
-  --gray-900: #1f2421;
-  --green-700: #1f5f4a;
-  --green-800: #174a3a;
-  --emerald-700: #1b6e3c;
-  --rust-700: #a63a1e;
+  --ink: #0d0f0c;
+  --ink-soft: #2b3025;
+  --lime: #d2fa45;
+  --lime-deep: #bde62f;
+  --paper: #f3f4ee;
+  --sand: #e9ebe1;
+  --stone: #e0e2d8;
+  --moss: #4f5449;
+  --moss-light: #6d7265;
+  --night: #0b0c0a;
+  --night-card: #151713;
+  --night-soft: #1f221b;
+  --night-line: #2c3027;
+  --night-hero: #1a1e12;
+  --cream: #f2f5ea;
+  --sage: #a8ae9d;
+  --sage-dark: #7d8373;
+  --berry-700: #b80f45;
+  --berry-300: #ff7ba3;
   --red-700: #b3261e;
-  --amber-800: #8a5200;
+  --red-300: #ff8a80;
+  --emerald-700: #1b6933;
+  --emerald-300: #7ddc97;
+  --amber-800: #7d4e00;
+  --amber-300: #ffc266;
   --blue-700: #0b57d0;
+  --blue-300: #9cc0ff;
+
+  /* The system decides the theme until the person picks one with the button. */
+  color-scheme: light dark;
 }
 
-/* Level 2: values with a meaning. Components use these, and no Tailwind default exists. */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/*
+ * Level 2: values with a meaning, as light-dark(light, dark). Components use these,
+ * and no Tailwind default exists.
+ */
 @theme static {
   --color-*: initial;
-  --color-background: var(--white);
-  --color-surface: var(--gray-50);
-  --color-text: var(--gray-900);
-  --color-text-muted: var(--gray-600);
-  --color-on-primary: var(--white);
-  --color-primary: var(--green-700);
-  --color-primary-hover: var(--green-800);
-  --color-sale: var(--rust-700);
-  --color-danger: var(--red-700);
-  --color-success: var(--emerald-700);
-  --color-warning: var(--amber-800);
-  --color-focus: var(--blue-700);
-  --color-control-border: var(--gray-500);
+  --color-background: light-dark(var(--paper), var(--night));
+  --color-card: light-dark(var(--white), var(--night-card));
+  --color-surface: light-dark(var(--sand), var(--night-soft));
+  --color-text: light-dark(var(--ink), var(--cream));
+  --color-text-muted: light-dark(var(--moss), var(--sage));
+  --color-primary: light-dark(var(--ink), var(--lime));
+  --color-primary-hover: light-dark(var(--ink-soft), var(--lime-deep));
+  --color-on-primary: light-dark(var(--lime), var(--ink));
+  /* A block of brand colour. Lime is never used as text on a light background. */
+  --color-accent: light-dark(var(--lime), var(--lime));
+  --color-on-accent: light-dark(var(--ink), var(--ink));
+  --color-hero: light-dark(var(--lime), var(--night-hero));
+  --color-on-hero: light-dark(var(--ink), var(--cream));
+  --color-sale: light-dark(var(--berry-700), var(--berry-300));
+  --color-danger: light-dark(var(--red-700), var(--red-300));
+  --color-on-danger: light-dark(var(--white), var(--night));
+  --color-success: light-dark(var(--emerald-700), var(--emerald-300));
+  --color-warning: light-dark(var(--amber-800), var(--amber-300));
+  --color-focus: light-dark(var(--blue-700), var(--blue-300));
+  --color-control-border: light-dark(var(--moss-light), var(--sage-dark));
   /* Decorative separators only: not enough contrast to mark a control. */
-  --color-divider: var(--gray-200);
-  --color-backdrop: color-mix(in srgb, var(--gray-900) 60%, transparent);
+  --color-divider: light-dark(var(--stone), var(--night-line));
+  --color-backdrop: color-mix(in srgb, var(--ink) 70%, transparent);
 
   --text-*: initial;
   --text-sm: 0.875rem;
@@ -52,19 +88,23 @@
   --text-2xl: 1.5rem;
   --text-2xl--line-height: 2rem;
   --text-3xl: 2rem;
-  --text-3xl--line-height: 2.5rem;
+  --text-3xl--line-height: 2.25rem;
+  --text-4xl: 2.5rem;
+  --text-4xl--line-height: 2.5rem;
+  --text-6xl: 4.5rem;
+  --text-6xl--line-height: 4.25rem;
 
   /* Utilities multiply this: p-1 is 4px. Allowed steps are 1 2 3 4 6 8 12 16. */
   --spacing: 0.25rem;
 
   --radius-*: initial;
-  --radius-sm: 0.25rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.5rem;
 
   --shadow-*: initial;
-  --shadow-card: 0 1px 3px color-mix(in srgb, var(--gray-900) 16%, transparent);
-  --shadow-window: 0 12px 32px color-mix(in srgb, var(--gray-900) 24%, transparent);
+  --shadow-card: 0 8px 24px color-mix(in srgb, var(--ink) 14%, transparent);
+  --shadow-window: 0 16px 48px color-mix(in srgb, var(--ink) 32%, transparent);
 
   --breakpoint-*: initial;
   --breakpoint-sm: 40rem;
@@ -75,9 +115,13 @@
   /* Fast is 150ms. Slow transitions use duration-250. */
   --default-transition-duration: 150ms;
 
-  --font-sans: var(--font-geist), system-ui, sans-serif;
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-display: var(--font-headings), system-ui, sans-serif;
 
   /* Level 3: component values. Buttons and fields are at least 44px tall. */
   --spacing-control: 2.75rem;
   --spacing-indicator: 1.25rem;
+  --spacing-tile: 6rem;
+  --spacing-tabbar: 4rem;
+  --spacing-header: 5rem;
 }

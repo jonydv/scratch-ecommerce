@@ -23,7 +23,7 @@ export function Alert({ variant = "info", title, children, className }: AlertPro
   return (
     <div
       role={role}
-      className={cn("flex gap-3 rounded-md border border-divider bg-surface p-4", className)}
+      className={cn("flex gap-3 rounded-md border border-divider bg-card p-4", className)}
     >
       <Icon aria-hidden className={cn("size-indicator shrink-0", accent)} />
       <div className="flex flex-col gap-1">

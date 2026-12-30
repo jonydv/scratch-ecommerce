@@ -15,11 +15,19 @@ function declarations(pattern: RegExp): Map<string, string> {
   return new Map([...tokens.matchAll(pattern)].map((match) => [match[1], match[2]]));
 }
 
-const baseColours = declarations(/--([a-z]+(?:-\d+)?):\s*(#[0-9a-f]{6});/g);
-const meanings = declarations(/--color-([a-z-]+):\s*var\(--([a-z]+(?:-\d+)?)\);/g);
+const baseColours = declarations(/--([a-z]+(?:-[a-z0-9]+)*):\s*(#[0-9a-f]{6});/g);
+// Each colour with a meaning is light-dark(light, dark).
+const meanings = [
+  ...tokens.matchAll(
+    /--color-([a-z-]+):\s*light-dark\(var\(--([a-z0-9-]+)\), var\(--([a-z0-9-]+)\)\);/g,
+  ),
+];
+const THEMES = { light: 2, dark: 3 } as const;
+type Theme = keyof typeof THEMES;
 
-function hexOf(name: string): string {
-  const hex = baseColours.get(meanings.get(name) ?? "");
+function hexOf(name: string, theme: Theme): string {
+  const meaning = meanings.find((match) => match[1] === name);
+  const hex = baseColours.get(meaning?.[THEMES[theme]] ?? "");
   if (!hex) throw new Error(`Unknown colour token: ${name}`);
   return hex;
 }
@@ -32,8 +40,10 @@ function luminance(hex: string): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-function contrast(first: string, second: string): number {
-  const [light, dark] = [luminance(hexOf(first)), luminance(hexOf(second))].sort((a, b) => b - a);
+function contrast(first: string, second: string, theme: Theme): number {
+  const [light, dark] = [first, second]
+    .map((name) => luminance(hexOf(name, theme)))
+    .sort((a, b) => b - a);
   return (light + 0.05) / (dark + 0.05);
 }
 
@@ -48,28 +58,30 @@ const TEXT_COLOURS = [
   "warning",
 ];
 
-describe("token contrast", () => {
+describe.each(Object.keys(THEMES) as Theme[])("token contrast, %s theme", (theme) => {
   const textPairs = [
     ...TEXT_COLOURS.flatMap((colour) => [
       [colour, "background"],
+      [colour, "card"],
       [colour, "surface"],
     ]),
     ["on-primary", "primary"],
     ["on-primary", "primary-hover"],
-    ["on-primary", "danger"],
+    ["on-accent", "accent"],
+    ["on-hero", "hero"],
+    ["on-danger", "danger"],
   ];
 
   it.each(textPairs)("%s on %s is readable as text", (colour, on) => {
-    expect(contrast(colour, on)).toBeGreaterThanOrEqual(TEXT_CONTRAST);
+    expect(contrast(colour, on, theme)).toBeGreaterThanOrEqual(TEXT_CONTRAST);
   });
 
-  it.each([
-    ["focus", "background"],
-    ["focus", "surface"],
-    ["control-border", "background"],
-    ["control-border", "surface"],
-  ])("%s on %s is visible as a control", (colour, on) => {
-    expect(contrast(colour, on)).toBeGreaterThanOrEqual(CONTROL_CONTRAST);
+  it.each(
+    ["focus", "control-border"].flatMap((colour) =>
+      ["background", "card", "surface"].map((on) => [colour, on]),
+    ),
+  )("%s on %s is visible as a control", (colour, on) => {
+    expect(contrast(colour, on, theme)).toBeGreaterThanOrEqual(CONTROL_CONTRAST);
   });
 });
 
@@ -80,7 +92,10 @@ const FORBIDDEN: [string, RegExp][] = [
   ["a raw colour", /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch)\(/g],
   // Arbitrary variants such as has-[…]: are allowed; arbitrary values such as w-[13px] are not.
   ["an arbitrary value", /(?<=[a-z])-\[[^\]\s]*\](?![:/\]])/g],
-  ["a base token", /var\(--(?:white|gray|green|emerald|rust|red|amber|blue)\b/g],
+  [
+    "a base token",
+    /var\(--(?:white|ink|lime|paper|sand|stone|moss|night|cream|sage|berry|red|emerald|amber|blue)\b/g,
+  ],
 ];
 
 function offScaleSpacing(source: string): string[] {
@@ -107,7 +122,7 @@ describe("no raw values outside the tokens", () => {
     expect(violations(readFileSync(file, "utf8"))).toEqual([]);
   });
 
-  it.each(["#fff", "w-[13px]", "p-5", "mt-10", "var(--green-700)"])("rejects %s", (sample) => {
+  it.each(["#fff", "w-[13px]", "p-5", "mt-10", "var(--lime)"])("rejects %s", (sample) => {
     expect(violations(`className="${sample}"`)).not.toEqual([]);
   });
 

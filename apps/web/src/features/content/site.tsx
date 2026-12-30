@@ -35,7 +35,7 @@ export async function Footer() {
   const t = await getTranslations("content");
 
   return (
-    <footer className="border-t border-divider px-4 py-6">
+    <footer data-chrome="store" className="border-t border-divider px-4 py-6">
       <nav aria-label={t("footerLabel")} className="flex flex-wrap justify-center gap-x-6">
         {site.pages.map((page) => (
           <TextLink

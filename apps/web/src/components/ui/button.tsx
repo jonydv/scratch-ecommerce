@@ -4,13 +4,13 @@ import { cn } from "@/lib/utils";
 import { Spinner } from "./spinner";
 
 export const buttonVariants = cva(
-  "inline-flex min-h-control min-w-control cursor-pointer items-center justify-center gap-2 rounded-md border px-4 text-base font-medium transition-colors select-none active:shadow-card data-disabled:cursor-not-allowed data-disabled:opacity-50",
+  "inline-flex min-h-control min-w-control cursor-pointer items-center justify-center gap-2 rounded-full border px-6 text-base font-semibold transition-colors select-none active:shadow-card data-disabled:cursor-not-allowed data-disabled:opacity-50",
   {
     variants: {
       variant: {
         primary: "border-primary bg-primary text-on-primary hover:bg-primary-hover",
-        secondary: "border-control-border bg-background text-primary hover:bg-surface",
-        danger: "border-danger bg-danger text-on-primary",
+        secondary: "border-control-border bg-card text-primary hover:bg-surface",
+        danger: "border-danger bg-danger text-on-danger",
         ghost: "border-transparent text-primary hover:bg-surface",
       },
     },

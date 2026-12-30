@@ -137,6 +137,15 @@
       "done": "Listo. Te vamos a avisar cuando abramos.",
       "privacy": "Usamos tu email solo para ese aviso. Podés pedir que lo borremos cuando quieras.",
       "failed": "No pudimos anotarte. Probá de nuevo en un momento."
+    },
+    "headline": "Lo que necesitás, en tu casa.",
+    "delivery": {
+      "title": "Reparto propio",
+      "text": "En la Costa de los Comechingones, de Papagayos a Merlo."
+    },
+    "day": {
+      "title": "Con día de entrega",
+      "text": "Vas a saber cuándo llega antes de pagar."
     }
   },
   "notFound": {
@@ -326,7 +335,10 @@
     "noPhoto": "Sin foto",
     "photoAlt": "{name}, foto {number}",
     "addToCart": "Agregar al carrito",
-    "sizeGuide": "Guía de talles"
+    "sizeGuide": "Guía de talles",
+    "home": "Inicio",
+    "tabsLabel": "Principal",
+    "searchPlaceholder": "¿Qué estás buscando?"
   },
   "cart": {
     "title": "Tu carrito",
@@ -425,5 +437,8 @@
     "remove": "Quitar {street}",
     "empty": "Todavía no cargaste ninguna dirección.",
     "noDelivery": "Ya no repartimos en esta localidad."
+  },
+  "theme": {
+    "toggle": "Cambiar entre tema claro y oscuro"
   }
 }

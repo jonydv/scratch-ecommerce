@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { FieldError } from "./field-error";
 
 export const controlClassName =
-  "min-h-control w-full rounded-md border border-control-border bg-background px-3 text-base text-text data-disabled:cursor-not-allowed data-disabled:bg-surface data-disabled:text-text-muted data-invalid:border-danger";
+  "min-h-control w-full rounded-md border border-control-border bg-card px-4 text-base text-text data-disabled:cursor-not-allowed data-disabled:bg-surface data-disabled:text-text-muted data-invalid:border-danger";
 
 export type FieldProps = {
   label: ReactNode;

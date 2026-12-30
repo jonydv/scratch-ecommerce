@@ -22,7 +22,7 @@ export function DialogContent({ title, description, children }: DialogContentPro
     <BaseDialog.Portal>
       <BaseDialog.Backdrop className="fixed inset-0 bg-backdrop transition-opacity data-ending-style:opacity-0 data-starting-style:opacity-0" />
       <BaseDialog.Viewport className="fixed inset-0 flex items-center justify-center p-4">
-        <BaseDialog.Popup className="flex max-h-full w-full max-w-md flex-col gap-4 overflow-y-auto rounded-lg bg-background p-6 shadow-window transition-opacity data-ending-style:opacity-0 data-starting-style:opacity-0">
+        <BaseDialog.Popup className="flex max-h-full w-full max-w-md flex-col gap-4 overflow-y-auto rounded-lg bg-card p-6 shadow-window transition-opacity data-ending-style:opacity-0 data-starting-style:opacity-0">
           <div className="flex items-start justify-between gap-4">
             <BaseDialog.Title className="text-xl font-semibold">{title}</BaseDialog.Title>
             <BaseDialog.Close

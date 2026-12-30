@@ -24,7 +24,7 @@ async function Category({ params, searchParams }: Props) {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">{category.name}</h1>
+      <h1 className="text-3xl font-extrabold">{category.name}</h1>
       <Listing
         path={STORE_ROUTES.category(category.slug)}
         category={category.slug}
@@ -36,7 +36,7 @@ async function Category({ params, searchParams }: Props) {
 
 export default function CategoryPage(props: Props) {
   return (
-    <main className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8">
+    <main className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8">
       <Suspense fallback={<Spinner />}>
         <Category {...props} />
       </Suspense>

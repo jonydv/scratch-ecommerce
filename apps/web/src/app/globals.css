@@ -2,8 +2,30 @@
 @import "../styles/tokens.css";
 
 @layer base {
+  /* Fixed bars never cover what has the focus. */
+  html {
+    scroll-padding-bottom: var(--spacing-tabbar);
+
+    @variant md {
+      scroll-padding-top: var(--spacing-header);
+      scroll-padding-bottom: 0;
+    }
+  }
+
   body {
     @apply bg-background font-sans text-base text-text;
+
+    padding-bottom: var(--spacing-tabbar);
+
+    @variant md {
+      padding-bottom: 0;
+    }
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight;
   }
 
   :focus-visible {
@@ -19,5 +41,14 @@
       transition-duration: 1ms !important;
       scroll-behavior: auto !important;
     }
+  }
+}
+
+/* The backoffice has its own navigation. Outside any layer, so it beats the utilities. */
+body:has(main[data-area="backoffice"]) {
+  padding-bottom: 0;
+
+  [data-chrome="store"] {
+    display: none;
   }
 }

@@ -19,7 +19,7 @@ export function Checkbox({ label, error, className, name, disabled, ...props }: 
       {/* The whole row is the touch target. */}
       <Field.Label className="flex min-h-control cursor-pointer items-center gap-3 data-disabled:cursor-not-allowed data-disabled:opacity-50">
         <BaseCheckbox.Root
-          className="flex size-indicator shrink-0 items-center justify-center rounded-sm border border-control-border bg-background data-checked:border-primary data-checked:bg-primary data-checked:text-on-primary data-invalid:border-danger"
+          className="flex size-indicator shrink-0 items-center justify-center rounded-sm border border-control-border bg-card data-checked:border-primary data-checked:bg-primary data-checked:text-on-primary data-invalid:border-danger"
           {...props}
         >
           <BaseCheckbox.Indicator>

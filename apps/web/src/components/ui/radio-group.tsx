@@ -38,7 +38,7 @@ export function RadioGroup({
             <Field.Label className="flex min-h-control cursor-pointer items-center gap-3 data-disabled:cursor-not-allowed data-disabled:opacity-50">
               <Radio.Root
                 value={option.value}
-                className="flex size-indicator shrink-0 items-center justify-center rounded-full border border-control-border bg-background data-checked:border-primary data-invalid:border-danger"
+                className="flex size-indicator shrink-0 items-center justify-center rounded-full border border-control-border bg-card data-checked:border-primary data-invalid:border-danger"
               >
                 <Radio.Indicator className="size-3 rounded-full bg-primary" />
               </Radio.Root>

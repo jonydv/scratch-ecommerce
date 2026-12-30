@@ -93,8 +93,8 @@ async function Cart({ searchParams }: Pick<Props, "searchParams">) {
           </TextLink>
         </>
       ) : (
-        <>
-          <ul className="flex flex-col divide-y divide-divider">
+        <div className="grid items-start gap-6 lg:grid-cols-5">
+          <ul className="flex flex-col divide-y divide-divider rounded-lg border border-divider bg-card px-4 lg:col-span-3">
             {data.lines.map((line) => {
               const name = [line.product_name, variantName(line.option_values)]
                 .filter(Boolean)
@@ -148,13 +148,15 @@ async function Cart({ searchParams }: Pick<Props, "searchParams">) {
               );
             })}
           </ul>
-          <p className="flex justify-between gap-4 text-xl font-semibold">
-            <span>{t("subtotal")}</span>
-            <Price cents={data.subtotal_cents} />
-          </p>
-          <Delivery locality={typeof localidad === "string" ? localidad : undefined} />
-          <Alert title={t("notYet")} />
-        </>
+          <div className="flex flex-col gap-4 rounded-lg border border-divider bg-card p-4 lg:sticky lg:top-header lg:col-span-2">
+            <p className="flex justify-between gap-4 font-display text-2xl font-bold">
+              <span>{t("subtotal")}</span>
+              <Price cents={data.subtotal_cents} />
+            </p>
+            <Delivery locality={typeof localidad === "string" ? localidad : undefined} />
+            <Alert title={t("notYet")} />
+          </div>
+        </div>
       )}
     </>
   );
@@ -164,8 +166,8 @@ export default function CartPage({ searchParams }: Props) {
   const t = useTranslations("cart");
 
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-8">
-      <h1 className="text-2xl font-semibold">{t("title")}</h1>
+    <main className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8">
+      <h1 className="text-3xl font-extrabold">{t("title")}</h1>
       <Suspense fallback={<Spinner />}>
         <Cart searchParams={searchParams} />
       </Suspense>

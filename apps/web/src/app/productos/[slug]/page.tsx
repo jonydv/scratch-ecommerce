@@ -22,7 +22,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: product?.name, description: product?.description.slice(0, 160) };
 }
 
-const CHIP = "flex min-h-control min-w-control items-center justify-center rounded-md border px-3";
+const CHIP =
+  "flex min-h-control min-w-control items-center justify-center rounded-md border bg-card px-4 font-semibold";
 
 async function Product({ params, searchParams }: Props) {
   const product = await getProduct((await params).slug);
@@ -48,7 +49,7 @@ async function Product({ params, searchParams }: Props) {
           {product.category.name}
         </TextLink>
       )}
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid items-start gap-6 md:grid-cols-2 lg:gap-12">
         <ul className="flex flex-col gap-4">
           {(photos.length ? photos : [null]).map((photo, index) => (
             <li key={photo?.key ?? "none"}>
@@ -56,16 +57,16 @@ async function Product({ params, searchParams }: Props) {
                 imageKey={photo?.key ?? null}
                 alt={t("photoAlt", { name: product.name, number: index + 1 })}
                 eager={index === 0}
-                className="rounded-lg"
+                className="rounded-lg border border-divider bg-card"
               />
             </li>
           ))}
         </ul>
 
-        <div className="flex flex-col gap-4">
-          <h1 className="text-3xl font-semibold">{product.name}</h1>
+        <div className="flex flex-col gap-4 md:sticky md:top-header">
+          <h1 className="text-4xl font-extrabold">{product.name}</h1>
           {product.brand && <p className="text-text-muted">{product.brand}</p>}
-          <p className="text-2xl font-semibold">
+          <p className="font-display text-3xl font-bold">
             <Price cents={current.price_cents} originalCents={current.original_price_cents} />
           </p>
 
@@ -87,7 +88,7 @@ async function Product({ params, searchParams }: Props) {
                           className={cn(
                             CHIP,
                             chosen
-                              ? "border-primary bg-primary text-on-primary"
+                              ? "border-primary bg-accent text-on-accent ring-2 ring-primary"
                               : "border-control-border",
                           )}
                         >
@@ -120,7 +121,7 @@ async function Product({ params, searchParams }: Props) {
 
           <p className="whitespace-pre-line">{product.description}</p>
           {product.size_guide && (
-            <details className="rounded-md border border-divider p-4">
+            <details className="rounded-lg border border-divider bg-card p-4">
               <summary className="cursor-pointer font-semibold">{t("sizeGuide")}</summary>
               <p className="pt-3 whitespace-pre-line">{product.size_guide}</p>
             </details>
@@ -133,7 +134,7 @@ async function Product({ params, searchParams }: Props) {
 
 export default function ProductPage(props: Props) {
   return (
-    <main className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-8">
+    <main className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-6">
       <Suspense fallback={<Spinner />}>
         <Product {...props} />
       </Suspense>
