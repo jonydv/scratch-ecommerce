@@ -87,6 +87,8 @@ docker compose --profile app up -d --build
 cd apps/web && pnpm test:flows
 ```
 
+The store journey needs the example products loaded (see Backoffice).
+
 After changing the API contract, run `pnpm api:types` in `apps/web` and commit the result.
 
 ## Design system
