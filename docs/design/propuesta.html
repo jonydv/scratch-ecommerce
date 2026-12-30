@@ -3,209 +3,390 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Propuesta de diseño · Tienda del Corredor</title>
+<title>Propuesta de diseño 2 · Tienda del Corredor</title>
+<!-- Solo para el boceto. En la app las fuentes se sirven desde la tienda. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;700&family=Schibsted+Grotesk:wght@400;500;700;900&family=Sora:wght@500;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
 <style>
-  /* Tres estilos: cada uno es solo otro juego de valores, como en tokens.css. */
-  :root, [data-estilo="sierra"] {
-    --fondo: #faf7f2; --tarjeta: #ffffff; --texto: #1d2320; --suave: #5a625c;
-    --primario: #1f5f4a; --sobre-primario: #ffffff; --acento: #a4461f; --borde: #e6e0d6;
-    --banda: #173f33; --sobre-banda: #f4efe6; --radio: 1rem; --radio-boton: 999px;
-    --titulo: Georgia, "Times New Roman", serif; --cuerpo: system-ui, "Segoe UI", Roboto, sans-serif;
+  /* Cada estilo es solo un juego de valores, con su versión clara y oscura. */
+  body {
+    --bg:#f3f4ee; --card:#fff; --soft:#e9ebe1; --text:#0d0f0c; --muted:#54594d; --line:#e0e2d8; --control:#7c8074;
+    --primary:#0d0f0c; --on-primary:#d6ff4a; --accent:#d2fa45; --on-accent:#0d0f0c; --link:#3d5c00;
+    --hero:#d2fa45; --on-hero:#0d0f0c; --sale:#b80f45; --ok:#1c6b35; --warn:#855000;
+    --r:1.5rem; --r-s:.875rem; --r-b:999px;
+    --display:"Bricolage Grotesque", sans-serif; --body:"Figtree", sans-serif;
   }
-  [data-estilo="noche"] {
-    --fondo: #f4f4f6; --tarjeta: #ffffff; --texto: #14141a; --suave: #55555f;
-    --primario: #3730a3; --sobre-primario: #ffffff; --acento: #b0125f; --borde: #e2e2e8;
-    --banda: #14141f; --sobre-banda: #f4f4f8; --radio: .5rem; --radio-boton: .5rem;
-    --titulo: system-ui, "Segoe UI", Roboto, sans-serif;
+  body[data-theme="dark"] {
+    --bg:#0b0c0a; --card:#151713; --soft:#1f221b; --text:#f2f5ea; --muted:#a8ae9d; --line:#282b23; --control:#73796a;
+    --primary:#d2fa45; --on-primary:#0d0f0c; --link:#d2fa45; --hero:#1a1e12; --on-hero:#f2f5ea;
+    --sale:#ff7ba3; --ok:#7ddc97; --warn:#ffc266;
   }
-  [data-estilo="arcilla"] {
-    --fondo: #fbf3ec; --tarjeta: #fffdfb; --texto: #2b1d16; --suave: #6b574b;
-    --primario: #9a3b1c; --sobre-primario: #ffffff; --acento: #276152; --borde: #efdfd2;
-    --banda: #4a2314; --sobre-banda: #fbeee4; --radio: 1.5rem; --radio-boton: .75rem;
-    --titulo: "Trebuchet MS", "Segoe UI", sans-serif;
+  body[data-style="cobalto"] {
+    --bg:#f6f7f9; --card:#fff; --soft:#eceef3; --text:#0b0d12; --muted:#545a68; --line:#e2e4ea; --control:#7b8190;
+    --primary:#2442e0; --on-primary:#fff; --accent:#dfe5ff; --on-accent:#15267f; --link:#2442e0;
+    --hero:#0e1330; --on-hero:#f3f5ff; --r:1rem; --r-s:.625rem; --r-b:.625rem;
+    --display:"Schibsted Grotesk", sans-serif; --body:"Schibsted Grotesk", sans-serif;
   }
-  * { box-sizing: border-box; margin: 0; }
-  body { font-family: var(--cuerpo); background: var(--fondo); color: var(--texto); line-height: 1.5; }
-  h1, h2, h3 { font-family: var(--titulo); line-height: 1.15; }
-  .contenedor { max-width: 70rem; margin: 0 auto; padding: 0 1rem; }
-  .barra { position: sticky; top: 0; z-index: 2; background: #111; color: #fff; padding: .6rem 0; font-size: .875rem; }
-  .barra .contenedor { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
-  .barra button { font: inherit; color: #fff; background: transparent; border: 1px solid #777; border-radius: 999px; padding: .35rem .9rem; cursor: pointer; }
-  .barra button[aria-pressed="true"] { background: #fff; color: #111; }
-  .rotulo { margin: 3rem 0 .75rem; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--suave); }
-  .marco { border: 1px solid var(--borde); border-radius: var(--radio); overflow: hidden; background: var(--fondo); }
-  .aviso { background: var(--banda); color: var(--sobre-banda); text-align: center; padding: .5rem 1rem; font-size: .875rem; }
-  header.tienda { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--borde); background: var(--tarjeta); }
-  .marca { font-family: var(--titulo); font-size: 1.25rem; font-weight: 700; }
-  nav { display: flex; gap: 1.25rem; font-size: .95rem; color: var(--suave); }
-  .boton { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 1.4rem; border-radius: var(--radio-boton); border: 1px solid var(--primario); background: var(--primario); color: var(--sobre-primario); font: 600 1rem var(--cuerpo); cursor: pointer; }
-  .boton.secundario { background: transparent; color: var(--primario); }
-  .portada { display: grid; gap: 1.5rem; padding: 2.5rem 1.25rem; align-items: center; }
-  .portada h1 { font-size: clamp(2rem, 6vw, 3.4rem); }
-  .portada p { color: var(--suave); margin: 1rem 0 1.5rem; max-width: 32rem; font-size: 1.1rem; }
-  .paisaje { border-radius: var(--radio); width: 100%; height: auto; display: block; }
-  .acciones { display: flex; flex-wrap: wrap; gap: .75rem; }
-  .seccion { padding: 1.5rem 1.25rem 2.5rem; }
-  .seccion h2 { font-size: 1.6rem; margin-bottom: 1rem; }
-  .grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 1rem; }
-  .producto { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: var(--radio); overflow: hidden; }
-  .foto { aspect-ratio: 1; display: grid; place-items: center; background: color-mix(in srgb, var(--primario) 8%, var(--tarjeta)); color: var(--primario); }
-  .foto svg { width: 55%; height: 55%; }
-  .dato { padding: .75rem .9rem 1rem; }
-  .dato h3 { font: 600 1rem var(--cuerpo); }
-  .precio { font-size: 1.15rem; font-weight: 700; }
-  .antes { color: var(--suave); text-decoration: line-through; font-weight: 400; font-size: .9rem; margin-right: .4rem; }
-  .oferta { display: inline-block; font-size: .75rem; font-weight: 700; color: #fff; background: var(--acento); border-radius: 999px; padding: .1rem .6rem; }
-  .beneficios { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; }
-  .beneficio { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: var(--radio); padding: 1.25rem; }
-  .beneficio p { color: var(--suave); font-size: .95rem; }
-  .ficha, .compra { display: grid; gap: 1.5rem; padding: 1.5rem 1.25rem; }
-  .opciones { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0 1.25rem; }
-  .opcion { min-width: 3rem; min-height: 2.75rem; border: 1px solid #8a8f8b; border-radius: calc(var(--radio-boton) / 2); background: var(--tarjeta); color: var(--texto); font: 600 1rem var(--cuerpo); }
-  .opcion[aria-pressed="true"] { border: 2px solid var(--primario); color: var(--primario); }
-  .opcion:disabled { color: var(--suave); text-decoration: line-through; border-style: dashed; }
-  .entrega { border: 1px solid var(--borde); border-radius: var(--radio); padding: 1rem; background: var(--tarjeta); margin-top: 1rem; }
-  .linea { display: flex; justify-content: space-between; gap: 1rem; padding: .75rem 0; border-bottom: 1px solid var(--borde); }
-  .panel { display: grid; background: var(--tarjeta); }
-  .lateral { background: var(--banda); color: var(--sobre-banda); padding: 1rem; display: flex; flex-wrap: wrap; gap: .25rem; }
-  .lateral span { padding: .5rem .8rem; border-radius: .5rem; font-size: .95rem; }
-  .lateral span.activo { background: rgb(255 255 255 / .16); font-weight: 700; }
-  .contenido { padding: 1.25rem; overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: .95rem; min-width: 30rem; }
-  th, td { text-align: left; padding: .7rem .5rem; border-bottom: 1px solid var(--borde); }
-  th { color: var(--suave); font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; }
-  .estado { border: 1px solid currentColor; border-radius: 999px; padding: .1rem .6rem; font-size: .8rem; font-weight: 600; white-space: nowrap; }
-  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; margin: 1rem 0; }
-  .kpi { border: 1px solid var(--borde); border-radius: var(--radio); padding: .9rem; }
-  .kpi b { display: block; font-size: 1.6rem; }
-  footer.nota { color: var(--suave); font-size: .9rem; padding: 3rem 0; }
-  @media (min-width: 48rem) {
-    .portada, .ficha { grid-template-columns: 1fr 1fr; }
-    .compra { grid-template-columns: 3fr 2fr; }
-    .panel { grid-template-columns: 13rem 1fr; }
-    .lateral { flex-direction: column; flex-wrap: nowrap; }
+  body[data-style="cobalto"][data-theme="dark"] {
+    --bg:#090a0e; --card:#12141b; --soft:#1b1e28; --text:#eef0f7; --muted:#a0a6b7; --line:#252936; --control:#6e7488;
+    --primary:#93a6ff; --on-primary:#090a0e; --accent:#1d2550; --on-accent:#dfe5ff; --link:#93a6ff; --hero:#141a3d;
   }
-  :focus-visible { outline: 2px solid #0b57d0; outline-offset: 2px; }
+  body[data-style="brasa"] {
+    --bg:#fbf6f3; --card:#fff; --soft:#f4ebe5; --text:#18110e; --muted:#685a51; --line:#eadfd8; --control:#8b7b71;
+    --primary:#bd3407; --on-primary:#fff; --accent:#ffdfcc; --on-accent:#571a05; --link:#a92e05;
+    --hero:#ffdfcc; --on-hero:#2a0f05; --r:2rem; --r-s:1.25rem; --r-b:999px;
+    --display:"Sora", sans-serif; --body:"DM Sans", sans-serif;
+  }
+  body[data-style="brasa"][data-theme="dark"] {
+    --bg:#0f0c0b; --card:#1a1513; --soft:#261e1a; --text:#f9efe9; --muted:#b8a79d; --line:#30261f; --control:#85746a;
+    --primary:#ff8d60; --on-primary:#1c0a03; --accent:#40200f; --on-accent:#ffdfcc; --link:#ff9d76;
+    --hero:#2a170e; --on-hero:#f9efe9;
+  }
+
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--soft); color:var(--text); font:400 1rem/1.5 var(--body); }
+  button, input, select { font:inherit; color:inherit; }
+  button { cursor:pointer; }
+  :focus-visible { outline:3px solid var(--link); outline-offset:2px; }
+  h1,h2,h3 { font-family:var(--display); letter-spacing:-.02em; line-height:1.08; }
+  svg.i { width:1.25rem; height:1.25rem; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+
+  /* Barra del boceto, no es parte de la tienda */
+  .lab { background:#101010; color:#eee; font:500 .8125rem system-ui,sans-serif; padding:.6rem .75rem; display:flex; flex-wrap:wrap; gap:.5rem 1.25rem; justify-content:center; }
+  .lab div { display:flex; flex-wrap:wrap; gap:.25rem; align-items:center; }
+  .lab b { color:#aaa; font-weight:500; margin-right:.25rem; }
+  .lab button { background:none; border:1px solid #555; border-radius:999px; color:#eee; padding:.3rem .75rem; }
+  .lab button[aria-pressed="true"] { background:#fff; border-color:#fff; color:#000; }
+
+  .stage { container-type:inline-size; background:var(--bg); margin:0 auto; min-height:100vh; }
+  body[data-device="phone"] .stage { max-width:390px; margin-block:1rem; border-radius:2rem; overflow:clip; border:8px solid #101010; min-height:0; }
+  .wrap { max-width:80rem; margin:0 auto; padding:0 1rem; }
+  .view { display:none; padding-bottom:6rem; }
+  body[data-view="inicio"] #inicio, body[data-view="catalogo"] #catalogo, body[data-view="producto"] #producto,
+  body[data-view="carrito"] #carrito, body[data-view="admin"] #admin { display:block; }
+  body[data-view="admin"] :is(.top,.notice,.tabbar,.foot) { display:none; }
+
+  .notice { background:var(--primary); color:var(--on-primary); text-align:center; font-size:.8125rem; font-weight:500; padding:.45rem 1rem; }
+  .top { position:sticky; top:0; z-index:5; background:color-mix(in srgb,var(--bg) 82%,transparent); backdrop-filter:blur(14px); border-bottom:1px solid var(--line); }
+  .top .wrap { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1rem; padding-block:.75rem; }
+  .brand { font:800 1.25rem var(--display); letter-spacing:-.03em; margin-right:auto; }
+  .brand span { display:inline-block; width:.55rem; height:.55rem; border-radius:50%; background:var(--link); margin-left:.15rem; }
+  .menu { display:none; gap:1.25rem; font-weight:500; }
+  .menu a, .foot a { color:inherit; text-decoration:none; }
+  .search { order:5; flex:1 1 100%; display:flex; align-items:center; gap:.5rem; background:var(--card); border:1px solid var(--line); border-radius:var(--r-b); padding:0 1rem; min-height:2.75rem; color:var(--muted); }
+  .search input { border:0; background:none; width:100%; outline:0; }
+  .search:focus-within { outline:3px solid var(--link); }
+  .ico { position:relative; display:grid; place-items:center; width:2.75rem; height:2.75rem; border-radius:var(--r-b); border:1px solid var(--line); background:var(--card); }
+  .count { position:absolute; top:-.2rem; right:-.2rem; background:var(--accent); color:var(--on-accent); border-radius:999px; font-size:.6875rem; font-weight:700; padding:0 .35rem; }
+
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:.5rem; min-height:3rem; padding:0 1.5rem; border-radius:var(--r-b); border:1px solid transparent; background:var(--primary); color:var(--on-primary); font-weight:700; transition:transform .15s, filter .15s; }
+  .btn:hover { transform:translateY(-2px); filter:brightness(1.08); }
+  .btn.alt { background:transparent; color:inherit; border-color:currentColor; }
+  .btn.wide { width:100%; }
+
+  .hero { display:grid; grid-template-columns:minmax(0,1fr); gap:1rem; padding-top:1rem; }
+  .hero * { min-width:0; }
+  .hero-main { background:var(--hero); color:var(--on-hero); border-radius:var(--r); padding:2rem 1.5rem 0; overflow:hidden; display:grid; gap:1rem; }
+  .hero h1 { font-size:clamp(1.875rem,7cqi,4.5rem); font-weight:800; line-height:.95; }
+  .hero p { margin:1rem 0 1.5rem; max-width:28rem; font-size:1.0625rem; }
+  .row { display:flex; flex-wrap:wrap; gap:.75rem; align-items:center; }
+  .hero-art { width:min(100%,24rem); margin:0 auto -1.5rem; rotate:-8deg; filter:drop-shadow(0 2rem 1.5rem rgb(0 0 0 / .3)); animation:float 6s ease-in-out infinite; }
+  @keyframes float { 50% { translate:0 -.75rem; } }
+  .side { display:grid; gap:1rem; grid-template-columns:repeat(auto-fit,minmax(11rem,1fr)); }
+  .tile { background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:1.25rem; display:flex; flex-direction:column; gap:.35rem; justify-content:flex-end; min-height:9rem; }
+  .tile.accent { background:var(--primary); color:var(--on-primary); border-color:transparent; }
+  .tile h3 { font-size:1.35rem; }
+  .tile p { font-size:.875rem; }
+
+  .head { display:flex; justify-content:space-between; align-items:end; gap:1rem; margin:2.5rem 0 1rem; }
+  .head h2 { font-size:clamp(1.6rem,4cqi,2.25rem); }
+  .head a { color:var(--link); font-weight:700; white-space:nowrap; }
+  .cats { display:flex; gap:.75rem; overflow-x:auto; padding:.25rem 0 .5rem; scrollbar-width:none; }
+  .cat { flex:0 0 6.5rem; text-align:center; font-weight:500; font-size:.875rem; border:0; background:none; }
+  .cat i { display:block; aspect-ratio:1; border-radius:50%; background:var(--card); border:1px solid var(--line); margin-bottom:.4rem; padding:1.1rem; }
+  .cat:hover i { border-color:var(--link); }
+
+  .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.25rem .75rem; }
+  .card { display:flex; flex-direction:column; gap:.6rem; }
+  .shot { position:relative; aspect-ratio:4/5; border-radius:var(--r); overflow:hidden; display:grid; place-items:center; background:radial-gradient(90% 70% at 50% 35%, var(--card), var(--soft)); border:1px solid var(--line); }
+  .shot svg.p { width:80%; transition:transform .35s cubic-bezier(.2,.8,.2,1); }
+  .card:hover .shot svg.p { transform:scale(1.09) rotate(-3deg); }
+  .tag { position:absolute; top:.6rem; left:.6rem; background:var(--card); color:var(--sale); font-size:.75rem; font-weight:700; border-radius:999px; padding:.15rem .6rem; }
+  .tag.new { color:var(--text); }
+  .add { position:absolute; right:.6rem; bottom:.6rem; width:2.75rem; height:2.75rem; border-radius:var(--r-b); border:0; background:var(--primary); color:var(--on-primary); display:grid; place-items:center; box-shadow:0 .5rem 1.25rem rgb(0 0 0 / .22); }
+  .card h3 { font:500 .9375rem/1.3 var(--body); letter-spacing:0; }
+  .price { font:700 1.125rem var(--display); }
+  .price s { font:400 .875rem var(--body); color:var(--muted); margin-right:.4rem; }
+  .price em { font-style:normal; color:var(--sale); }
+
+  .chips { display:flex; gap:.5rem; overflow-x:auto; padding:.25rem 0 1rem; scrollbar-width:none; }
+  .chip { flex:none; min-height:2.5rem; padding:0 1rem; border-radius:var(--r-b); border:1px solid var(--control); background:var(--card); font-weight:500; }
+  .chip[aria-pressed="true"] { background:var(--primary); color:var(--on-primary); border-color:var(--primary); }
+
+  .split { display:grid; gap:1.5rem; padding-top:1rem; }
+  .split > * { min-width:0; }
+  .main-shot { aspect-ratio:1; }
+  .thumbs { display:grid; grid-template-columns:repeat(4,1fr); gap:.5rem; margin-top:.5rem; }
+  .thumbs .shot { aspect-ratio:1; border-radius:var(--r-s); }
+  .thumbs .shot:first-child { border:2px solid var(--link); }
+  .buy h1 { font-size:clamp(2rem,5cqi,3rem); }
+  .label { display:block; font-weight:700; margin:1.25rem 0 .5rem; }
+  .sizes { display:grid; grid-template-columns:repeat(4,1fr); gap:.5rem; }
+  .size { min-height:3rem; border-radius:var(--r-s); border:1px solid var(--control); background:var(--card); font-weight:700; }
+  .size[aria-pressed="true"] { border:2px solid var(--text); box-shadow:inset 0 0 0 2px var(--card); background:var(--accent); color:var(--on-accent); }
+  .size:disabled { border-style:dashed; color:var(--muted); text-decoration:line-through; cursor:default; }
+  .box { background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:1.25rem; }
+  .info { display:flex; gap:.75rem; align-items:flex-start; padding:.75rem 0; }
+  .info + .info { border-top:1px solid var(--line); }
+  .info p, .muted { color:var(--muted); font-size:.875rem; }
+  select.field { width:100%; min-height:3rem; border:1px solid var(--control); border-radius:var(--r-s); background:var(--card); padding:0 .75rem; }
+
+  .item { display:grid; grid-template-columns:5.5rem minmax(0,1fr); gap:1rem; padding:1rem 0; border-bottom:1px solid var(--line); }
+  .item .shot { aspect-ratio:1; border-radius:var(--r-s); }
+  .qty { display:inline-flex; align-items:center; border:1px solid var(--control); border-radius:var(--r-b); margin-top:.5rem; }
+  .qty button { width:2.5rem; height:2.5rem; border:0; background:none; font-size:1.125rem; }
+  .qty span { min-width:1.5rem; text-align:center; font-weight:700; }
+  .sum { display:flex; justify-content:space-between; gap:1rem; padding:.4rem 0; }
+  .total { border-top:1px solid var(--line); margin:.5rem 0 1rem; padding-top:.75rem; font:700 1.375rem var(--display); }
+  .steps { display:flex; gap:.4rem; margin-bottom:1rem; font-size:.75rem; font-weight:700; }
+  .steps span { flex:1; border-top:4px solid var(--line); padding-top:.3rem; color:var(--muted); }
+  .steps span.on { border-color:var(--link); color:var(--text); }
+
+  .foot { border-top:1px solid var(--line); margin-top:3rem; }
+  .foot .wrap { display:flex; flex-wrap:wrap; gap:.75rem 1.5rem; padding-block:2rem 1rem; font-size:.875rem; color:var(--muted); }
+
+  .tabbar { position:sticky; bottom:0; z-index:5; display:grid; grid-template-columns:repeat(4,1fr); background:color-mix(in srgb,var(--card) 90%,transparent); backdrop-filter:blur(14px); border-top:1px solid var(--line); margin-top:-5rem; }
+  .tabbar button { border:0; background:none; display:grid; justify-items:center; gap:.15rem; padding:.55rem 0 .7rem; font-size:.6875rem; font-weight:500; color:var(--muted); }
+  .tabbar button[aria-current="page"] { color:var(--text); font-weight:700; }
+  .tabbar button[aria-current="page"] svg { background:var(--accent); color:var(--on-accent); border-radius:999px; width:3rem; height:1.6rem; padding:.18rem 0; }
+
+  .admin { display:grid; min-height:100vh; }
+  .nav { background:var(--card); border-bottom:1px solid var(--line); padding:.75rem; display:flex; gap:.25rem; overflow-x:auto; }
+  .nav .brand { display:none; }
+  .nav button { flex:none; display:flex; gap:.6rem; align-items:center; border:0; background:none; border-radius:var(--r-s); padding:.6rem .75rem; font-weight:500; color:var(--muted); }
+  .nav button[aria-current="page"] { background:var(--soft); color:var(--text); font-weight:700; }
+  .work { padding:1.25rem 1rem; min-width:0; }
+  .kpis { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; margin:1rem 0; }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:var(--r-s); padding:1rem; }
+  .kpi b { display:block; font:800 1.75rem var(--display); }
+  .table { background:var(--card); border:1px solid var(--line); border-radius:var(--r-s); }
+  .tr { display:grid; grid-template-columns:3rem minmax(0,1fr) auto; gap:.25rem .75rem; align-items:center; padding:.75rem; }
+  .tr + .tr { border-top:1px solid var(--line); }
+  .tr .shot { aspect-ratio:1; border-radius:.5rem; grid-row:span 2; }
+  .tr .stock, .tr .money { display:none; }
+  .state { font-size:.75rem; font-weight:700; border-radius:999px; padding:.2rem .65rem; background:var(--soft); white-space:nowrap; justify-self:start; }
+  .state.ok { color:var(--ok); } .state.draft { color:var(--warn); }
+
+  /* De tablet en adelante: se mide el ancho de la tienda, no el de la ventana */
+  @container (min-width:44rem) {
+    .menu { display:flex; }
+    .search { order:0; flex:1 1 12rem; max-width:22rem; }
+    .brand { margin-right:0; }
+    .menu { margin-right:auto; }
+    .grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:2rem 1.25rem; }
+    .split { grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:3rem; align-items:start; }
+    .hero-main { grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); padding:3rem; align-items:center; }
+    .hero-art { margin:0 auto; }
+    .tabbar { display:none; }
+    .view { padding-bottom:1rem; }
+    .admin { grid-template-columns:15rem minmax(0,1fr); }
+    .nav { flex-direction:column; border:0; border-right:1px solid var(--line); padding:1.25rem .75rem; }
+    .nav .brand { display:block; padding:0 .75rem 1rem; }
+    .work { padding:2rem; }
+    .kpis { grid-template-columns:repeat(4,1fr); }
+    .tr { grid-template-columns:3rem minmax(0,1fr) 7rem 6rem 7rem; }
+    .tr .shot { grid-row:auto; }
+    .tr .stock, .tr .money { display:block; }
+  }
+  @container (min-width:64rem) {
+    .grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+    .hero { grid-template-columns:minmax(0,3fr) minmax(0,1fr); }
+    .side { grid-template-columns:1fr; }
+  }
+  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
 </style>
 </head>
-<body data-estilo="sierra">
+<body data-style="pulso" data-theme="light" data-view="inicio" data-device="full">
 
-<div class="barra"><div class="contenedor">
-  <strong>Elegí un estilo:</strong>
-  <button type="button" data-elegir="sierra" aria-pressed="true">1 · Sierra (recomendado)</button>
-  <button type="button" data-elegir="noche" aria-pressed="false">2 · Noche</button>
-  <button type="button" data-elegir="arcilla" aria-pressed="false">3 · Arcilla</button>
-</div></div>
+<div class="lab">
+  <div role="group" aria-label="Estilo"><b>Estilo</b><button data-set="style" data-v="pulso">Pulso</button><button data-set="style" data-v="cobalto">Cobalto</button><button data-set="style" data-v="brasa">Brasa</button></div>
+  <div role="group" aria-label="Tema"><b>Tema</b><button data-set="theme" data-v="light">Claro</button><button data-set="theme" data-v="dark">Oscuro</button></div>
+  <div role="group" aria-label="Pantalla"><b>Pantalla</b><button data-set="view" data-v="inicio">Inicio</button><button data-set="view" data-v="catalogo">Catálogo</button><button data-set="view" data-v="producto">Producto</button><button data-set="view" data-v="carrito">Carrito</button><button data-set="view" data-v="admin">Backoffice</button></div>
+  <div role="group" aria-label="Ancho"><b>Ancho</b><button data-set="device" data-v="full">Completo</button><button data-set="device" data-v="phone">Celular</button></div>
+</div>
 
-<main class="contenedor">
-  <p class="rotulo">Portada</p>
-  <div class="marco">
-    <div class="aviso">Repartimos en la Costa de los Comechingones, de Papagayos a Merlo</div>
-    <header class="tienda">
-      <span class="marca">Tienda del Corredor</span>
-      <nav aria-label="Ejemplo"><span>Ropa</span><span>Calzado</span><span>Cocina</span></nav>
-      <span>Buscar · Mi cuenta · Carrito (2)</span>
-    </header>
-    <div class="portada">
-      <div>
-        <h1>Lo que necesitás, llevado hasta tu casa</h1>
-        <p>Una tienda del corredor: elegís online y lo entregamos en tu localidad, en un día que sabés antes de pagar.</p>
-        <div class="acciones">
-          <button class="boton" type="button">Ver productos</button>
-          <button class="boton secundario" type="button">Cómo comprar</button>
+<!-- Dibujos que reemplazan a las fotos -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="shade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+  </defs>
+  <symbol id="remera" viewBox="0 0 200 200"><path d="M70 30 25 55l15 38 22-9v86h76V84l22 9 15-38-45-25c-8 22-52 22-60 0z" fill="#e8613c"/><path d="M70 30 25 55l15 38 22-9v86h76V84l22 9 15-38-45-25c-8 22-52 22-60 0z" fill="url(#shade)"/><path d="M70 30c8 22 52 22 60 0" fill="none" stroke="#9c3217" stroke-width="5"/></symbol>
+  <symbol id="zapa" viewBox="0 0 200 200"><path d="M22 92c22 4 40-6 52-30l36 26c14 18 38 22 62 28 14 4 18 14 16 30H22z" fill="#4a63d8"/><path d="M22 92c22 4 40-6 52-30l36 26c14 18 38 22 62 28 14 4 18 14 16 30H22z" fill="url(#shade)"/><path d="M16 140h174c2 20-10 24-24 24H36c-14 0-22-6-20-24z" fill="#f2efe8"/><path d="m86 80-14 14m28-4-14 14m29-3-12 13" stroke="#f2efe8" stroke-width="6" stroke-linecap="round"/></symbol>
+  <symbol id="taza" viewBox="0 0 200 200"><path d="M145 82h10a28 28 0 0 1 0 56h-14v-14h12a14 14 0 0 0 0-28h-8z" fill="#2f8f7a"/><path d="M40 58h112v74a40 40 0 0 1-40 40H80a40 40 0 0 1-40-40z" fill="#2f8f7a"/><path d="M40 58h112v74a40 40 0 0 1-40 40H80a40 40 0 0 1-40-40z" fill="url(#shade)"/><ellipse cx="96" cy="58" rx="56" ry="11" fill="#1d5c4e"/></symbol>
+  <symbol id="bolso" viewBox="0 0 200 200"><path d="M70 76V58a30 30 0 0 1 60 0v18" fill="none" stroke="#8a6a3c" stroke-width="10"/><path d="M45 72h110l12 100H33z" fill="#d8b878"/><path d="M45 72h110l12 100H33z" fill="url(#shade)"/></symbol>
+  <symbol id="termo" viewBox="0 0 200 200"><rect x="68" y="50" width="64" height="126" rx="18" fill="#3c4046"/><rect x="68" y="50" width="64" height="126" rx="18" fill="url(#shade)"/><rect x="78" y="24" width="44" height="30" rx="7" fill="#b9bdc4"/><rect x="68" y="100" width="64" height="22" fill="#d9a441"/></symbol>
+  <symbol id="gorra" viewBox="0 0 200 200"><path d="M36 128c0-42 28-70 66-70s62 28 62 70z" fill="#8c4fb5"/><path d="M36 128c0-42 28-70 66-70s62 28 62 70z" fill="url(#shade)"/><path d="M106 122c40-4 70 4 82 22-30 6-60 0-82-10z" fill="#6c3590"/><circle cx="102" cy="58" r="8" fill="#6c3590"/></symbol>
+</svg>
+
+<div class="stage">
+  <div class="notice">Entregamos en la Costa de los Comechingones, de Papagayos a Merlo</div>
+  <header class="top"><div class="wrap">
+    <span class="brand">corredor<span></span></span>
+    <nav class="menu" aria-label="Categorías"><a href="#" data-go="catalogo">Ropa</a><a href="#" data-go="catalogo">Calzado</a><a href="#" data-go="catalogo">Hogar</a><a href="#" data-go="catalogo">Ofertas</a></nav>
+    <label class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4-4"/></svg><input type="search" placeholder="¿Qué estás buscando?" aria-label="Buscar productos"></label>
+    <button class="ico" data-theme-toggle aria-label="Cambiar entre tema claro y oscuro"><svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg></button>
+    <button class="ico" data-go="carrito" aria-label="Carrito, 3 productos"><svg class="i" viewBox="0 0 24 24"><path d="M6 8h12l1 12H5zM9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="count">3</span></button>
+  </div></header>
+
+  <main>
+    <section class="view" id="inicio"><div class="wrap">
+      <div class="hero">
+        <div class="hero-main">
+          <div>
+            <h1>Comprá hoy.<br>Recibilo en tu casa.</h1>
+            <p>Elegís online, ves qué día llega antes de pagar y te lo llevamos a tu localidad.</p>
+            <div class="row"><button class="btn" data-go="catalogo">Ver productos</button><button class="btn alt">Cómo llega</button></div>
+          </div>
+          <svg class="hero-art" viewBox="0 0 200 200" role="img" aria-label="Zapatilla urbana"><use href="#zapa"/></svg>
+        </div>
+        <div class="side">
+          <div class="tile accent"><h3>Próximo reparto en Merlo</h3><p>Viernes 1 de enero. Cambiá tu localidad en el carrito.</p></div>
+          <div class="tile"><h3>Tarjeta o transferencia</h3><p>Pagás en el sitio del proveedor. No guardamos tu tarjeta.</p></div>
         </div>
       </div>
-      <svg class="paisaje" viewBox="0 0 480 340" role="img" aria-label="Ilustración de las sierras al atardecer">
-        <rect width="480" height="340" style="fill: color-mix(in srgb, var(--acento) 14%, var(--tarjeta))"/>
-        <circle cx="350" cy="100" r="46" style="fill: var(--acento); opacity: .75"/>
-        <path d="M0 230 90 130l60 55 75-100 90 120 60-60 105 100v95H0z" style="fill: var(--primario); opacity: .55"/>
-        <path d="M0 280 110 200l80 55 90-75 100 80 100-50v130H0z" style="fill: var(--banda)"/>
-      </svg>
-    </div>
-    <div class="seccion">
-      <h2>Destacados</h2>
-      <div class="grilla">
-        <article class="producto"><div class="foto"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M22 8 6 17l6 12 6-3v30h28V26l6 3 6-12-16-9a10 10 0 0 1-20 0z"/></svg></div><div class="dato"><h3>Remera básica</h3><p class="precio">$ 15.000</p></div></article>
-        <article class="producto"><div class="foto"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M4 34c8 0 12-10 14-18l12 8c2 8 12 10 22 12 8 2 9 6 8 12H4z"/></svg></div><div class="dato"><span class="oferta">Oferta</span><h3>Zapatilla urbana</h3><p class="precio"><span class="antes">$ 52.000</span>$ 45.000</p></div></article>
-        <article class="producto"><div class="foto"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M10 14h34v6h4a11 11 0 0 1 0 22h-5a14 14 0 0 1-13 10h-6a14 14 0 0 1-14-14zm34 14v8h4a4 4 0 0 0 0-8z"/></svg></div><div class="dato"><h3>Taza de cerámica</h3><p class="precio">$ 8.000</p></div></article>
-        <article class="producto"><div class="foto"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M20 20v-4a12 12 0 0 1 24 0v4h10l-4 36H14l-4-36zm6 0h12v-4a6 6 0 0 0-12 0z"/></svg></div><div class="dato"><h3>Bolso de tela</h3><p class="precio">$ 12.500</p></div></article>
+      <div class="head"><h2>Categorías</h2></div>
+      <div class="cats">
+        <button class="cat" data-go="catalogo"><i><svg viewBox="0 0 200 200"><use href="#remera"/></svg></i>Ropa</button>
+        <button class="cat" data-go="catalogo"><i><svg viewBox="0 0 200 200"><use href="#zapa"/></svg></i>Calzado</button>
+        <button class="cat" data-go="catalogo"><i><svg viewBox="0 0 200 200"><use href="#taza"/></svg></i>Cocina</button>
+        <button class="cat" data-go="catalogo"><i><svg viewBox="0 0 200 200"><use href="#bolso"/></svg></i>Bolsos</button>
+        <button class="cat" data-go="catalogo"><i><svg viewBox="0 0 200 200"><use href="#termo"/></svg></i>Mate</button>
+        <button class="cat" data-go="catalogo"><i><svg viewBox="0 0 200 200"><use href="#gorra"/></svg></i>Accesorios</button>
       </div>
-    </div>
-    <div class="seccion beneficios">
-      <div class="beneficio"><h3>Entrega con día fijo</h3><p>Sabés cuándo llega antes de pagar.</p></div>
-      <div class="beneficio"><h3>Tarjeta o transferencia</h3><p>Pagás en el sitio del proveedor: no guardamos tu tarjeta.</p></div>
-      <div class="beneficio"><h3>Te podés arrepentir</h3><p>Tenés 10 días para devolver lo que compraste.</p></div>
-    </div>
-  </div>
+      <div class="head"><h2>Recién llegados</h2><a href="#" data-go="catalogo">Ver todo →</a></div>
+      <div class="grid" data-products></div>
+    </div></section>
 
-  <p class="rotulo">Producto</p>
-  <div class="marco"><div class="ficha">
-    <div class="foto" style="border-radius: var(--radio)"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M22 8 6 17l6 12 6-3v30h28V26l6 3 6-12-16-9a10 10 0 0 1-20 0z"/></svg></div>
-    <div>
-      <h2 style="font-size: 2rem">Remera básica</h2>
-      <p class="precio" style="font-size: 1.75rem; margin: .5rem 0 1rem">$ 15.000</p>
-      <strong>Talle</strong>
-      <div class="opciones">
-        <button class="opcion" type="button" aria-pressed="false">S</button>
-        <button class="opcion" type="button" aria-pressed="true">M</button>
-        <button class="opcion" type="button" aria-pressed="false">L</button>
-        <button class="opcion" type="button" disabled aria-label="XL, sin stock">XL</button>
+    <section class="view" id="catalogo"><div class="wrap">
+      <div class="head"><h2>Todos los productos</h2><span class="muted">6 productos</span></div>
+      <div class="chips" role="group" aria-label="Filtros"><button class="chip" aria-pressed="true">Todo</button><button class="chip" aria-pressed="false">En oferta</button><button class="chip" aria-pressed="false">Ropa</button><button class="chip" aria-pressed="false">Calzado</button><button class="chip" aria-pressed="false">Cocina</button><button class="chip" aria-pressed="false">Ordenar: más nuevos</button></div>
+      <div class="grid" data-products></div>
+    </div></section>
+
+    <section class="view" id="producto"><div class="wrap split">
+      <div>
+        <div class="shot main-shot"><svg class="p" viewBox="0 0 200 200" role="img" aria-label="Remera básica"><use href="#remera"/></svg></div>
+        <div class="thumbs"><div class="shot"><svg class="p" viewBox="0 0 200 200"><use href="#remera"/></svg></div><div class="shot"><svg class="p" viewBox="0 0 200 200" style="rotate:-12deg"><use href="#remera"/></svg></div><div class="shot"><svg class="p" viewBox="0 0 200 200"><use href="#remera"/></svg></div><div class="shot"><svg class="p" viewBox="0 0 200 200" style="rotate:14deg"><use href="#remera"/></svg></div></div>
       </div>
-      <button class="boton" type="button" style="width: 100%">Agregar al carrito</button>
-      <div class="entrega"><strong>Entrega en Carpintería</strong><p>Llega el viernes. El costo se ve antes de pagar.</p></div>
-    </div>
-  </div></div>
-
-  <p class="rotulo">Carrito</p>
-  <div class="marco"><div class="compra">
-    <div>
-      <h2>Tu carrito</h2>
-      <div class="linea"><span>Remera básica, talle M · 1</span><strong>$ 15.000</strong></div>
-      <div class="linea"><span>Taza de cerámica · 2</span><strong>$ 16.000</strong></div>
-    </div>
-    <div class="entrega">
-      <div class="linea"><span>Subtotal</span><strong>$ 31.000</strong></div>
-      <div class="linea"><span>Envío</span><span>Según tu localidad</span></div>
-      <button class="boton" type="button" style="width: 100%; margin-top: 1rem">Continuar la compra</button>
-    </div>
-  </div></div>
-
-  <p class="rotulo">Backoffice</p>
-  <div class="marco"><div class="panel">
-    <div class="lateral"><span>Inicio</span><span class="activo">Productos</span><span>Categorías</span><span>Lista de espera</span><span>Usuarios</span><span>Auditoría</span></div>
-    <div class="contenido">
-      <div style="display:flex; flex-wrap:wrap; gap:1rem; justify-content:space-between; align-items:center">
-        <h2>Productos</h2><button class="boton" type="button">Nuevo producto</button>
+      <div class="buy">
+        <p class="muted">Ropa</p>
+        <h1>Remera básica</h1>
+        <p class="price" style="font-size:2rem;margin-top:.75rem">$ 15.000</p>
+        <span class="label">Talle</span>
+        <div class="sizes" role="group" aria-label="Talle"><button class="size" aria-pressed="false">S</button><button class="size" aria-pressed="true">M</button><button class="size" aria-pressed="false">L</button><button class="size" disabled aria-label="XL, sin stock">XL</button></div>
+        <button class="btn wide" style="margin-top:1.25rem" data-go="carrito">Agregar al carrito · $ 15.000</button>
+        <div class="box" style="margin-top:1.25rem">
+          <div class="info"><svg class="i" viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg><div><strong>Llega el viernes a Merlo</strong><p>El costo de envío se ve antes de pagar.</p></div></div>
+          <div class="info"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6M4 4v4h4"/></svg><div><strong>Cambios y devoluciones</strong><p>Las condiciones se escriben antes de abrir la tienda.</p></div></div>
+        </div>
       </div>
-      <div class="kpis">
-        <div class="kpi">Publicados<b>12</b></div><div class="kpi">Borradores<b>3</b></div><div class="kpi">Sin stock<b>2</b></div>
-      </div>
-      <table>
-        <thead><tr><th>Producto</th><th>Estado</th><th>Stock</th><th>Precio</th></tr></thead>
-        <tbody>
-          <tr><td>Remera básica</td><td><span class="estado">Publicado</span></td><td>30</td><td>$ 15.000</td></tr>
-          <tr><td>Zapatilla urbana</td><td><span class="estado">Publicado</span></td><td>0 · sin stock</td><td>$ 45.000</td></tr>
-          <tr><td>Bolso de tela</td><td><span class="estado">Borrador</span></td><td>8</td><td>$ 12.500</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div></div>
+    </div></section>
 
-  <footer class="nota">
-    Boceto para elegir la dirección visual. Los productos, precios y textos son de ejemplo, y las ilustraciones reemplazan a las fotos.
-    Los textos legales (como el plazo de arrepentimiento) hay que confirmarlos antes de publicar.
-  </footer>
-</main>
+    <section class="view" id="carrito"><div class="wrap split">
+      <div>
+        <h2 style="font-size:2rem">Tu carrito</h2>
+        <div class="item"><div class="shot"><svg class="p" viewBox="0 0 200 200"><use href="#remera"/></svg></div><div><div class="sum"><strong>Remera básica</strong><span class="price">$ 15.000</span></div><p class="muted">Talle M</p><div class="qty"><button aria-label="Quitar uno">−</button><span>1</span><button aria-label="Agregar uno">+</button></div></div></div>
+        <div class="item"><div class="shot"><svg class="p" viewBox="0 0 200 200"><use href="#taza"/></svg></div><div><div class="sum"><strong>Taza de cerámica</strong><span class="price">$ 16.000</span></div><p class="muted">$ 8.000 cada una</p><div class="qty"><button aria-label="Quitar uno">−</button><span>2</span><button aria-label="Agregar uno">+</button></div></div></div>
+      </div>
+      <div class="box">
+        <div class="steps"><span class="on">Carrito</span><span>Entrega</span><span>Pago</span></div>
+        <label class="label" for="loc" style="margin-top:0">¿Dónde lo recibís?</label>
+        <select class="field" id="loc"><option>Merlo</option><option>Carpintería</option><option>Cortaderas</option><option>Papagayos</option></select>
+        <p class="muted" style="margin:.5rem 0 1rem">Llegaría el viernes 1 de enero.</p>
+        <div class="sum"><span>Subtotal</span><span>$ 31.000</span></div>
+        <div class="sum"><span>Envío</span><span>A confirmar</span></div>
+        <div class="sum total"><span>Total</span><span>$ 31.000</span></div>
+        <button class="btn wide">Continuar la compra</button>
+      </div>
+    </div></section>
+
+    <section class="view" id="admin"><div class="admin">
+      <nav class="nav" aria-label="Backoffice">
+        <span class="brand">corredor<span></span></span>
+        <button><svg class="i" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v10H3z"/></svg>Inicio</button>
+        <button aria-current="page"><svg class="i" viewBox="0 0 24 24"><path d="m12 3 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8"/></svg>Productos</button>
+        <button><svg class="i" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Categorías</button>
+        <button><svg class="i" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-7 7zM7.5 8h.1"/></svg>Promociones</button>
+        <button><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 5a4 4 0 0 1 0 7M19 15a6 6 0 0 1 3 6"/></svg>Usuarios</button>
+      </nav>
+      <div class="work">
+        <div class="row" style="justify-content:space-between"><h1>Productos</h1><div class="row"><button class="ico" data-theme-toggle aria-label="Cambiar entre tema claro y oscuro"><svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg></button><button class="btn">+ Nuevo producto</button></div></div>
+        <div class="kpis"><div class="kpi">Publicados<b>12</b></div><div class="kpi">Borradores<b>3</b></div><div class="kpi">Sin stock<b>2</b></div><div class="kpi">Lista de espera<b>48</b></div></div>
+        <div class="chips"><button class="chip" aria-pressed="true">Todos</button><button class="chip" aria-pressed="false">Publicados</button><button class="chip" aria-pressed="false">Borradores</button><button class="chip" aria-pressed="false">Sin stock</button></div>
+        <div class="table">
+          <div class="tr"><div class="shot"><svg class="p" viewBox="0 0 200 200"><use href="#remera"/></svg></div><strong>Remera básica</strong><span class="state ok">● Publicado</span><span class="stock">30 u.</span><span class="money">$ 15.000</span></div>
+          <div class="tr"><div class="shot"><svg class="p" viewBox="0 0 200 200"><use href="#zapa"/></svg></div><strong>Zapatilla urbana</strong><span class="state ok">● Publicado</span><span class="stock">Sin stock</span><span class="money">$ 45.000</span></div>
+          <div class="tr"><div class="shot"><svg class="p" viewBox="0 0 200 200"><use href="#bolso"/></svg></div><strong>Bolso de tela</strong><span class="state draft">○ Borrador</span><span class="stock">8 u.</span><span class="money">$ 12.500</span></div>
+        </div>
+      </div>
+    </div></section>
+  </main>
+
+  <footer class="foot"><div class="wrap"><a href="#">Quiénes somos</a><a href="#">Envíos</a><a href="#">Cambios y devoluciones</a><a href="#">Preguntas frecuentes</a><a href="#">Contacto</a><a href="#">Privacidad</a></div>
+    <div class="wrap" style="padding-block:0 6rem">Boceto: productos, precios, fechas y textos son de ejemplo. Los dibujos reemplazan a las fotos.</div></footer>
+
+  <nav class="tabbar" aria-label="Principal">
+    <button data-go="inicio"><svg class="i" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v10H3z"/></svg>Inicio</button>
+    <button data-go="catalogo"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Productos</button>
+    <button data-go="carrito"><svg class="i" viewBox="0 0 24 24"><path d="M6 8h12l1 12H5zM9 8V6a3 3 0 0 1 6 0v2"/></svg>Carrito</button>
+    <button><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Mi cuenta</button>
+  </nav>
+</div>
 
 <script>
-  for (const boton of document.querySelectorAll("[data-elegir]")) {
-    boton.addEventListener("click", () => {
-      document.body.dataset.estilo = boton.dataset.elegir;
-      for (const otro of document.querySelectorAll("[data-elegir]")) {
-        otro.setAttribute("aria-pressed", String(otro === boton));
-      }
-    });
+  const products = [
+    ["remera", "Remera básica", "$ 15.000", "", "Nuevo"],
+    ["zapa", "Zapatilla urbana", "$ 45.000", "$ 52.000", "−13 %"],
+    ["taza", "Taza de cerámica", "$ 8.000"],
+    ["termo", "Termo de acero 1 L", "$ 28.000", "", "Nuevo"],
+    ["bolso", "Bolso de tela", "$ 12.500"],
+    ["gorra", "Gorra lisa", "$ 9.900", "$ 12.000", "−17 %"],
+  ];
+  const cards = products.map(([art, name, price, before, tag]) => `
+    <article class="card">
+      <div class="shot" data-go="producto">
+        <svg class="p" viewBox="0 0 200 200" aria-hidden="true"><use href="#${art}"/></svg>
+        ${tag ? `<span class="tag ${before ? "" : "new"}">${tag}</span>` : ""}
+        <button class="add" aria-label="Agregar ${name} al carrito"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      </div>
+      <div><h3><a href="#" data-go="producto" style="color:inherit;text-decoration:none">${name}</a></h3>
+      <p class="price">${before ? `<s>${before}</s><em>${price}</em>` : price}</p></div>
+    </article>`).join("");
+  document.querySelectorAll("[data-products]").forEach((grid) => (grid.innerHTML = cards));
+
+  function set(key, value) {
+    document.body.dataset[key] = value;
+    document.querySelectorAll(`[data-set="${key}"]`).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === value)));
+    document.querySelectorAll(".tabbar [data-go]").forEach((b) => b.toggleAttribute("aria-current", false));
+    document.querySelector(`.tabbar [data-go="${document.body.dataset.view}"]`)?.setAttribute("aria-current", "page");
   }
+
+  document.addEventListener("click", (event) => {
+    const el = event.target.closest("[data-set], [data-go], [data-theme-toggle], [aria-pressed], .add, a[href='#']");
+    if (!el) return;
+    if (el.matches("a[href='#']")) event.preventDefault();
+    if (el.dataset.set) set(el.dataset.set, el.dataset.v);
+    else if (el.hasAttribute("data-theme-toggle")) set("theme", document.body.dataset.theme === "dark" ? "light" : "dark");
+    else if (el.matches(".add")) { const n = document.querySelector(".count"); n.textContent = Number(n.textContent) + 1; }
+    else if (el.dataset.go) { set("view", el.dataset.go); scrollTo(0, 0); }
+    else el.parentElement.querySelectorAll("[aria-pressed]").forEach((b) => b.setAttribute("aria-pressed", String(b === el)));
+  });
+
+  // La dirección permite abrir una combinación, por ejemplo #cobalto,dark,producto
+  const [style = "pulso", theme, view = "inicio"] = location.hash.slice(1).split(",").filter(Boolean);
+  set("style", style);
+  set("theme", theme ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  set("view", view);
+  set("device", "full");
 </script>
 </body>
 </html>
