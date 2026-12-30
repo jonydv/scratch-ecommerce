@@ -558,7 +558,7 @@
         "pending_payment": "Esperando tu pago",
         "paid": "Pago confirmado",
         "expired": "El pedido venció sin pago",
-        "preparing": "Estamos preparando tu pedido",
+        "preparing": "Tu pedido está listo para salir",
         "in_transit": "Tu pedido está en camino",
         "delivered": "Pedido entregado",
         "delivery_failed": "No pudimos entregarlo",
@@ -585,46 +585,63 @@
     "staff": {
       "title": "Pedidos",
       "one": "Pedido",
-      "empty": "Todavía no hay pedidos.",
+      "empty": "No hay pedidos acá.",
       "newest": "Ver los más nuevos",
       "unavailable": "No pudimos cargar los pedidos.",
       "status": {
         "pending_payment": "Sin pagar",
         "paid": "Pagado",
         "expired": "Vencido",
-        "preparing": "Preparando",
+        "preparing": "Preparado",
         "in_transit": "En camino",
         "delivered": "Entregado",
         "delivery_failed": "No entregado",
         "returned": "Devuelto a la tienda"
       },
-      "review": "Llegó plata que no confirmó el pedido: revisalo.",
+      "review": "Revisar el pago",
       "received": "Llegaron {received} y el total es {total}.",
       "confirm": "Confirmar el pedido igual",
       "reason": "Motivo",
       "reasonHint": "Qué se acordó con la persona. Queda registrado.",
-      "customer": "Cliente",
-      "address": "Dirección",
-      "delivery": "Entrega",
+      "customer": "Cliente y entrega",
       "availableUntil": "en la zona hasta el {date}",
       "history": "Historial",
       "byStaff": "el equipo",
       "bySystem": "automático",
       "attempts": "Visitas",
       "receivedBy": "Recibió {name}, documento {document}",
-      "notDelivered": "No se pudo entregar"
+      "notDelivered": "No se pudo entregar",
+      "filters": "Filtrar pedidos",
+      "view": {
+        "to_prepare": "Para preparar",
+        "ready": "Preparados",
+        "in_transit": "En camino",
+        "problem": "Con problema",
+        "all": "Todos"
+      },
+      "search": "Número o nombre",
+      "find": "Buscar",
+      "column": {
+        "order": "Pedido",
+        "status": "Estado",
+        "delivery": "Entrega",
+        "total": "Total"
+      },
+      "back": "Volver a los pedidos",
+      "products": "Productos",
+      "directions": "Cómo llegar"
     },
     "fulfilment": {
-      "title": "Preparación y entrega",
-      "empty": "No hay pedidos para preparar ni entregar.",
+      "title": "Reparto",
+      "empty": "No hay paquetes preparados ni en camino.",
       "print": "Para la hoja de ruta, imprimí esta página desde el navegador: los botones no salen.",
       "zone": {
         "north": "Vuelta norte",
         "south": "Vuelta sur",
         "local": "Local"
       },
-      "preparation": "Preparar el {number}",
-      "dispatch": "Sacar a reparto el {number}",
+      "preparation": "Marcar como preparado el {number}",
+      "dispatch": "Sale a reparto el {number}",
       "delivery": "Entregar el {number}",
       "receiverName": "Quién lo recibe",
       "receiverDocument": "Documento de quien recibe",
@@ -634,7 +651,9 @@
       "return": "Dar por devuelto el {number}",
       "reason": "Motivo",
       "reasonHint": "Qué pasó. Queda registrado; no anotes datos de terceros.",
-      "noRetry": "Ya se usó el reintento. Contactá a la persona."
+      "noRetry": "Ya se usó el reintento. Contactá a la persona.",
+      "departAll": "{n, plural, one {Salgo con el preparado} other {Salgo con los # preparados}}",
+      "call": "Llamar"
     }
   }
 }

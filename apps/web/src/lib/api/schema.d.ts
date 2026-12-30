@@ -570,108 +570,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/api/v1/staff/fulfilment": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List To Fulfil */
-    get: operations["list_to_fulfil_api_v1_staff_fulfilment_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/staff/fulfilment/{order_id}/delivery": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Deliver Order */
-    post: operations["deliver_order_api_v1_staff_fulfilment__order_id__delivery_post"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/staff/fulfilment/{order_id}/dispatch": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Dispatch Order */
-    post: operations["dispatch_order_api_v1_staff_fulfilment__order_id__dispatch_post"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/staff/fulfilment/{order_id}/failure": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Fail Order Delivery */
-    post: operations["fail_order_delivery_api_v1_staff_fulfilment__order_id__failure_post"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/staff/fulfilment/{order_id}/preparation": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Prepare Order */
-    post: operations["prepare_order_api_v1_staff_fulfilment__order_id__preparation_post"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/staff/fulfilment/{order_id}/return": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Return Order */
-    post: operations["return_order_api_v1_staff_fulfilment__order_id__return_post"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/api/v1/staff/localities": {
     parameters: {
       query?: never;
@@ -786,6 +684,91 @@ export interface paths {
     put?: never;
     /** Confirm Order */
     post: operations["confirm_order_api_v1_staff_orders__order_id__confirmation_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/orders/{order_id}/delivery": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Deliver Order */
+    post: operations["deliver_order_api_v1_staff_orders__order_id__delivery_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/orders/{order_id}/dispatch": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Dispatch Order */
+    post: operations["dispatch_order_api_v1_staff_orders__order_id__dispatch_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/orders/{order_id}/failure": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Fail Order Delivery */
+    post: operations["fail_order_delivery_api_v1_staff_orders__order_id__failure_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/orders/{order_id}/preparation": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Prepare Order */
+    post: operations["prepare_order_api_v1_staff_orders__order_id__preparation_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/orders/{order_id}/return": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Return Order */
+    post: operations["return_order_api_v1_staff_orders__order_id__return_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -976,6 +959,40 @@ export interface paths {
     put?: never;
     /** End Promotion */
     post: operations["end_promotion_api_v1_staff_promotions__promotion_id__end_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/route": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Route */
+    get: operations["read_route_api_v1_staff_route_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/route/departure": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Depart */
+    post: operations["depart_api_v1_staff_route_departure_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1757,6 +1774,11 @@ export interface components {
       /** Weekdays */
       weekdays: number[];
     };
+    /** DepartureIn */
+    DepartureIn: {
+      /** Order Ids */
+      order_ids: string[];
+    };
     /**
      * DiscountKind
      * @enum {string}
@@ -1827,55 +1849,6 @@ export interface components {
       message: string;
       /** Trace Id */
       trace_id: string;
-    };
-    /** FulfilmentItemOut */
-    FulfilmentItemOut: {
-      /** Option Values */
-      option_values: {
-        [key: string]: string;
-      };
-      /** Product Name */
-      product_name: string;
-      /** Quantity */
-      quantity: number;
-    };
-    /**
-     * FulfilmentOrderOut
-     * @description What it takes to pack and deliver, without what was charged.
-     */
-    FulfilmentOrderOut: {
-      /** Available Until */
-      available_until: string | null;
-      /** Can Retry */
-      can_retry: boolean;
-      /**
-       * Delivery Date
-       * Format: date
-       */
-      delivery_date: string;
-      /** Full Name */
-      full_name: string;
-      /**
-       * Id
-       * Format: uuid
-       */
-      id: string;
-      /** Items */
-      items: components["schemas"]["FulfilmentItemOut"][];
-      /** Locality Name */
-      locality_name: string;
-      /** Number */
-      number: string;
-      /** Phone */
-      phone: string;
-      /** Reference */
-      reference: string;
-      status: components["schemas"]["OrderStatus"];
-      /** Street */
-      street: string;
-      /** Street Number */
-      street_number: string;
-      zone: components["schemas"]["RunZone"];
     };
     /** GoogleAuthorizationOut */
     GoogleAuthorizationOut: {
@@ -2091,6 +2064,12 @@ export interface components {
       | "delivered"
       | "delivery_failed"
       | "returned";
+    /**
+     * OrderView
+     * @description The quick filters of the orders table.
+     * @enum {string}
+     */
+    OrderView: "to_prepare" | "ready" | "in_transit" | "problem" | "all";
     /** OwnOrderOut */
     OwnOrderOut: {
       /** Access Token */
@@ -2213,7 +2192,8 @@ export interface components {
       | "edit_content"
       | "view_orders"
       | "manage_orders"
-      | "fulfil_orders";
+      | "prepare_orders"
+      | "deliver_orders";
     /** PictureOut */
     PictureOut: {
       /** Height */
@@ -2438,6 +2418,55 @@ export interface components {
       /** Roles */
       roles: components["schemas"]["Role"][];
     };
+    /** RouteItemOut */
+    RouteItemOut: {
+      /** Option Values */
+      option_values: {
+        [key: string]: string;
+      };
+      /** Product Name */
+      product_name: string;
+      /** Quantity */
+      quantity: number;
+    };
+    /**
+     * RouteOrderOut
+     * @description What it takes to deliver, without what was charged.
+     */
+    RouteOrderOut: {
+      /** Available Until */
+      available_until: string | null;
+      /** Can Retry */
+      can_retry: boolean;
+      /**
+       * Delivery Date
+       * Format: date
+       */
+      delivery_date: string;
+      /** Full Name */
+      full_name: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Items */
+      items: components["schemas"]["RouteItemOut"][];
+      /** Locality Name */
+      locality_name: string;
+      /** Number */
+      number: string;
+      /** Phone */
+      phone: string;
+      /** Reference */
+      reference: string;
+      status: components["schemas"]["OrderStatus"];
+      /** Street */
+      street: string;
+      /** Street Number */
+      street_number: string;
+      zone: components["schemas"]["RunZone"];
+    };
     /**
      * RunZone
      * @enum {string}
@@ -2465,12 +2494,27 @@ export interface components {
       /** Pages */
       pages: components["schemas"]["PageLinkOut"][];
     };
+    /** StaffOrderItemOut */
+    StaffOrderItemOut: {
+      /** Option Values */
+      option_values: {
+        [key: string]: string;
+      };
+      /** Product Name */
+      product_name: string;
+      /** Quantity */
+      quantity: number;
+      /** Total Cents */
+      total_cents: number | null;
+    };
     /** StaffOrderOut */
     StaffOrderOut: {
       /** Attempts */
       attempts: components["schemas"]["AttemptOut"][];
       /** Available Until */
       available_until: string | null;
+      /** Can Retry */
+      can_retry: boolean;
       /**
        * Created At
        * Format: date-time
@@ -2493,7 +2537,7 @@ export interface components {
        */
       id: string;
       /** Items */
-      items: components["schemas"]["OrderItemOut"][];
+      items: components["schemas"]["StaffOrderItemOut"][];
       /** Locality Name */
       locality_name: string;
       /** Needs Review */
@@ -2506,19 +2550,23 @@ export interface components {
       /** Reference */
       reference: string;
       /** Shipping Cents */
-      shipping_cents: number;
+      shipping_cents: number | null;
       status: components["schemas"]["OrderStatus"];
       /** Street */
       street: string;
       /** Street Number */
       street_number: string;
       /** Subtotal Cents */
-      subtotal_cents: number;
+      subtotal_cents: number | null;
       /** Total Cents */
-      total_cents: number;
+      total_cents: number | null;
     };
     /** StaffOrderPageOut */
     StaffOrderPageOut: {
+      /** Counts */
+      counts: {
+        [key: string]: number;
+      };
       /** Items */
       items: components["schemas"]["StaffOrderSummaryOut"][];
       /** Next Cursor */
@@ -2551,7 +2599,7 @@ export interface components {
       number: string;
       status: components["schemas"]["OrderStatus"];
       /** Total Cents */
-      total_cents: number;
+      total_cents: number | null;
     };
     /** StaffUserOut */
     StaffUserOut: {
@@ -4001,204 +4049,6 @@ export interface operations {
       };
     };
   };
-  list_to_fulfil_api_v1_staff_fulfilment_get: {
-    parameters: {
-      query?: never;
-      header?: {
-        "x-session-token"?: string;
-      };
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["FulfilmentOrderOut"][];
-        };
-      };
-      /** @description Client Error */
-      "4XX": {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorResponse"];
-        };
-      };
-    };
-  };
-  deliver_order_api_v1_staff_fulfilment__order_id__delivery_post: {
-    parameters: {
-      query?: never;
-      header?: {
-        "x-session-token"?: string;
-      };
-      path: {
-        order_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["DeliveredIn"];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Client Error */
-      "4XX": {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorResponse"];
-        };
-      };
-    };
-  };
-  dispatch_order_api_v1_staff_fulfilment__order_id__dispatch_post: {
-    parameters: {
-      query?: never;
-      header?: {
-        "x-session-token"?: string;
-      };
-      path: {
-        order_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Client Error */
-      "4XX": {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorResponse"];
-        };
-      };
-    };
-  };
-  fail_order_delivery_api_v1_staff_fulfilment__order_id__failure_post: {
-    parameters: {
-      query?: never;
-      header?: {
-        "x-session-token"?: string;
-      };
-      path: {
-        order_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["ReasonIn"];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Client Error */
-      "4XX": {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorResponse"];
-        };
-      };
-    };
-  };
-  prepare_order_api_v1_staff_fulfilment__order_id__preparation_post: {
-    parameters: {
-      query?: never;
-      header?: {
-        "x-session-token"?: string;
-      };
-      path: {
-        order_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Client Error */
-      "4XX": {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorResponse"];
-        };
-      };
-    };
-  };
-  return_order_api_v1_staff_fulfilment__order_id__return_post: {
-    parameters: {
-      query?: never;
-      header?: {
-        "x-session-token"?: string;
-      };
-      path: {
-        order_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["ReasonIn"];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Client Error */
-      "4XX": {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorResponse"];
-        };
-      };
-    };
-  };
   list_localities_api_v1_staff_localities_get: {
     parameters: {
       query?: never;
@@ -4363,6 +4213,8 @@ export interface operations {
   list_orders_api_v1_staff_orders_get: {
     parameters: {
       query?: {
+        view?: components["schemas"]["OrderView"];
+        q?: string;
         before?: string | null;
       };
       header?: {
@@ -4440,6 +4292,173 @@ export interface operations {
     requestBody: {
       content: {
         "application/json": components["schemas"]["ConfirmOrderIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  deliver_order_api_v1_staff_orders__order_id__delivery_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path: {
+        order_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DeliveredIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  dispatch_order_api_v1_staff_orders__order_id__dispatch_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path: {
+        order_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  fail_order_delivery_api_v1_staff_orders__order_id__failure_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path: {
+        order_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReasonIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  prepare_order_api_v1_staff_orders__order_id__preparation_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path: {
+        order_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  return_order_api_v1_staff_orders__order_id__return_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path: {
+        order_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReasonIn"];
       };
     };
     responses: {
@@ -4917,6 +4936,70 @@ export interface operations {
       cookie?: never;
     };
     requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  read_route_api_v1_staff_route_get: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RouteOrderOut"][];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  depart_api_v1_staff_route_departure_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DepartureIn"];
+      };
+    };
     responses: {
       /** @description Successful Response */
       204: {

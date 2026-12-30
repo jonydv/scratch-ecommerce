@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { TextField } from "@/components/ui/text-field";
 import { TextareaField } from "@/components/ui/textarea-field";
 import { CatalogForm } from "@/features/catalog/form-shell";
-import { fulfilmentStepAction } from "./actions";
+import { departAction, fulfilmentStepAction } from "./actions";
 
 type Props = { orderId: string; number: string };
 
@@ -77,5 +77,16 @@ export function ReasonForm({ orderId, number, step }: Props & { step: "failure" 
         )}
       </CatalogForm>
     </details>
+  );
+}
+
+/** Everything that is ready for one day leaves with a single touch. */
+export function DepartureButton({ orderIds }: { orderIds: string[] }) {
+  const t = useTranslations("orders.fulfilment");
+
+  return (
+    <CatalogForm action={departAction} submit={t("departAll", { n: orderIds.length })}>
+      {() => orderIds.map((id) => <input key={id} type="hidden" name="orderId" value={id} />)}
+    </CatalogForm>
   );
 }

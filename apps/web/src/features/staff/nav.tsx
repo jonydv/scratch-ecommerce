@@ -25,9 +25,10 @@ const LINK =
 export async function StaffNav() {
   const { staff } = await requireStaff();
   const t = await getTranslations();
+  // Any of the permissions of a section, separated by spaces, is enough to open it.
   const sections: [string, string, string, LucideIcon][] = [
-    ["view_orders", STAFF_ROUTES.orders, t("orders.staff.title"), Package],
-    ["fulfil_orders", STAFF_ROUTES.fulfilment, t("orders.fulfilment.title"), Truck],
+    ["view_orders prepare_orders", STAFF_ROUTES.orders, t("orders.staff.title"), Package],
+    ["deliver_orders", STAFF_ROUTES.route, t("orders.fulfilment.title"), Truck],
     ["access_backoffice", STAFF_ROUTES.products, t("catalog.products.title"), Boxes],
     ["edit_catalog", STAFF_ROUTES.categories, t("catalog.categories.title"), Tags],
     ["edit_catalog", STAFF_ROUTES.promotions, t("promotions.title"), Tag],
@@ -39,7 +40,7 @@ export async function StaffNav() {
     ["view_audit", STAFF_ROUTES.audit, t("staff.audit.title"), ClipboardList],
   ];
   const allowed = sections.filter(([permission]) =>
-    (staff.permissions as string[]).includes(permission),
+    permission.split(" ").some((one) => (staff.permissions as string[]).includes(one)),
   );
 
   return (

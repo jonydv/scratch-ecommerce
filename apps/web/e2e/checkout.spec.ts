@@ -105,24 +105,26 @@ test("a visitor buys by transfer without an account", async ({ browser, page }) 
       await expectAccessible(buyer);
     });
 
-    await test.step("the team sees the order paid", async () => {
-      await page.goto("/backoffice/pedidos");
-      const row = page.getByRole("listitem").filter({ hasText: "Comprador de Prueba" }).first();
-      await expect(row).toContainText("Pagado");
+    const heading = await buyer.getByRole("heading", { level: 1 }).innerText();
+    const number = heading.split(" ").at(-1)!;
+
+    await test.step("whoever prepares finds it and packs it", async () => {
+      await page.goto("/backoffice/pedidos?ver=to_prepare");
       await expectAccessible(page);
-      await row.getByRole("link").click();
-      await expect(page.getByRole("heading", { name: "Historial" })).toBeVisible();
+      await page.getByLabel("Número o nombre").fill(number);
+      await page.getByRole("button", { name: "Buscar" }).click();
+      await expect(page.getByRole("row")).toHaveCount(2);
+      await page.getByRole("link", { name: number }).click();
+      await page.getByRole("button", { name: `Marcar como preparado el ${number}` }).click();
+      await expect(page.getByText(`Pedido ${number} · Preparado`)).toBeVisible();
       await expectAccessible(page);
     });
 
-    await test.step("the team prepares it, takes it out and delivers it", async () => {
-      const heading = await buyer.getByRole("heading", { level: 1 }).innerText();
-      const number = heading.split(" ").at(-1)!;
-      await page.goto("/backoffice/preparacion");
+    await test.step("whoever delivers takes it out and hands it over", async () => {
+      await page.goto("/backoffice/reparto");
       await expectAccessible(page);
-      await page.getByRole("button", { name: `Preparar el ${number}` }).click();
-      await page.getByRole("button", { name: `Sacar a reparto el ${number}` }).click();
       const card = page.getByRole("listitem").filter({ hasText: number });
+      await card.getByRole("button", { name: `Sale a reparto el ${number}` }).click();
       await card.getByLabel("Quién lo recibe").fill("Comprador de Prueba");
       await card.getByLabel("Documento de quien recibe").fill("30123456");
       await expectAccessible(page);

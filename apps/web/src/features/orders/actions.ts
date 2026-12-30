@@ -67,15 +67,13 @@ export async function fulfilmentStepAction(_: CatalogState, form: FormData): Pro
   switch (text(form, "step")) {
     case "preparation":
       return fulfilled(
-        await client.POST("/api/v1/staff/fulfilment/{order_id}/preparation", { params }),
+        await client.POST("/api/v1/staff/orders/{order_id}/preparation", { params }),
       );
     case "dispatch":
-      return fulfilled(
-        await client.POST("/api/v1/staff/fulfilment/{order_id}/dispatch", { params }),
-      );
+      return fulfilled(await client.POST("/api/v1/staff/orders/{order_id}/dispatch", { params }));
     case "delivery":
       return fulfilled(
-        await client.POST("/api/v1/staff/fulfilment/{order_id}/delivery", {
+        await client.POST("/api/v1/staff/orders/{order_id}/delivery", {
           params,
           body: {
             receiver_name: text(form, "receiverName"),
@@ -85,13 +83,22 @@ export async function fulfilmentStepAction(_: CatalogState, form: FormData): Pro
       );
     case "failure":
       return fulfilled(
-        await client.POST("/api/v1/staff/fulfilment/{order_id}/failure", { params, body: reason }),
+        await client.POST("/api/v1/staff/orders/{order_id}/failure", { params, body: reason }),
       );
     case "return":
       return fulfilled(
-        await client.POST("/api/v1/staff/fulfilment/{order_id}/return", { params, body: reason }),
+        await client.POST("/api/v1/staff/orders/{order_id}/return", { params, body: reason }),
       );
     default:
       return { invalid: ["form"] };
   }
+}
+
+export async function departAction(_: CatalogState, form: FormData): Promise<CatalogState> {
+  const client = api(await readSessionToken(STAFF_COOKIE));
+  return fulfilled(
+    await client.POST("/api/v1/staff/route/departure", {
+      body: { order_ids: form.getAll("orderId").map(String) },
+    }),
+  );
 }
