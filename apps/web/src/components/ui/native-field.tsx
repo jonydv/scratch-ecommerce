@@ -21,6 +21,30 @@ export function NativeTextField({ label, ...props }: Props) {
   );
 }
 
+type SelectProps = Omit<ComponentProps<"select">, "className" | "id"> & {
+  label: ReactNode;
+  options: { value: string; label: string }[];
+};
+
+export function NativeSelect({ label, options, ...props }: SelectProps) {
+  const id = useId();
+
+  return (
+    <div className="flex w-full flex-col gap-1">
+      <label htmlFor={id} className="text-sm font-medium">
+        {label}
+      </label>
+      <select {...props} id={id} className={controlClassName}>
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
 export function NativeCheckbox({ label, ...props }: Omit<Props, "type">) {
   return (
     // The whole row is the touch target.
