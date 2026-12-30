@@ -5,6 +5,7 @@ export const STAFF_ROUTES = {
   audit: "/backoffice/auditoria",
   promotions: "/backoffice/promociones",
   contents: "/backoffice/contenidos",
+  banners: "/backoffice/banners",
   localities: "/backoffice/localidades",
   waitingList: "/backoffice/lista-de-espera",
   categories: "/backoffice/categorias",

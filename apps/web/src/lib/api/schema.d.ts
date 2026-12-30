@@ -310,6 +310,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/media/banners/{banner_id}/{size}.webp": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Banner Picture */
+    get: operations["read_banner_picture_api_v1_media_banners__banner_id___size__webp_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/media/products/{product_id}/{image_id}.webp": {
     parameters: {
       query?: never;
@@ -390,6 +407,59 @@ export interface paths {
     post?: never;
     /** Log Out */
     delete: operations["log_out_api_v1_staff_auth_sessions_current_delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/banners": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Banners */
+    get: operations["list_banners_api_v1_staff_banners_get"];
+    put?: never;
+    /** Add Banner */
+    post: operations["add_banner_api_v1_staff_banners_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/banners/{banner_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Update Banner */
+    put: operations["update_banner_api_v1_staff_banners__banner_id__put"];
+    post?: never;
+    /** Remove Banner */
+    delete: operations["remove_banner_api_v1_staff_banners__banner_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/banners/{banner_id}/up": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Move Banner Up */
+    post: operations["move_banner_up_api_v1_staff_banners__banner_id__up_post"];
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -740,6 +810,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/store/banners": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Banners */
+    get: operations["read_banners_api_v1_store_banners_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/store/categories": {
     parameters: {
       query?: never;
@@ -1052,6 +1139,75 @@ export interface components {
       /** Next Cursor */
       next_cursor: string | null;
     };
+    /**
+     * BannerForm
+     * @description How a new banner arrives: its texts and its pictures together.
+     */
+    BannerForm: {
+      /** Alt Text */
+      alt_text: string;
+      /** Button */
+      button: string;
+      /** First Day */
+      first_day?: string | null;
+      /** Last Day */
+      last_day?: string | null;
+      /** Link */
+      link: string;
+      /** Narrow */
+      narrow?: string | null;
+      /** Title */
+      title: string;
+      /**
+       * Wide
+       * Format: binary
+       */
+      wide: string;
+    };
+    /** BannerIn */
+    BannerIn: {
+      /** Alt Text */
+      alt_text: string;
+      /** Button */
+      button: string;
+      /** First Day */
+      first_day?: string | null;
+      /** Last Day */
+      last_day?: string | null;
+      /** Link */
+      link: string;
+      /** Title */
+      title: string;
+    };
+    /** BannerOut */
+    BannerOut: {
+      /** Alt Text */
+      alt_text: string;
+      /** Button */
+      button: string;
+      /** First Day */
+      first_day: string | null;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Last Day */
+      last_day: string | null;
+      /** Link */
+      link: string;
+      narrow: components["schemas"]["PictureOut"] | null;
+      /** Running */
+      running: boolean;
+      /** Title */
+      title: string;
+      wide: components["schemas"]["PictureOut"];
+    };
+    /**
+     * BannerSize
+     * @enum {string}
+     */
+    BannerSize: "wide" | "narrow";
     /** Body_add_image_api_v1_staff_products__product_id__images_post */
     Body_add_image_api_v1_staff_products__product_id__images_post: {
       /**
@@ -1242,6 +1398,7 @@ export interface components {
       | "CART_FULL"
       | "TOO_MANY_ADDRESSES"
       | "PAGE_EMPTY"
+      | "TOO_MANY_BANNERS"
       | "GOOGLE_SIGN_IN_FAILED"
       | "STAFF_ACCOUNT_CANNOT_BE_CLOSED"
       | "FORBIDDEN"
@@ -1477,6 +1634,15 @@ export interface components {
       | "manage_waiting_list"
       | "manage_shipping"
       | "edit_content";
+    /** PictureOut */
+    PictureOut: {
+      /** Height */
+      height: number;
+      /** Key */
+      key: string;
+      /** Width */
+      width: number;
+    };
     /** ProductDataIn */
     ProductDataIn: {
       /**
@@ -2501,6 +2667,36 @@ export interface operations {
       };
     };
   };
+  read_banner_picture_api_v1_media_banners__banner_id___size__webp_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        banner_id: string;
+        size: components["schemas"]["BannerSize"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
   read_photo_api_v1_media_products__product_id___image_id__webp_get: {
     parameters: {
       query?: never;
@@ -2637,6 +2833,169 @@ export interface operations {
         "x-session-token"?: string;
       };
       path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  list_banners_api_v1_staff_banners_get: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BannerOut"][];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  add_banner_api_v1_staff_banners_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["BannerForm"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  update_banner_api_v1_staff_banners__banner_id__put: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path: {
+        banner_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BannerIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  remove_banner_api_v1_staff_banners__banner_id__delete: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path: {
+        banner_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  move_banner_up_api_v1_staff_banners__banner_id__up_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path: {
+        banner_id: string;
+      };
       cookie?: never;
     };
     requestBody?: never;
@@ -3481,6 +3840,35 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  read_banners_api_v1_store_banners_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BannerOut"][];
+        };
       };
       /** @description Client Error */
       "4XX": {

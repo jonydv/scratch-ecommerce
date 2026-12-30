@@ -59,3 +59,41 @@ test("the team writes a page and a notice", async ({ page }) => {
   await contact.getByRole("button", { name: "Guardar Contacto" }).click();
   await expect(contact.locator("summary")).toContainText("borrador");
 });
+
+// A 40 x 30 red picture.
+const PICTURE = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAACgAAAAeCAIAAADRv8uKAAAAQUlEQVR4nO3QwQ0AMAyDwJT9d07fXoB8zAIn8XZu4sidwlp4VFZYC4/KCmvhUVlhLTwqK6yFR2WFtfCorLDW2eoP10YBO0pqtFEAAAAASUVORK5CYII=",
+  "base64",
+);
+
+test("the team puts a banner on the home and takes it out", async ({ page }) => {
+  await signInAsAdmin(page);
+  const title = `Banner ${Date.now()}`;
+
+  await page.goto("/backoffice/banners");
+  test.skip(
+    (await page.getByRole("button", { name: /^Quitar / }).count()) >= 3,
+    "There is no room for another banner",
+  );
+  await page.getByLabel("Imagen para computadora").setInputFiles({
+    name: "banner.png",
+    mimeType: "image/png",
+    buffer: PICTURE,
+  });
+  await page.getByLabel("Título").fill(title);
+  await page.getByLabel("Texto del botón").fill("Ver productos");
+  await page.getByLabel("Adónde lleva").fill("/productos");
+  await page.getByLabel("Qué se ve en la imagen").fill("Un rectángulo rojo");
+  await page.getByRole("button", { name: "Agregar banner" }).click();
+  await expect(page.getByRole("heading", { name: title })).toBeVisible();
+  await expectAccessible(page);
+
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: title })).toBeVisible();
+  await expectAccessible(page);
+
+  await page.goto("/backoffice/banners");
+  await page.getByRole("button", { name: `Quitar ${title}` }).click();
+  await page.getByRole("button", { name: "Sí, quitar" }).click();
+  await expect(page.getByRole("heading", { name: title })).toBeHidden();
+});

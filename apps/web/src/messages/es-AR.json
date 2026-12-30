@@ -125,7 +125,8 @@
     "INSUFFICIENT_STOCK": "No hay stock suficiente para descontar esa cantidad.",
     "CART_FULL": "El carrito ya tiene el máximo de productos distintos.",
     "PAGE_EMPTY": "Escribí el texto antes de publicar la página.",
-    "TOO_MANY_ADDRESSES": "Llegaste al máximo de direcciones. Quitá una para agregar otra."
+    "TOO_MANY_ADDRESSES": "Llegaste al máximo de direcciones. Quitá una para agregar otra.",
+    "TOO_MANY_BANNERS": "Ya hay tres banners. Quitá uno para sumar otro."
   },
   "home": {
     "comingSoon": "Estamos preparando la tienda.",
@@ -440,5 +441,34 @@
   },
   "theme": {
     "toggle": "Cambiar entre tema claro y oscuro"
+  },
+  "banners": {
+    "title": "Banners",
+    "storeLabel": "Destacados de la tienda",
+    "new": "Nuevo banner",
+    "add": "Agregar banner",
+    "wide": "Imagen para computadora",
+    "wideHint": "Apaisada, por ejemplo de 1600 x 600. JPG, PNG o WebP. Entre las dos imágenes, hasta 8 MB.",
+    "narrow": "Imagen para celular (opcional)",
+    "narrowHint": "Más alta, por ejemplo de 900 x 1100. Sin ella, el celular muestra la otra.",
+    "bannerTitle": "Título",
+    "button": "Texto del botón",
+    "link": "Adónde lleva",
+    "linkHint": "Una dirección de la tienda, como /productos.",
+    "altText": "Qué se ve en la imagen",
+    "altTextHint": "Lo escucha quien no puede verla. No repitas el título.",
+    "firstDay": "Desde (opcional)",
+    "lastDay": "Hasta (opcional)",
+    "edit": "Editar textos y fechas",
+    "save": "Guardar {title}",
+    "up": "Subir {title}",
+    "remove": "Quitar {title}",
+    "confirmTitle": "¿Quitar el banner?",
+    "confirm": "Sí, quitar",
+    "running": "Se ve hoy en la portada",
+    "notRunning": "Hoy no se ve, por sus fechas",
+    "noNarrow": "sin imagen para celular",
+    "empty": "Todavía no hay banners. La portada se ve igual sin ellos.",
+    "unavailable": "No pudimos mostrar los banners."
   }
 }

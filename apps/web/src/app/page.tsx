@@ -2,6 +2,7 @@ import { CalendarCheck, Truck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import { buttonVariants } from "@/components/ui/button";
+import { Banners } from "@/features/store/banners";
 import { HomeProducts } from "@/features/store/home-products";
 import { RESULT_PARAM } from "@/features/waiting-list/results";
 import { WaitingListForm } from "@/features/waiting-list/waiting-list-form";
@@ -39,6 +40,9 @@ export default function Home({ searchParams }: Props) {
           </div>
         </div>
       </div>
+      <Suspense>
+        <Banners />
+      </Suspense>
       <Suspense>
         <HomeProducts />
       </Suspense>
