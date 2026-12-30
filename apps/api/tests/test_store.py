@@ -8,8 +8,8 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 
+from app.dependencies import CART_HEADER
 from app.main import API_PREFIX
-from app.modules.cart.router import CART_HEADER
 from app.modules.shipping.service import next_delivery
 from tests.test_catalog import Staff
 from tests.test_catalog import admin as admin  # noqa: PLC0414  (the fixture)

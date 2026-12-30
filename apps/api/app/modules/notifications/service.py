@@ -1,5 +1,6 @@
 """Turns events of other modules into emails."""
 
+from datetime import timedelta, timezone
 from uuid import UUID
 
 from sqlalchemy import select
@@ -15,6 +16,11 @@ from app.modules.customers import service as customers
 from app.modules.notifications.enums import EmailStatus, EmailTemplate
 from app.modules.notifications.models import EmailMessage
 from app.modules.notifications.templates import render
+from app.modules.orders import service as orders
+from app.modules.orders.enums import OrderEvent
+
+# Argentina has no summer time.
+EMAIL_TIMEZONE = timezone(timedelta(hours=-3))
 
 # Event, its email, and the link it carries. Without a purpose it points to the store.
 EMAILS: dict[AuthEvent, tuple[EmailTemplate, TokenPurpose | None]] = {
@@ -80,6 +86,60 @@ def send_for_event(db: Session, event: audit.Event) -> None:
     message.sent_at = utc_now()
 
 
+ORDER_EMAILS = {
+    OrderEvent.PAYMENT_READY: EmailTemplate.ORDER_PAYMENT,
+    OrderEvent.PAID: EmailTemplate.ORDER_PAID,
+}
+
+
+def _money(cents: int) -> str:
+    """1234567 -> $ 12.345,67"""
+    whole, rest = divmod(cents, 100)
+    return f"$ {whole:,}".replace(",", ".") + f",{rest:02d}"
+
+
+def send_for_order(db: Session, event: audit.Event) -> None:
+    template = ORDER_EMAILS[OrderEvent(event.type)]
+    order_id = UUID(event.payload["order_id"])
+    order, recipient, name, user_id = orders.email_facts(db, order_id)
+    message = db.scalar(
+        select(EmailMessage).where(
+            EmailMessage.event_id == event.id, EmailMessage.template == template
+        )
+    )
+    if message is None:
+        message = EmailMessage(
+            event_id=event.id, user_id=user_id, template=template, status=EmailStatus.QUEUED
+        )
+        db.add(message)
+    elif message.status == EmailStatus.SENT:
+        return
+    payment = order.payment
+    values = {"number": order.number, "date": f"{order.delivery_date:%d/%m/%Y}"}
+    if payment:
+        limit = payment.expires_at.astimezone(EMAIL_TIMEZONE)
+        values |= {
+            "amount": _money(payment.amount_cents),
+            "alias": payment.alias,
+            "cvu": payment.cvu,
+            "deadline": f"{limit:%d/%m/%Y a las %H:%M}",
+        }
+    get_email_sender().send(
+        render(
+            template,
+            to=recipient,
+            name=name,
+            link=orders.link(order_id),
+            key=f"{event.id}/{template}",
+            values=values,
+        )
+    )
+    message.status = EmailStatus.SENT
+    message.sent_at = utc_now()
+
+
 def register_handlers() -> None:
-    for event_type in EMAILS:
-        audit.subscribe(event_type, send_for_event)
+    for order_event in ORDER_EMAILS:
+        audit.subscribe(order_event, send_for_order)
+    for account_event in EMAILS:
+        audit.subscribe(account_event, send_for_event)

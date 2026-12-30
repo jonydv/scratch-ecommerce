@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, Field, StringConstraints, model_validator
@@ -94,7 +94,13 @@ class VariantIn(BaseModel):
 
 class StockMovementIn(BaseModel):
     quantity: Annotated[int, Field(ge=-MAX_QUANTITY, le=MAX_QUANTITY)]
-    reason: MovementReason
+    # A sale is only written by a paid order.
+    reason: Literal[
+        MovementReason.INITIAL,
+        MovementReason.PURCHASE,
+        MovementReason.CORRECTION,
+        MovementReason.DAMAGE,
+    ]
 
 
 class StatusIn(BaseModel):

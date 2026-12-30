@@ -45,5 +45,15 @@
     "subject": "Cambiaste tu contraseña",
     "body": "Tu contraseña se cambió. Si no fuiste vos, recuperala enseguida desde la tienda.",
     "action": "Ir a la tienda"
+  },
+  "order_payment": {
+    "subject": "Tu pedido {number}: falta la transferencia",
+    "body": "Reservamos tu pedido {number}. Para confirmarlo, transferí exactamente {amount} antes del {deadline}. Alias: {alias} — CVU: {cvu}. Apenas llegue la transferencia te avisamos.",
+    "action": "Ver mi pedido"
+  },
+  "order_paid": {
+    "subject": "Confirmamos el pago de tu pedido {number}",
+    "body": "Recibimos tu pago. Vamos a entregar el pedido {number} el {date}.",
+    "action": "Ver mi pedido"
   }
 }

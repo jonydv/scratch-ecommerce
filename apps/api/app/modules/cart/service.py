@@ -109,3 +109,10 @@ def view(db: Session, token: str) -> CartOut:
         subtotal_cents=sum(line.total_cents for line in lines if line.available),
         removed=len(items) - len(lines),
     )
+
+
+def empty(db: Session, token: str) -> None:
+    """Once it became an order. Saved with the caller's transaction."""
+    cart = _find(db, token)
+    if cart:
+        db.execute(delete(CartItem).where(CartItem.cart_id == cart.id))

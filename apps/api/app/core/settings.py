@@ -46,6 +46,11 @@ class Settings(BaseSettings):
     # Without both, Google sign-in is not offered.
     google_client_id: str = ""
     google_client_secret: SecretStr = SecretStr("")
+    # Bank transfers. Without the four of them the store takes no orders.
+    talo_api_base_url: str = ""
+    talo_user_id: str = ""
+    talo_client_id: str = ""
+    talo_client_secret: SecretStr = SecretStr("")
     # Without a queue, background work runs inside this process.
     cloud_tasks_queue: str = ""
     tasks_caller_email: str = ""

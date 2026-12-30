@@ -15,7 +15,8 @@ class EmailMessage(TableWithId):
     __table_args__ = (UniqueConstraint("event_id", "template"),)
 
     event_id: Mapped[UUID]
-    user_id: Mapped[UUID]
+    # Empty for someone who bought without an account.
+    user_id: Mapped[UUID | None]
     template: Mapped[str]
     status: Mapped[str]
     sent_at: Mapped[datetime | None]

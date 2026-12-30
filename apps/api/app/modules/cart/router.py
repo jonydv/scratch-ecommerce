@@ -6,11 +6,9 @@ from uuid import UUID
 
 from fastapi import APIRouter, Header
 
-from app.dependencies import Db
+from app.dependencies import CART_HEADER, Db
 from app.modules.cart import service
 from app.modules.cart.schemas import CartAddIn, CartOut, CartQuantityIn, CartTokenOut
-
-CART_HEADER = "x-cart-token"
 
 router = APIRouter(prefix="/cart", tags=["cart"])
 

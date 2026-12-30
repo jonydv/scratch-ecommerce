@@ -22,6 +22,9 @@ from app.modules.catalog.store_router import router as store_router
 from app.modules.content.router import router as content_router
 from app.modules.customers.router import router as customers_router
 from app.modules.notifications import service as notifications
+from app.modules.orders import service as orders
+from app.modules.orders.router import router as orders_router
+from app.modules.orders.webhooks import talo_router, tasks_router
 from app.modules.shipping.router import router as shipping_router
 
 API_PREFIX = "/api/v1"
@@ -52,6 +55,7 @@ def create_module_router() -> APIRouter:
     router.include_router(cart_router)
     router.include_router(shipping_router)
     router.include_router(content_router)
+    router.include_router(orders_router)
     return router
 
 
@@ -68,8 +72,12 @@ def create_app(api_router: APIRouter | None = None) -> FastAPI:
     app.add_middleware(TraceIdMiddleware)
     register_error_handlers(app)
     notifications.register_handlers()
+    orders.register_handlers()
     app.include_router(health.router)
     # Its own credential: the caller is Google, not the web app.
     app.include_router(internal_router)
+    app.include_router(tasks_router)
+    # Talo sends no credential.
+    app.include_router(talo_router)
     app.include_router(api_router or create_module_router())
     return app

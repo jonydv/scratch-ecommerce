@@ -512,7 +512,7 @@ def sellable_variants_of(
     rows = db.execute(query).all()
     ids = [variant.id for variant, _ in rows]
     offers = pricing.get_offers(db, [Priced(v.id, p.id, p.category_id) for v, p in rows])
-    stock = inventory.get_levels(db, ids)
+    stock = inventory.get_available(db, ids)
     photos = images_of(db, list({product.id for _, product in rows}))
     found: dict[UUID, list[SellableVariant]] = {}
     for variant, product in rows:

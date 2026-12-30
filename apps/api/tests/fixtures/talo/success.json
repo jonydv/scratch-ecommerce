@@ -1,0 +1,86 @@
+{
+  "message": "ok",
+  "error": false,
+  "code": 200,
+  "data": {
+    "automatic_cancellation": false,
+    "creation_timestamp": "2026-12-30T18:43:10.620Z",
+    "expiration_timestamp": "2026-12-31T18:43:10.620Z",
+    "external_id": "594a1469693e44d09d2adfa88ea17b58",
+    "id": "VAR-test-user-594a1469693e44d09d2adfa88ea17b58",
+    "is_deleted": false,
+    "last_modified_timestamp": "2026-12-30T18:43:21.472Z",
+    "motive": "fixture",
+    "overpayment_assignment": {
+      "enabled": true,
+      "threshold_percent": 10
+    },
+    "payment_options": [
+      "transfer"
+    ],
+    "payment_status": "SUCCESS",
+    "payment_url": "https://sandbox.talo.com.ar/payments/VAR-test-user-594a1469693e44d09d2adfa88ea17b58",
+    "price": {
+      "amount": 1000,
+      "currency": "ARS"
+    },
+    "provider": "google",
+    "quotes": [
+      {
+        "address": "0000123400000000003088",
+        "alias": "dec.455028.talo",
+        "amount": "1000",
+        "amountReadable": "1000",
+        "currency": "ARS",
+        "network": "TALO"
+      }
+    ],
+    "transaction_fields": {
+      "amount": "1000.00",
+      "amountReadable": "1000",
+      "commission_amount": "12.10",
+      "credited_amount": "987.90",
+      "currency": "ARS",
+      "net_paid": {
+        "amount": "1000.00",
+        "currency": "ARS"
+      },
+      "network": "TALO",
+      "refunded_amount": "0",
+      "total_paid": {
+        "amount": "1000.00",
+        "currency": "ARS"
+      }
+    },
+    "transactions": [
+      {
+        "address": "0000123400000000003088",
+        "address_alias": "dec.455028.talo",
+        "amount": "1000.00",
+        "commission": 1.21,
+        "commission_amount": "12.10",
+        "commission_tax_amount": "0.00",
+        "commission_taxes": [],
+        "creation_timestamp": "2026-12-30T18:43:20.346Z",
+        "credited_amount": "987.90",
+        "currency": "ARS",
+        "last_modified_timestamp": "2026-12-30T18:43:20.346Z",
+        "network": "TALO",
+        "not_billable": false,
+        "sender_address": "0000000000000000000000",
+        "tax_amount": "0.00",
+        "taxes": [],
+        "transactionType": "INBOUND",
+        "transaction_id": "CNG-IN-B1B083AE04C14392A6BAC7",
+        "transaction_status": "PROCESSED"
+      }
+    ],
+    "transfer_tolerance": 0,
+    "user_id": "test-user",
+    "user_info": {
+      "full_name": "Test",
+      "cuit": "20000000001"
+    },
+    "status": "SUCCESS"
+  }
+}

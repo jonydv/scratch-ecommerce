@@ -1,0 +1,378 @@
+"""Orders: from the cart to a confirmed sale."""
+
+import hmac
+import secrets
+from datetime import timedelta
+from http import HTTPStatus
+from uuid import UUID, uuid7
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.core.clock import utc_now
+from app.core.crypto import keyed_digest
+from app.core.errors import AppError, ErrorCode
+from app.core.permissions import Actor, Permission, require
+from app.core.settings import get_settings
+from app.modules.audit import service as audit
+from app.modules.cart import service as cart
+from app.modules.inventory import service as inventory
+from app.modules.orders.constants import (
+    EXPIRATIONS_PER_SWEEP,
+    MAX_OPEN_ORDERS_PER_EMAIL,
+    NUMBER_ALPHABET,
+    NUMBER_LENGTH,
+    ORDER_PATH,
+    PAGE_SIZE,
+    PAYMENT_CHECK_INTERVAL,
+    TRANSFER_PAYMENT_EXPIRATION_HOURS,
+    TRANSITIONS,
+)
+from app.modules.orders.enums import OrderEvent, OrderStatus
+from app.modules.orders.models import Order, OrderHistory, OrderItem
+from app.modules.orders.schemas import (
+    CheckoutIn,
+    CheckoutOut,
+    OrderHistoryOut,
+    OrderItemOut,
+    OrderOut,
+    OwnOrderOut,
+    StaffOrderOut,
+    StaffOrderPageOut,
+    StaffOrderSummaryOut,
+)
+from app.modules.payments import service as payments
+from app.modules.payments.enums import PaymentStatus
+from app.modules.payments.schemas import PaymentOut
+from app.modules.shipping import service as shipping
+
+
+def _not_found() -> AppError:
+    return AppError(ErrorCode.NOT_FOUND, "Order not found", HTTPStatus.NOT_FOUND)
+
+
+def _conflict(code: ErrorCode, message: str) -> AppError:
+    return AppError(code, message, HTTPStatus.CONFLICT)
+
+
+def access_token(order_id: UUID) -> str:
+    """Rebuilt from the id, so it is never stored: it goes in links sent by email."""
+    return keyed_digest(f"order:{order_id.hex}")
+
+
+def link(order_id: UUID) -> str:
+    base = str(get_settings().site_url).rstrip("/")
+    return f"{base}{ORDER_PATH}/{order_id}/{access_token(order_id)}"
+
+
+def _items(db: Session, order_id: UUID) -> list[OrderItem]:
+    query = select(OrderItem).where(OrderItem.order_id == order_id).order_by(OrderItem.id)
+    return list(db.scalars(query))
+
+
+def _lines(db: Session, order_id: UUID) -> dict[UUID, int]:
+    return {item.variant_id: item.quantity for item in _items(db, order_id)}
+
+
+def _record(db: Session, order: Order, *, actor_id: UUID | None = None, reason: str = "") -> None:
+    db.add(OrderHistory(order_id=order.id, status=order.status, actor_id=actor_id, reason=reason))
+
+
+def _move(
+    db: Session, order: Order, to: OrderStatus, *, actor_id: UUID | None = None, reason: str = ""
+) -> None:
+    if to not in TRANSITIONS[OrderStatus(order.status)]:
+        raise _conflict(ErrorCode.INVALID_STATE_TRANSITION, "The order cannot change like that")
+    order.status = to
+    _record(db, order, actor_id=actor_id, reason=reason)
+
+
+def _new_number() -> str:
+    return "".join(secrets.choice(NUMBER_ALPHABET) for _ in range(NUMBER_LENGTH))
+
+
+def _pay(db: Session, order: Order, *, actor_id: UUID | None = None, reason: str = "") -> bool:
+    """False when the stock is gone: the money is there and a person has to return it."""
+    if not inventory.sell(db, order.id, _lines(db, order.id), actor_id):
+        return False
+    _move(db, order, OrderStatus.PAID, actor_id=actor_id, reason=reason)
+    audit.publish(db, OrderEvent.PAID, {"order_id": str(order.id)})
+    return True
+
+
+def sync(db: Session, order_id: UUID, *, min_age: timedelta = PAYMENT_CHECK_INTERVAL) -> None:
+    """Asks the provider, confirms what was paid and closes what ran out of time."""
+    order = db.get(Order, order_id, with_for_update=True)
+    if order is None or order.status == OrderStatus.PAID:
+        db.commit()
+        return
+    before = payments.get(db, order_id)
+    expired_now = order.status == OrderStatus.PENDING_PAYMENT and order.expires_at <= utc_now()
+    # One last look before giving up on it.
+    status = payments.refresh(
+        db, order_id, order.number, min_age=timedelta() if expired_now else min_age
+    )
+    after = payments.get(db, order_id)
+    if before and after and not before.cvu and after.cvu:
+        audit.publish(db, OrderEvent.PAYMENT_READY, {"order_id": str(order.id)})
+    if status == PaymentStatus.APPROVED:
+        _pay(db, order)
+    if expired_now and order.status == OrderStatus.PENDING_PAYMENT:
+        inventory.release(db, order.id)
+        _move(db, order, OrderStatus.EXPIRED)
+    db.commit()
+
+
+def expire_due(db: Session) -> None:
+    query = (
+        select(Order.id)
+        .where(Order.status == OrderStatus.PENDING_PAYMENT, Order.expires_at <= utc_now())
+        .order_by(Order.expires_at)
+        .limit(EXPIRATIONS_PER_SWEEP)
+    )
+    for order_id in list(db.scalars(query)):
+        sync(db, order_id)
+
+
+def _checked_out(order: Order) -> CheckoutOut:
+    return CheckoutOut(order_id=order.id, access_token=access_token(order.id))
+
+
+def place(db: Session, cart_token: str, data: CheckoutIn, user_id: UUID | None) -> CheckoutOut:
+    """
+    Everything is worked out again here: nothing that came from the browser is charged.
+    The order, its reservation and its payment are saved together.
+    """
+    repeated = select(Order).where(Order.idempotency_key == data.idempotency_key)
+    if existing := db.scalar(repeated):
+        return _checked_out(existing)
+    if not payments.is_available():
+        raise _conflict(ErrorCode.PAYMENTS_UNAVAILABLE, "There is no way to pay yet")
+    expire_due(db)
+
+    email = data.email.lower()
+    open_orders = (
+        select(func.count())
+        .select_from(Order)
+        .where(Order.email == email, Order.status == OrderStatus.PENDING_PAYMENT)
+    )
+    if (db.scalar(open_orders) or 0) >= MAX_OPEN_ORDERS_PER_EMAIL:
+        raise _conflict(ErrorCode.TOO_MANY_OPEN_ORDERS, "Too many orders waiting to be paid")
+
+    contents = cart.view(db, cart_token)
+    if not contents.lines:
+        raise _conflict(ErrorCode.CART_EMPTY, "The cart is empty")
+    if contents.removed or not all(line.available for line in contents.lines):
+        raise _conflict(ErrorCode.INSUFFICIENT_STOCK, "Something in the cart is not available")
+
+    option = shipping.delivery_option(db, data.locality_id)
+    if option is None or option.fee_cents is None or option.next_date is None:
+        raise _conflict(ErrorCode.DELIVERY_UNAVAILABLE, "No delivery to this locality yet")
+    free = option.free_from_cents is not None and contents.subtotal_cents >= option.free_from_cents
+    shipping_cents = 0 if free else option.fee_cents
+    total = contents.subtotal_cents + shipping_cents
+    if total != data.expected_total_cents:
+        raise _conflict(ErrorCode.PRICE_CHANGED, "The total changed")
+
+    order = Order(
+        id=uuid7(),
+        number=_new_number(),
+        idempotency_key=data.idempotency_key,
+        status=OrderStatus.PENDING_PAYMENT,
+        user_id=user_id,
+        email=email,
+        full_name=data.full_name,
+        phone=data.phone,
+        locality_id=option.id,
+        locality_name=option.name,
+        street=data.street,
+        street_number=data.number,
+        reference=data.reference,
+        available_until=data.available_until,
+        delivery_date=option.next_date,
+        subtotal_cents=contents.subtotal_cents,
+        shipping_cents=shipping_cents,
+        total_cents=total,
+        currency=payments.CURRENCY,
+        expires_at=utc_now() + timedelta(hours=TRANSFER_PAYMENT_EXPIRATION_HOURS),
+    )
+    db.add(order)
+    db.flush()
+    for line in contents.lines:
+        db.add(
+            OrderItem(
+                order_id=order.id,
+                variant_id=line.variant_id,
+                product_name=line.product_name,
+                option_values=line.option_values,
+                unit_price_cents=line.unit_price_cents,
+                quantity=line.quantity,
+            )
+        )
+    lines = {line.variant_id: line.quantity for line in contents.lines}
+    inventory.reserve(db, order.id, lines, order.expires_at)
+    payments.create(db, order.id, total, order.expires_at)
+    _record(db, order)
+    cart.empty(db, cart_token)
+    db.commit()
+
+    sync(db, order.id)  # asks for the CVU; a failure is tried again when the order is seen
+    return _checked_out(order)
+
+
+def _items_out(db: Session, order_id: UUID) -> list[OrderItemOut]:
+    return [
+        OrderItemOut(
+            product_name=item.product_name,
+            option_values=item.option_values,
+            unit_price_cents=item.unit_price_cents,
+            quantity=item.quantity,
+            total_cents=item.unit_price_cents * item.quantity,
+        )
+        for item in _items(db, order_id)
+    ]
+
+
+def _out(db: Session, order: Order) -> OrderOut:
+    return OrderOut(
+        id=order.id,
+        number=order.number,
+        created_at=order.created_at,
+        status=OrderStatus(order.status),
+        total_cents=order.total_cents,
+        items=_items_out(db, order.id),
+        subtotal_cents=order.subtotal_cents,
+        shipping_cents=order.shipping_cents,
+        delivery_date=order.delivery_date,
+        locality_name=order.locality_name,
+        payment=payments.get(db, order.id),
+    )
+
+
+def view(db: Session, order_id: UUID, token: str) -> OrderOut:
+    """For whoever holds the link, with an account or without one."""
+    if not hmac.compare_digest(access_token(order_id).encode(), token.encode()):
+        raise _not_found()
+    sync(db, order_id)
+    order = db.get(Order, order_id, populate_existing=True)
+    if order is None:
+        raise _not_found()
+    return _out(db, order)
+
+
+def list_own(db: Session, user_id: UUID) -> list[OwnOrderOut]:
+    query = select(Order).where(Order.user_id == user_id).order_by(Order.id.desc())
+    return [
+        OwnOrderOut(
+            id=order.id,
+            number=order.number,
+            created_at=order.created_at,
+            status=OrderStatus(order.status),
+            total_cents=order.total_cents,
+            access_token=access_token(order.id),
+        )
+        for order in db.scalars(query.limit(PAGE_SIZE))
+    ]
+
+
+def _needs_review(order: Order, payment: PaymentOut | None) -> bool:
+    return order.status != OrderStatus.PAID and payment is not None and payment.received_cents > 0
+
+
+def list_all(db: Session, actor: Actor, *, before: UUID | None) -> StaffOrderPageOut:
+    require(actor, Permission.VIEW_ORDERS)
+    expire_due(db)
+    query = select(Order).order_by(Order.id.desc()).limit(PAGE_SIZE + 1)
+    if before:
+        query = query.where(Order.id < before)
+    orders = list(db.scalars(query))
+    page = orders[:PAGE_SIZE]
+    return StaffOrderPageOut(
+        items=[
+            StaffOrderSummaryOut(
+                id=order.id,
+                number=order.number,
+                created_at=order.created_at,
+                status=OrderStatus(order.status),
+                total_cents=order.total_cents,
+                full_name=order.full_name,
+                locality_name=order.locality_name,
+                delivery_date=order.delivery_date,
+                needs_review=_needs_review(order, payments.get(db, order.id)),
+            )
+            for order in page
+        ],
+        next_cursor=page[-1].id if len(orders) > PAGE_SIZE else None,
+    )
+
+
+def read(db: Session, actor: Actor, order_id: UUID) -> StaffOrderOut:
+    require(actor, Permission.VIEW_ORDERS)
+    sync(db, order_id)
+    order = db.get(Order, order_id, populate_existing=True)
+    if order is None:
+        raise _not_found()
+    base = _out(db, order)
+    history = (
+        select(OrderHistory).where(OrderHistory.order_id == order_id).order_by(OrderHistory.id)
+    )
+    return StaffOrderOut(
+        **base.model_dump(),
+        full_name=order.full_name,
+        email=order.email,
+        phone=order.phone,
+        street=order.street,
+        street_number=order.street_number,
+        reference=order.reference,
+        available_until=order.available_until,
+        needs_review=_needs_review(order, base.payment),
+        history=[
+            OrderHistoryOut(
+                created_at=entry.created_at,
+                status=OrderStatus(entry.status),
+                by_staff=entry.actor_id is not None,
+                reason=entry.reason,
+            )
+            for entry in db.scalars(history)
+        ],
+    )
+
+
+def confirm(db: Session, actor: Actor, order_id: UUID, reason: str) -> None:
+    """A person accepts money that did not confirm the order by itself, saying why."""
+    require(actor, Permission.MANAGE_ORDERS)
+    sync(db, order_id, min_age=timedelta())
+    order = db.get(Order, order_id, with_for_update=True, populate_existing=True)
+    if order is None:
+        raise _not_found()
+    payment = payments.get(db, order_id)
+    if order.status == OrderStatus.PAID:
+        return
+    if payment is None or payment.received_cents == 0:
+        raise _conflict(ErrorCode.INVALID_STATE, "No money arrived for this order")
+    if not _pay(db, order, actor_id=actor.user_id, reason=reason):
+        raise _conflict(ErrorCode.INSUFFICIENT_STOCK, "The stock is gone")
+    payments.approve(db, order_id, actor.user_id)
+    db.commit()
+
+
+def notified(db: Session, provider_payment_id: str) -> None:
+    """A notice only says to look. It is queued so the provider gets its answer at once."""
+    order_id = payments.order_of(db, provider_payment_id)
+    if order_id:
+        audit.publish(db, OrderEvent.PAYMENT_NOTIFIED, {"order_id": str(order_id)})
+        db.commit()
+
+
+def _handle_notice(db: Session, event: audit.Event) -> None:
+    sync(db, UUID(event.payload["order_id"]), min_age=timedelta())
+
+
+def register_handlers() -> None:
+    audit.subscribe(OrderEvent.PAYMENT_NOTIFIED, _handle_notice)
+
+
+def email_facts(db: Session, order_id: UUID) -> tuple[OrderOut, str, str, UUID | None]:
+    """What an email about an order says, with the recipient and their name."""
+    order = db.get_one(Order, order_id)
+    return _out(db, order), order.email, order.full_name, order.user_id

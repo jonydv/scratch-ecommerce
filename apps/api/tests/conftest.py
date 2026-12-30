@@ -33,6 +33,10 @@ TEST_ENV = {
     "CLOUD_TASKS_QUEUE": "",
     "TASKS_CALLER_EMAIL": "",
     "API_PUBLIC_URL": "",
+    "TALO_API_BASE_URL": "",
+    "TALO_USER_ID": "",
+    "TALO_CLIENT_ID": "",
+    "TALO_CLIENT_SECRET": "",
 }
 
 
@@ -88,6 +92,13 @@ def client(
             )
         )
         connection.execute(text("ALTER TABLE audit_log ENABLE TRIGGER audit_log_append_only"))
+        connection.execute(
+            text("ALTER TABLE order_events DISABLE TRIGGER order_events_append_only")
+        )
+        connection.execute(
+            text("TRUNCATE orders, order_items, order_events, payments, stock_reservations")
+        )
+        connection.execute(text("ALTER TABLE order_events ENABLE TRIGGER order_events_append_only"))
     monkeypatch.setenv("DATABASE_URL", database_url)
     database.get_engine.cache_clear()
     database.get_session_factory.cache_clear()

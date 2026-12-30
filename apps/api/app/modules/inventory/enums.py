@@ -8,6 +8,8 @@ class MovementReason(StrEnum):
     PURCHASE = "purchase"
     CORRECTION = "correction"
     DAMAGE = "damage"
+    # Only written by a paid order, never chosen by a person.
+    SALE = "sale"
 
 
 class InventoryAction(StrEnum):

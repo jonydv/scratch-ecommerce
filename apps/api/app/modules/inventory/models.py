@@ -1,6 +1,7 @@
+from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import CheckConstraint
+from sqlalchemy import CheckConstraint, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base, TableWithId
@@ -24,4 +25,22 @@ class StockMovement(TableWithId):
     variant_id: Mapped[UUID] = mapped_column(index=True)
     quantity: Mapped[int]
     reason: Mapped[str]
-    actor_id: Mapped[UUID]
+    # Empty when the system moved it, as with a sale.
+    actor_id: Mapped[UUID | None]
+
+
+class StockReservation(TableWithId):
+    """Units held for an order that is waiting to be paid."""
+
+    __tablename__ = "stock_reservations"
+    __table_args__ = (
+        CheckConstraint("quantity > 0", name="positive"),
+        UniqueConstraint("order_id", "variant_id"),
+    )
+
+    order_id: Mapped[UUID]
+    variant_id: Mapped[UUID] = mapped_column(index=True)
+    quantity: Mapped[int]
+    # Past this moment it no longer holds anything, without anyone having to act.
+    expires_at: Mapped[datetime]
+    closed_at: Mapped[datetime | None]

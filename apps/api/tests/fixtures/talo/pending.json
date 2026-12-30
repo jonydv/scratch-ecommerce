@@ -1,0 +1,46 @@
+{
+  "message": "ok",
+  "error": false,
+  "code": 200,
+  "data": {
+    "user_info": {
+      "full_name": "Test",
+      "cuit": "20000000001"
+    },
+    "quotes": [
+      {
+        "address": "0000123400000000003087",
+        "alias": "dec.508927.talo",
+        "amount": "1000",
+        "amountReadable": "1000",
+        "currency": "ARS",
+        "network": "TALO"
+      }
+    ],
+    "last_modified_timestamp": "2026-12-30T18:43:09.383Z",
+    "payment_options": [
+      "transfer"
+    ],
+    "creation_timestamp": "2026-12-30T18:43:09.383Z",
+    "payment_status": "PENDING",
+    "user_id": "test-user",
+    "payment_url": "https://sandbox.talo.com.ar/payments/VAR-test-user-6124627581f044e3b10e55b07739efad",
+    "transfer_tolerance": 0,
+    "overpayment_assignment": {
+      "enabled": true,
+      "threshold_percent": 10
+    },
+    "external_id": "6124627581f044e3b10e55b07739efad",
+    "automatic_cancellation": false,
+    "provider": "google",
+    "id": "VAR-test-user-6124627581f044e3b10e55b07739efad",
+    "price": {
+      "amount": 1000,
+      "currency": "ARS"
+    },
+    "expiration_timestamp": "2026-12-31T18:43:09.383Z",
+    "is_deleted": false,
+    "motive": "fixture",
+    "status": "PENDING"
+  }
+}

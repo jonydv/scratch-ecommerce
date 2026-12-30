@@ -23,11 +23,21 @@ def _messages() -> dict[str, Any]:
 
 
 def render(  # noqa: PLR0913
-    template: EmailTemplate, *, to: str, name: str, link: str = "", code: str = "", key: str = ""
+    template: EmailTemplate,
+    *,
+    to: str,
+    name: str,
+    link: str = "",
+    code: str = "",
+    key: str = "",
+    values: dict[str, str] | None = None,
 ) -> Email:
     """Carries either a link to follow or a code to type."""
     messages = _messages()
-    content = messages[template]
+    content = dict(messages[template])
+    if values:
+        content["subject"] = content["subject"].format(**values)
+        content["body"] = content["body"].format(**values)
     greeting = messages["greeting"].format(name=name)
     text = f"{greeting}\n\n{content['body']}\n\n{content['action']}: {code or link}\n"
     action = (

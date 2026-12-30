@@ -125,3 +125,8 @@ def remove_closure(db: Session, actor: Actor, closure_id: UUID) -> None:
     db.delete(closure)
     _audit_closure(db, actor, ShippingAction.CLOSURE_REMOVED, closure_id)
     db.commit()
+
+
+def delivery_option(db: Session, locality_id: UUID) -> DeliveryOptionOut | None:
+    """None where the store does not deliver."""
+    return next((o for o in delivery_options(db) if o.id == locality_id), None)

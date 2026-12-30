@@ -1,23 +1,13 @@
 """Called by Cloud Tasks and Cloud Scheduler, never by the web app."""
 
 from http import HTTPStatus
-from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Header
+from fastapi import APIRouter, Depends
 
-from app.core.errors import AppError, ErrorCode
+from app.dependencies import require_task_caller
 from app.integrations import cloud_tasks
 from app.modules.audit import service
-
-BEARER = "Bearer "
-
-
-def require_task_caller(authorization: Annotated[str, Header()] = "") -> None:
-    token = authorization.removeprefix(BEARER) if authorization.startswith(BEARER) else ""
-    if not cloud_tasks.is_task_caller(token):
-        raise AppError(ErrorCode.UNAUTHORIZED, "Not allowed", HTTPStatus.UNAUTHORIZED)
-
 
 router = APIRouter(
     prefix=cloud_tasks.EVENT_PATH,
