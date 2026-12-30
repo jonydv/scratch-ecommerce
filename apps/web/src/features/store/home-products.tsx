@@ -10,10 +10,11 @@ const HOME_PRODUCTS = 8;
 
 /** Categories and newest products of the home. An empty block is not shown. */
 export async function HomeProducts() {
-  const [categories, page, featured] = await Promise.all([
+  const [categories, page, featured, onSale] = await Promise.all([
     getCategories(),
     getProducts({}),
     getProducts({ featured: true }),
+    getProducts({ on_sale: true }),
   ]);
   if (!page?.items.length) return null;
   const t = await getTranslations("store");
@@ -51,13 +52,21 @@ export async function HomeProducts() {
           </NextLink>
         ))}
       </nav>
-      {featured && featured.items.length > 0 && (
-        <section aria-labelledby="featured" className="flex flex-col gap-4">
-          <h2 id="featured" className="text-2xl font-bold">
-            {t("featured")}
-          </h2>
-          <ProductGrid products={featured.items.slice(0, HOME_PRODUCTS)} />
-        </section>
+      {/* An empty block is not shown. */}
+      {[
+        { id: "sale", title: t("onSale"), items: onSale?.items },
+        { id: "featured", title: t("featured"), items: featured?.items },
+      ].map(
+        ({ id, title, items }) =>
+          items &&
+          items.length > 0 && (
+            <section key={id} aria-labelledby={id} className="flex flex-col gap-4">
+              <h2 id={id} className="text-2xl font-bold">
+                {title}
+              </h2>
+              <ProductGrid products={items.slice(0, HOME_PRODUCTS)} />
+            </section>
+          ),
       )}
       <section aria-labelledby="newest" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-end justify-between gap-4">

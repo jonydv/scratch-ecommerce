@@ -347,7 +347,19 @@
     "home": "Inicio",
     "tabsLabel": "Principal",
     "searchPlaceholder": "¿Qué estás buscando?",
-    "featured": "Destacados"
+    "featured": "Destacados",
+    "onSale": "En oferta",
+    "noMatch": "No hay productos con esos filtros.",
+    "filters": {
+      "label": "Ordenar y filtrar",
+      "sort": "Ordenar por",
+      "newest": "Más nuevos",
+      "price_asc": "Menor precio",
+      "price_desc": "Mayor precio",
+      "onSale": "Solo en oferta",
+      "inStock": "Solo con stock",
+      "apply": "Aplicar"
+    }
   },
   "cart": {
     "title": "Tu carrito",

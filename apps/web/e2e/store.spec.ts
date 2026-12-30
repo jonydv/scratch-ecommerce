@@ -11,6 +11,15 @@ test("a visitor finds a product and puts it in the cart", async ({ page }) => {
     await expectAccessible(page);
   });
 
+  await test.step("sorts and filters without losing the search", async () => {
+    await page.getByLabel("Ordenar por").selectOption("price_asc");
+    await page.getByLabel("Solo con stock").check();
+    await page.getByRole("button", { name: "Aplicar" }).click();
+    await expect(page).toHaveURL(/q=zapatilla.*orden=price_asc&stock=1/);
+    await expect(page.getByRole("link", { name: /Zapatilla de ejemplo/ })).toBeVisible();
+    await expectAccessible(page);
+  });
+
   await test.step("chooses a size", async () => {
     await page.getByRole("link", { name: /Zapatilla de ejemplo/ }).click();
     await expect(page.getByRole("heading", { name: "Zapatilla de ejemplo" })).toBeVisible();

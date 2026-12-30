@@ -1803,6 +1803,11 @@ export interface components {
       next_cursor: string | null;
     };
     /**
+     * ProductSort
+     * @enum {string}
+     */
+    ProductSort: "newest" | "price_asc" | "price_desc";
+    /**
      * ProductStatus
      * @enum {string}
      */
@@ -4175,10 +4180,13 @@ export interface operations {
   list_products_api_v1_store_products_get: {
     parameters: {
       query?: {
+        before?: string | null;
         category?: string | null;
         q?: string;
-        before?: string | null;
         featured?: boolean;
+        on_sale?: boolean;
+        in_stock?: boolean;
+        sort?: components["schemas"]["ProductSort"];
       };
       header?: never;
       path?: never;

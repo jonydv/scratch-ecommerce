@@ -26,6 +26,9 @@ export function getProducts(query: {
   q?: string;
   before?: string;
   featured?: boolean;
+  on_sale?: boolean;
+  in_stock?: boolean;
+  sort?: components["schemas"]["ProductSort"];
 }) {
   return atRequest(() => api().GET("/api/v1/store/products", { params: { query } }));
 }

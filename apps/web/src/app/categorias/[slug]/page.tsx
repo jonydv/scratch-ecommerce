@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Spinner } from "@/components/ui/spinner";
 import { getCategories } from "@/features/store/data";
+import { parseFilters } from "@/features/store/filters";
 import { Listing } from "@/features/store/listing";
 import { STORE_ROUTES } from "@/features/store/routes";
 import { notFound } from "next/navigation";
@@ -20,7 +21,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 async function Category({ params, searchParams }: Props) {
   const category = await findCategory(params);
   if (!category) notFound();
-  const { before } = await searchParams;
+  const query = await searchParams;
+  const { before } = query;
 
   return (
     <>
@@ -29,6 +31,7 @@ async function Category({ params, searchParams }: Props) {
         path={STORE_ROUTES.category(category.slug)}
         category={category.slug}
         before={typeof before === "string" ? before : undefined}
+        filters={parseFilters(query)}
       />
     </>
   );

@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { Spinner } from "@/components/ui/spinner";
+import { parseFilters } from "@/features/store/filters";
 import { Listing } from "@/features/store/listing";
 import { STORE_ROUTES } from "@/features/store/routes";
 
@@ -16,9 +17,16 @@ const one = (value: string | string[] | undefined) =>
   typeof value === "string" ? value : undefined;
 
 async function Results({ searchParams }: Pick<Props, "searchParams">) {
-  const { q, before } = await searchParams;
+  const params = await searchParams;
 
-  return <Listing path={STORE_ROUTES.products} q={one(q)} before={one(before)} />;
+  return (
+    <Listing
+      path={STORE_ROUTES.products}
+      q={one(params.q)}
+      before={one(params.before)}
+      filters={parseFilters(params)}
+    />
+  );
 }
 
 export default function ProductsPage({ searchParams }: Props) {
