@@ -379,7 +379,9 @@
     "feePending": "a confirmar",
     "nextDate": "Próxima entrega: {date}.",
     "outsideArea": "Por ahora repartimos solo de Papagayos a Merlo.",
-    "notYet": "Todavía no se puede pagar online. Estamos terminando la tienda."
+    "notYet": "Todavía no se puede pagar online. Estamos terminando la tienda.",
+    "free": "Gratis",
+    "freeFrom": "Gratis desde {amount} en productos."
   },
   "localities": {
     "title": "Localidades",
@@ -399,7 +401,17 @@
     "active": "Se reparte acá",
     "save": "Guardar {name}",
     "noFee": "sin tarifa",
-    "unavailable": "No pudimos mostrar las localidades."
+    "unavailable": "No pudimos mostrar las localidades.",
+    "freeFrom": "Envío gratis desde (opcional)",
+    "freeFromHint": "En pesos de productos. Vacío: siempre se cobra.",
+    "closures": {
+      "title": "Días sin reparto",
+      "empty": "No hay días marcados. La fecha de entrega sale de los días de cada localidad.",
+      "day": "Día",
+      "note": "Motivo (opcional)",
+      "add": "Marcar sin reparto",
+      "remove": "Volver a repartir el {day}"
+    }
   },
   "promotions": {
     "title": "Promociones",

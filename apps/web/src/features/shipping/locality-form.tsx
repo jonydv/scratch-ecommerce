@@ -27,7 +27,17 @@ export function LocalityForm({ locality }: { locality: components["schemas"]["Lo
             name="fee"
             inputMode="decimal"
             defaultValue={locality.fee_cents === null ? "" : formatPesosInput(locality.fee_cents)}
-            error={state.invalid && t("feeInvalid")}
+            error={state.invalid?.includes("fee") && t("feeInvalid")}
+          />
+          <TextField
+            label={t("freeFrom")}
+            description={t("freeFromHint")}
+            name="freeFrom"
+            inputMode="decimal"
+            defaultValue={
+              locality.free_from_cents === null ? "" : formatPesosInput(locality.free_from_cents)
+            }
+            error={state.invalid?.includes("freeFrom") && t("feeInvalid")}
           />
           <fieldset className="flex flex-wrap gap-x-4">
             <legend className="text-sm font-medium">{t("days")}</legend>

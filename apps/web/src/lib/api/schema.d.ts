@@ -535,6 +535,41 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/staff/delivery-closures": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Closures */
+    get: operations["list_closures_api_v1_staff_delivery_closures_get"];
+    put?: never;
+    /** Add Closure */
+    post: operations["add_closure_api_v1_staff_delivery_closures_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/delivery-closures/{closure_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Remove Closure */
+    delete: operations["remove_closure_api_v1_staff_delivery_closures__closure_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/staff/localities": {
     parameters: {
       query?: never;
@@ -1373,6 +1408,37 @@ export interface components {
        */
       challenge_id: string;
     };
+    /** ClosureIn */
+    ClosureIn: {
+      /**
+       * Day
+       * Format: date
+       */
+      day: string;
+      /**
+       * Note
+       * @default
+       */
+      note: string;
+    };
+    /** ClosureOut */
+    ClosureOut: {
+      /**
+       * Day
+       * Format: date
+       */
+      day: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Note
+       * @default
+       */
+      note: string;
+    };
     /** CodeIn */
     CodeIn: {
       /**
@@ -1402,6 +1468,8 @@ export interface components {
     DeliveryOptionOut: {
       /** Fee Cents */
       fee_cents: number | null;
+      /** Free From Cents */
+      free_from_cents: number | null;
       /**
        * Id
        * Format: uuid
@@ -1541,6 +1609,8 @@ export interface components {
     LocalityIn: {
       /** Fee Cents */
       fee_cents?: number | null;
+      /** Free From Cents */
+      free_from_cents?: number | null;
       /**
        * Is Active
        * @default true
@@ -1553,6 +1623,8 @@ export interface components {
     LocalityOut: {
       /** Fee Cents */
       fee_cents: number | null;
+      /** Free From Cents */
+      free_from_cents: number | null;
       /**
        * Id
        * Format: uuid
@@ -3268,6 +3340,101 @@ export interface operations {
       };
       path: {
         category_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  list_closures_api_v1_staff_delivery_closures_get: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ClosureOut"][];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  add_closure_api_v1_staff_delivery_closures_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ClosureIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  remove_closure_api_v1_staff_delivery_closures__closure_id__delete: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path: {
+        closure_id: string;
       };
       cookie?: never;
     };

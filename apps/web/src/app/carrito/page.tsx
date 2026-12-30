@@ -6,7 +6,7 @@ import { Alert } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { TextLink } from "@/components/ui/link";
 import { NativeSelect, NativeTextField } from "@/components/ui/native-field";
-import { Price } from "@/components/ui/price";
+import { formatPrice, Price } from "@/components/ui/price";
 import { Spinner } from "@/components/ui/spinner";
 import { setQuantityAction } from "@/features/cart/actions";
 import { cartClient } from "@/features/cart/cookie";
@@ -33,7 +33,7 @@ const dayFormat = new Intl.DateTimeFormat(LOCALE, {
   timeZone: "UTC",
 });
 
-async function Delivery({ locality }: { locality?: string }) {
+async function Delivery({ locality, subtotal }: { locality?: string; subtotal: number }) {
   const options = await getDeliveryOptions();
   const t = await getTranslations("cart");
   if (!options?.length) return null;
@@ -59,8 +59,19 @@ async function Delivery({ locality }: { locality?: string }) {
         <div role="status" className="flex flex-col gap-1">
           <p>
             {t("shippingCost")}{" "}
-            {chosen.fee_cents === null ? t("feePending") : <Price cents={chosen.fee_cents} />}
+            {chosen.free_from_cents !== null && subtotal >= chosen.free_from_cents ? (
+              <strong>{t("free")}</strong>
+            ) : chosen.fee_cents === null ? (
+              t("feePending")
+            ) : (
+              <Price cents={chosen.fee_cents} />
+            )}
           </p>
+          {chosen.free_from_cents !== null && subtotal < chosen.free_from_cents && (
+            <p className="text-sm text-text-muted">
+              {t("freeFrom", { amount: formatPrice(chosen.free_from_cents) })}
+            </p>
+          )}
           {chosen.next_date && (
             <p>{t("nextDate", { date: dayFormat.format(new Date(chosen.next_date)) })}</p>
           )}
@@ -153,7 +164,10 @@ async function Cart({ searchParams }: Pick<Props, "searchParams">) {
               <span>{t("subtotal")}</span>
               <Price cents={data.subtotal_cents} />
             </p>
-            <Delivery locality={typeof localidad === "string" ? localidad : undefined} />
+            <Delivery
+              locality={typeof localidad === "string" ? localidad : undefined}
+              subtotal={data.subtotal_cents}
+            />
             <Alert title={t("notYet")} />
           </div>
         </div>
