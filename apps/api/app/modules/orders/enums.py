@@ -2,11 +2,16 @@ from enum import StrEnum
 
 
 class OrderStatus(StrEnum):
-    """Those reachable today. The rest arrive with preparation and delivery."""
+    """docs/plan/03-domain-model-and-states.md. Cancelling arrives with refunds."""
 
     PENDING_PAYMENT = "pending_payment"
     PAID = "paid"
     EXPIRED = "expired"
+    PREPARING = "preparing"
+    IN_TRANSIT = "in_transit"
+    DELIVERED = "delivered"
+    DELIVERY_FAILED = "delivery_failed"
+    RETURNED = "returned"
 
 
 class OrderEvent(StrEnum):
@@ -15,3 +20,6 @@ class OrderEvent(StrEnum):
     PAYMENT_READY = "order.payment_ready"
     PAID = "order.paid"
     PAYMENT_NOTIFIED = "order.payment_notified"
+    DISPATCHED = "order.dispatched"
+    DELIVERED = "order.delivered"
+    DELIVERY_FAILED = "order.delivery_failed"

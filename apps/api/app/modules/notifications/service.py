@@ -89,6 +89,9 @@ def send_for_event(db: Session, event: audit.Event) -> None:
 ORDER_EMAILS = {
     OrderEvent.PAYMENT_READY: EmailTemplate.ORDER_PAYMENT,
     OrderEvent.PAID: EmailTemplate.ORDER_PAID,
+    OrderEvent.DISPATCHED: EmailTemplate.ORDER_DISPATCHED,
+    OrderEvent.DELIVERED: EmailTemplate.ORDER_DELIVERED,
+    OrderEvent.DELIVERY_FAILED: EmailTemplate.ORDER_DELIVERY_FAILED,
 }
 
 

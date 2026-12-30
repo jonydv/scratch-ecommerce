@@ -12,6 +12,9 @@ class EmailStatus(StrEnum):
 class EmailTemplate(StrEnum):
     ORDER_PAYMENT = "order_payment"
     ORDER_PAID = "order_paid"
+    ORDER_DISPATCHED = "order_dispatched"
+    ORDER_DELIVERED = "order_delivered"
+    ORDER_DELIVERY_FAILED = "order_delivery_failed"
     EMAIL_CHANGE_REQUESTED = "email_change_requested"
     CONFIRM_NEW_EMAIL = "confirm_new_email"
     EMAIL_CHANGED = "email_changed"

@@ -1,4 +1,5 @@
 from datetime import date
+from uuid import UUID
 
 from sqlalchemy import CheckConstraint
 from sqlalchemy.dialects.postgresql import JSONB
@@ -32,3 +33,16 @@ class DeliveryClosure(TableWithId):
 
     day: Mapped[date] = mapped_column(unique=True)
     note: Mapped[str]
+
+
+class DeliveryAttempt(TableWithId):
+    """Each visit to an address, and the proof of who received the order."""
+
+    __tablename__ = "delivery_attempts"
+
+    order_id: Mapped[UUID] = mapped_column(index=True)
+    delivered: Mapped[bool]
+    # Personal data: only here, never in the audit log, events or logs.
+    receiver_name: Mapped[str]
+    receiver_document: Mapped[str]
+    actor_id: Mapped[UUID]

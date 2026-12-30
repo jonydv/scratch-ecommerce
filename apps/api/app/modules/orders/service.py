@@ -18,13 +18,17 @@ from app.modules.audit import service as audit
 from app.modules.cart import service as cart
 from app.modules.inventory import service as inventory
 from app.modules.orders.constants import (
+    AWAITING_PAYMENT,
     EXPIRATIONS_PER_SWEEP,
+    FULFILMENT_LIMIT,
+    MAX_DELIVERY_ATTEMPTS,
     MAX_OPEN_ORDERS_PER_EMAIL,
     NUMBER_ALPHABET,
     NUMBER_LENGTH,
     ORDER_PATH,
     PAGE_SIZE,
     PAYMENT_CHECK_INTERVAL,
+    TO_FULFIL,
     TRANSFER_PAYMENT_EXPIRATION_HOURS,
     TRANSITIONS,
 )
@@ -33,6 +37,9 @@ from app.modules.orders.models import Order, OrderHistory, OrderItem
 from app.modules.orders.schemas import (
     CheckoutIn,
     CheckoutOut,
+    DeliveredIn,
+    FulfilmentItemOut,
+    FulfilmentOrderOut,
     OrderHistoryOut,
     OrderItemOut,
     OrderOut,
@@ -103,7 +110,7 @@ def _pay(db: Session, order: Order, *, actor_id: UUID | None = None, reason: str
 def sync(db: Session, order_id: UUID, *, min_age: timedelta = PAYMENT_CHECK_INTERVAL) -> None:
     """Asks the provider, confirms what was paid and closes what ran out of time."""
     order = db.get(Order, order_id, with_for_update=True)
-    if order is None or order.status == OrderStatus.PAID:
+    if order is None or order.status not in AWAITING_PAYMENT:
         db.commit()
         return
     before = payments.get(db, order_id)
@@ -276,7 +283,7 @@ def list_own(db: Session, user_id: UUID) -> list[OwnOrderOut]:
 
 
 def _needs_review(order: Order, payment: PaymentOut | None) -> bool:
-    return order.status != OrderStatus.PAID and payment is not None and payment.received_cents > 0
+    return order.status in AWAITING_PAYMENT and bool(payment and payment.received_cents)
 
 
 def list_all(db: Session, actor: Actor, *, before: UUID | None) -> StaffOrderPageOut:
@@ -326,6 +333,7 @@ def read(db: Session, actor: Actor, order_id: UUID) -> StaffOrderOut:
         reference=order.reference,
         available_until=order.available_until,
         needs_review=_needs_review(order, base.payment),
+        attempts=shipping.attempts(db, order_id),
         history=[
             OrderHistoryOut(
                 created_at=entry.created_at,
@@ -346,13 +354,105 @@ def confirm(db: Session, actor: Actor, order_id: UUID, reason: str) -> None:
     if order is None:
         raise _not_found()
     payment = payments.get(db, order_id)
-    if order.status == OrderStatus.PAID:
+    if order.status not in AWAITING_PAYMENT:
         return
     if payment is None or payment.received_cents == 0:
         raise _conflict(ErrorCode.INVALID_STATE, "No money arrived for this order")
     if not _pay(db, order, actor_id=actor.user_id, reason=reason):
         raise _conflict(ErrorCode.INSUFFICIENT_STOCK, "The stock is gone")
     payments.approve(db, order_id, actor.user_id)
+    db.commit()
+
+
+def to_fulfil(db: Session, actor: Actor) -> list[FulfilmentOrderOut]:
+    """Soonest first, and together what goes out on the same run."""
+    require(actor, Permission.FULFIL_ORDERS)
+    query = select(Order).where(Order.status.in_(TO_FULFIL)).order_by(Order.delivery_date, Order.id)
+    zones = shipping.locality_zones(db)
+    orders = list(db.scalars(query.limit(FULFILMENT_LIMIT)))
+    orders.sort(key=lambda o: (o.delivery_date, zones[o.locality_id], o.locality_name))
+    return [
+        FulfilmentOrderOut(
+            id=order.id,
+            number=order.number,
+            status=OrderStatus(order.status),
+            delivery_date=order.delivery_date,
+            zone=zones[order.locality_id],
+            locality_name=order.locality_name,
+            full_name=order.full_name,
+            phone=order.phone,
+            street=order.street,
+            street_number=order.street_number,
+            reference=order.reference,
+            available_until=order.available_until,
+            items=[
+                FulfilmentItemOut(
+                    product_name=item.product_name,
+                    option_values=item.option_values,
+                    quantity=item.quantity,
+                )
+                for item in _items(db, order.id)
+            ],
+            can_retry=len(shipping.attempts(db, order.id)) < MAX_DELIVERY_ATTEMPTS,
+        )
+        for order in orders
+    ]
+
+
+def _for_delivery(db: Session, actor: Actor, order_id: UUID) -> Order:
+    """Locked, so the same step is not taken twice."""
+    require(actor, Permission.FULFIL_ORDERS)
+    order = db.get(Order, order_id, with_for_update=True)
+    if order is None:
+        raise _not_found()
+    return order
+
+
+def prepare(db: Session, actor: Actor, order_id: UUID) -> None:
+    order = _for_delivery(db, actor, order_id)
+    _move(db, order, OrderStatus.PREPARING, actor_id=actor.user_id)
+    db.commit()
+
+
+def dispatch(db: Session, actor: Actor, order_id: UUID) -> None:
+    order = _for_delivery(db, actor, order_id)
+    if len(shipping.attempts(db, order_id)) >= MAX_DELIVERY_ATTEMPTS:
+        raise _conflict(ErrorCode.INVALID_STATE_TRANSITION, "The only retry was already used")
+    _move(db, order, OrderStatus.IN_TRANSIT, actor_id=actor.user_id)
+    audit.publish(db, OrderEvent.DISPATCHED, {"order_id": str(order.id)})
+    db.commit()
+
+
+def deliver(db: Session, actor: Actor, order_id: UUID, proof: DeliveredIn) -> None:
+    order = _for_delivery(db, actor, order_id)
+    _move(db, order, OrderStatus.DELIVERED, actor_id=actor.user_id)
+    shipping.record_attempt(
+        db,
+        order_id,
+        actor.user_id,
+        receiver_name=proof.receiver_name,
+        receiver_document=proof.receiver_document,
+    )
+    audit.publish(db, OrderEvent.DELIVERED, {"order_id": str(order.id)})
+    db.commit()
+
+
+def fail_delivery(db: Session, actor: Actor, order_id: UUID, reason: str) -> None:
+    """A new date is set at once, for the one retry there is."""
+    order = _for_delivery(db, actor, order_id)
+    _move(db, order, OrderStatus.DELIVERY_FAILED, actor_id=actor.user_id, reason=reason)
+    shipping.record_attempt(db, order_id, actor.user_id)
+    option = shipping.delivery_option(db, order.locality_id)
+    if option and option.next_date:
+        order.delivery_date = option.next_date
+    audit.publish(db, OrderEvent.DELIVERY_FAILED, {"order_id": str(order.id)})
+    db.commit()
+
+
+def give_up(db: Session, actor: Actor, order_id: UUID, reason: str) -> None:
+    """The goods are back. Stock and money are settled by hand until returns are built."""
+    order = _for_delivery(db, actor, order_id)
+    _move(db, order, OrderStatus.RETURNED, actor_id=actor.user_id, reason=reason)
     db.commit()
 
 

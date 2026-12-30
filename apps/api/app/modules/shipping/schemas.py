@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 from typing import Annotated
 from uuid import UUID
 
@@ -49,3 +49,10 @@ class ClosureIn(BaseModel):
 
 class ClosureOut(ClosureIn):
     id: UUID
+
+
+class AttemptOut(BaseModel):
+    created_at: datetime
+    delivered: bool
+    receiver_name: str
+    receiver_document: str

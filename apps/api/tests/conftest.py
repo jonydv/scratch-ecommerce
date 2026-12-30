@@ -96,7 +96,10 @@ def client(
             text("ALTER TABLE order_events DISABLE TRIGGER order_events_append_only")
         )
         connection.execute(
-            text("TRUNCATE orders, order_items, order_events, payments, stock_reservations")
+            text(
+                "TRUNCATE orders, order_items, order_events, payments, stock_reservations, "
+                "delivery_attempts"
+            )
         )
         connection.execute(text("ALTER TABLE order_events ENABLE TRIGGER order_events_append_only"))
     monkeypatch.setenv("DATABASE_URL", database_url)

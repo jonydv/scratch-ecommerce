@@ -13,8 +13,11 @@ from app.modules.orders.schemas import (
     CheckoutIn,
     CheckoutOut,
     ConfirmOrderIn,
+    DeliveredIn,
+    FulfilmentOrderOut,
     OrderOut,
     OwnOrderOut,
+    ReasonIn,
     StaffOrderOut,
     StaffOrderPageOut,
 )
@@ -61,3 +64,36 @@ def read_staff_order(order_id: UUID, db: Db, current: CurrentStaff) -> StaffOrde
 @router.post("/staff/orders/{order_id}/confirmation", status_code=HTTPStatus.NO_CONTENT)
 def confirm_order(order_id: UUID, body: ConfirmOrderIn, db: Db, current: CurrentStaff) -> None:
     service.confirm(db, current.actor, order_id, body.reason)
+
+
+FULFILMENT = "/staff/fulfilment"
+
+
+@router.get(FULFILMENT)
+def list_to_fulfil(db: Db, current: CurrentStaff) -> list[FulfilmentOrderOut]:
+    return service.to_fulfil(db, current.actor)
+
+
+@router.post(FULFILMENT + "/{order_id}/preparation", status_code=HTTPStatus.NO_CONTENT)
+def prepare_order(order_id: UUID, db: Db, current: CurrentStaff) -> None:
+    service.prepare(db, current.actor, order_id)
+
+
+@router.post(FULFILMENT + "/{order_id}/dispatch", status_code=HTTPStatus.NO_CONTENT)
+def dispatch_order(order_id: UUID, db: Db, current: CurrentStaff) -> None:
+    service.dispatch(db, current.actor, order_id)
+
+
+@router.post(FULFILMENT + "/{order_id}/delivery", status_code=HTTPStatus.NO_CONTENT)
+def deliver_order(order_id: UUID, body: DeliveredIn, db: Db, current: CurrentStaff) -> None:
+    service.deliver(db, current.actor, order_id, body)
+
+
+@router.post(FULFILMENT + "/{order_id}/failure", status_code=HTTPStatus.NO_CONTENT)
+def fail_order_delivery(order_id: UUID, body: ReasonIn, db: Db, current: CurrentStaff) -> None:
+    service.fail_delivery(db, current.actor, order_id, body.reason)
+
+
+@router.post(FULFILMENT + "/{order_id}/return", status_code=HTTPStatus.NO_CONTENT)
+def return_order(order_id: UUID, body: ReasonIn, db: Db, current: CurrentStaff) -> None:
+    service.give_up(db, current.actor, order_id, body.reason)

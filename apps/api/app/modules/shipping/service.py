@@ -16,9 +16,14 @@ from app.modules.shipping.constants import (
     MAX_DAYS_AHEAD,
     STORE_TIMEZONE,
 )
-from app.modules.shipping.enums import ShippingAction
-from app.modules.shipping.models import DeliveryClosure, Locality
-from app.modules.shipping.schemas import ClosureIn, DeliveryOptionOut, LocalityIn
+from app.modules.shipping.enums import RunZone, ShippingAction
+from app.modules.shipping.models import DeliveryAttempt, DeliveryClosure, Locality
+from app.modules.shipping.schemas import (
+    AttemptOut,
+    ClosureIn,
+    DeliveryOptionOut,
+    LocalityIn,
+)
 
 
 def next_delivery(
@@ -130,3 +135,34 @@ def remove_closure(db: Session, actor: Actor, closure_id: UUID) -> None:
 def delivery_option(db: Session, locality_id: UUID) -> DeliveryOptionOut | None:
     """None where the store does not deliver."""
     return next((o for o in delivery_options(db) if o.id == locality_id), None)
+
+
+def locality_zones(db: Session) -> dict[UUID, RunZone]:
+    """To group what goes out on the same run."""
+    return {locality.id: RunZone(locality.zone) for locality in _all(db)}
+
+
+def record_attempt(
+    db: Session,
+    order_id: UUID,
+    actor_id: UUID,
+    *,
+    receiver_name: str = "",
+    receiver_document: str = "",
+) -> None:
+    """With a receiver it was delivered. Saved with the caller's transaction."""
+    db.add(
+        DeliveryAttempt(
+            order_id=order_id,
+            delivered=bool(receiver_name),
+            receiver_name=receiver_name,
+            receiver_document=receiver_document,
+            actor_id=actor_id,
+        )
+    )
+
+
+def attempts(db: Session, order_id: UUID) -> list[AttemptOut]:
+    query = select(DeliveryAttempt).where(DeliveryAttempt.order_id == order_id)
+    rows = db.scalars(query.order_by(DeliveryAttempt.id))
+    return [AttemptOut.model_validate(row, from_attributes=True) for row in rows]

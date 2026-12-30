@@ -55,5 +55,20 @@
     "subject": "Confirmamos el pago de tu pedido {number}",
     "body": "Recibimos tu pago. Vamos a entregar el pedido {number} el {date}.",
     "action": "Ver mi pedido"
+  },
+  "order_dispatched": {
+    "subject": "Tu pedido {number} está en camino",
+    "body": "Salió el reparto con tu pedido {number}. Tené el teléfono a mano por si necesitamos ubicarte.",
+    "action": "Ver mi pedido"
+  },
+  "order_delivered": {
+    "subject": "Entregamos tu pedido {number}",
+    "body": "Ya entregamos tu pedido {number}. Gracias por tu compra. Si algo no está bien, respondé este mensaje.",
+    "action": "Ver mi pedido"
+  },
+  "order_delivery_failed": {
+    "subject": "No pudimos entregar tu pedido {number}",
+    "body": "Pasamos y no pudimos entregar tu pedido {number}. Lo volvemos a intentar el {date}.",
+    "action": "Ver mi pedido"
   }
 }

@@ -20,5 +20,21 @@ WEBHOOK_PATH = "/webhooks/talo"
 TRANSITIONS: dict[OrderStatus, frozenset[OrderStatus]] = {
     OrderStatus.PENDING_PAYMENT: frozenset({OrderStatus.PAID, OrderStatus.EXPIRED}),
     OrderStatus.EXPIRED: frozenset({OrderStatus.PAID}),
-    OrderStatus.PAID: frozenset(),
+    OrderStatus.PAID: frozenset({OrderStatus.PREPARING}),
+    OrderStatus.PREPARING: frozenset({OrderStatus.IN_TRANSIT}),
+    OrderStatus.IN_TRANSIT: frozenset({OrderStatus.DELIVERED, OrderStatus.DELIVERY_FAILED}),
+    OrderStatus.DELIVERY_FAILED: frozenset({OrderStatus.IN_TRANSIT, OrderStatus.RETURNED}),
+    OrderStatus.DELIVERED: frozenset(),
+    OrderStatus.RETURNED: frozenset(),
 }
+# Only these still wait for money.
+AWAITING_PAYMENT = frozenset({OrderStatus.PENDING_PAYMENT, OrderStatus.EXPIRED})
+# What the team still has to do something about.
+TO_FULFIL = (
+    OrderStatus.PAID,
+    OrderStatus.PREPARING,
+    OrderStatus.IN_TRANSIT,
+    OrderStatus.DELIVERY_FAILED,
+)
+MAX_DELIVERY_ATTEMPTS = 2
+FULFILMENT_LIMIT = 200
