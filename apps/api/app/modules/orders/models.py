@@ -30,6 +30,8 @@ class Order(TableWithId):
     street: Mapped[str]
     street_number: Mapped[str]
     reference: Mapped[str]
+    latitude: Mapped[float | None]
+    longitude: Mapped[float | None]
     # For whoever buys while on holiday: the last day they are around.
     available_until: Mapped[date | None]
     delivery_date: Mapped[date]

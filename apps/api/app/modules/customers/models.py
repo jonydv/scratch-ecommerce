@@ -34,3 +34,6 @@ class Address(TableWithId):
     number: Mapped[str]
     reference: Mapped[str]
     phone: Mapped[str]
+    # Marked on a map, when the customer wants to. Both or neither.
+    latitude: Mapped[float | None]
+    longitude: Mapped[float | None]

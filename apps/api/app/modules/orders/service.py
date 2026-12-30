@@ -16,6 +16,7 @@ from app.core.permissions import Actor, Permission, require
 from app.core.settings import get_settings
 from app.modules.audit import service as audit
 from app.modules.cart import service as cart
+from app.modules.customers import service as customers
 from app.modules.inventory import service as inventory
 from app.modules.orders.constants import (
     AWAITING_PAYMENT,
@@ -196,6 +197,8 @@ def place(db: Session, cart_token: str, data: CheckoutIn, user_id: UUID | None) 
         street=data.street,
         street_number=data.number,
         reference=data.reference,
+        latitude=data.latitude,
+        longitude=data.longitude,
         available_until=data.available_until,
         delivery_date=option.next_date,
         subtotal_cents=contents.subtotal_cents,
@@ -221,6 +224,8 @@ def place(db: Session, cart_token: str, data: CheckoutIn, user_id: UUID | None) 
     inventory.reserve(db, order.id, lines, order.expires_at)
     payments.create(db, order.id, total, order.expires_at)
     _record(db, order)
+    if user_id and data.save_address:
+        customers.remember_address(db, user_id, data)
     cart.empty(db, cart_token)
     db.commit()
 
@@ -386,6 +391,8 @@ def read(db: Session, actor: Actor, order_id: UUID) -> StaffOrderOut:
         street=order.street,
         street_number=order.street_number,
         reference=order.reference,
+        latitude=order.latitude,
+        longitude=order.longitude,
         available_until=order.available_until,
         history=[
             OrderHistoryOut(
@@ -440,6 +447,8 @@ def route(db: Session, actor: Actor) -> list[RouteOrderOut]:
             street=order.street,
             street_number=order.street_number,
             reference=order.reference,
+            latitude=order.latitude,
+            longitude=order.longitude,
             available_until=order.available_until,
             items=[
                 RouteItemOut(

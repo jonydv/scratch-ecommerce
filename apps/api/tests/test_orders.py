@@ -17,6 +17,7 @@ from app.dependencies import CART_HEADER
 from app.integrations.talo import TaloClient
 from app.main import API_PREFIX
 from tests.helpers import Outbox
+from tests.test_addresses import signed_in
 from tests.test_catalog import Staff
 from tests.test_catalog import admin as admin  # noqa: PLC0414  (the fixture)
 from tests.test_store import add, published
@@ -351,3 +352,45 @@ def test_without_credentials_there_are_no_orders(
     refused = checkout(client, cart_of(client, variant), locality)
 
     assert refused.json()["code"] == "PAYMENTS_UNAVAILABLE"
+
+
+@pytest.mark.usefixtures("talo")
+def test_an_order_keeps_the_point_and_can_save_the_address(
+    client: TestClient, outbox: Outbox, admin: Staff, locality: str
+) -> None:
+    ana = signed_in(client, outbox, "bea@example.com")
+    variant = str(published(admin, "Taza", stock=2)["variants"][0]["id"])
+    point = {"latitude": -32.501, "longitude": -64.987}
+
+    for _ in range(2):  # the same address twice is kept once
+        cart = cart_of(client, variant)
+        body = {
+            "idempotency_key": str(uuid4()),
+            "email": "bea@example.com",
+            "full_name": "Ana PÃ©rez",
+            "locality_id": locality,
+            "street": "Los Ãlamos",
+            "reference": "PortÃ³n verde",
+            "phone": "2656 123456",
+            "expected_total_cents": 150_000 + FEE,
+            "save_address": True,
+            **point,
+        }
+        headers = {CART_HEADER: cart, **ana}
+        placed = client.post(f"{API_PREFIX}/store/orders", json=body, headers=headers)
+        assert placed.status_code == HTTPStatus.CREATED, placed.json()
+
+    saved = client.get(f"{API_PREFIX}/users/me/addresses", headers=ana).json()
+    assert [(a["street"], a["latitude"]) for a in saved] == [("Los Ãlamos", -32.501)]
+    detail = admin.call("GET", f"/orders/{placed.json()['order_id']}").json()
+    assert (detail["latitude"], detail["longitude"]) == (-32.501, -64.987)
+
+
+def test_without_an_account_nothing_is_saved(
+    client: TestClient, talo: ReplayTalo, admin: Staff, locality: str, variant: str
+) -> None:
+    placed = checkout(client, cart_of(client, variant), locality, save_address=True)
+
+    assert placed.status_code == HTTPStatus.CREATED
+    detail = admin.call("GET", f"/orders/{placed.json()['order_id']}").json()
+    assert detail["latitude"] is None

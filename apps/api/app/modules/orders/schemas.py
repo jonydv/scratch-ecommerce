@@ -20,6 +20,8 @@ class CheckoutIn(AddressIn):
         str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)
     ]
     available_until: date | None = None
+    # Only for whoever is signed in.
+    save_address: bool = False
     # The total the customer saw. Another one means something changed meanwhile.
     expected_total_cents: int = Field(ge=0)
 
@@ -96,6 +98,8 @@ class StaffOrderOut(StaffOrderSummaryOut):
     street: str
     street_number: str
     reference: str
+    latitude: float | None
+    longitude: float | None
     available_until: date | None
     history: list[OrderHistoryOut]
     attempts: list[AttemptOut]
@@ -133,6 +137,8 @@ class RouteOrderOut(BaseModel):
     street: str
     street_number: str
     reference: str
+    latitude: float | None
+    longitude: float | None
     available_until: date | None
     items: list[RouteItemOut]
     can_retry: bool

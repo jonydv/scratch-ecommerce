@@ -67,3 +67,21 @@ def test_closing_the_account_deletes_them(client: TestClient, outbox: Outbox) ->
     closed = post(client, "/auth/account-closures", {"password": PASSWORD}, ana[SESSION_HEADER])
 
     assert closed.status_code == HTTPStatus.NO_CONTENT
+
+
+def test_a_map_point_is_optional_but_complete(client: TestClient, outbox: Outbox) -> None:
+    ana = signed_in(client, outbox, "ana@example.com")
+    for wrong in (
+        {"latitude": -32.5},
+        {"longitude": -64.9},
+        {"latitude": -91, "longitude": -64.9},
+    ):
+        response = client.post(URL, json=address(client) | wrong, headers=ana)
+        assert response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
+
+    point = {"latitude": -32.501, "longitude": -64.987}
+    client.post(URL, json=address(client) | point, headers=ana)
+    client.post(URL, json=address(client), headers=ana)
+
+    saved = client.get(URL, headers=ana).json()
+    assert [(a["latitude"], a["longitude"]) for a in saved] == [(-32.501, -64.987), (None, None)]

@@ -100,6 +100,8 @@ def list_addresses(db: Session, user_id: UUID) -> list[AddressOut]:
             number=address.number,
             reference=address.reference,
             phone=address.phone,
+            latitude=address.latitude,
+            longitude=address.longitude,
         )
         for address in db.scalars(query)
     ]
@@ -110,16 +112,44 @@ def _audit_address(db: Session, action: CustomerAction, address_id: UUID, user_i
     audit.record(db, action=action, entity_type="address", entity_id=address_id, actor_id=user_id)
 
 
-def add_address(db: Session, user_id: UUID, data: AddressIn) -> None:
-    if data.locality_id not in shipping.locality_names(db):
-        raise AppError(ErrorCode.NOT_FOUND, "Locality not found", HTTPStatus.NOT_FOUND)
+def _count_addresses(db: Session, user_id: UUID) -> int:
     count = select(func.count()).select_from(Address).where(Address.user_id == user_id)
-    if (db.scalar(count) or 0) >= MAX_ADDRESSES:
-        raise AppError(ErrorCode.TOO_MANY_ADDRESSES, "Too many addresses", HTTPStatus.CONFLICT)
-    address = Address(user_id=user_id, **data.model_dump())
+    return db.scalar(count) or 0
+
+
+def _insert_address(db: Session, user_id: UUID, data: AddressIn) -> None:
+    # A subclass may carry more than the address.
+    address = Address(user_id=user_id, **data.model_dump(include=set(AddressIn.model_fields)))
     db.add(address)
     db.flush()
     _audit_address(db, CustomerAction.ADDRESS_ADDED, address.id, user_id)
+
+
+def remember_address(db: Session, user_id: UUID, data: AddressIn) -> None:
+    """
+    Keeps the address an order goes to, within the caller's transaction. It never gets in
+    the way of the order: a repeated one, or one too many, is left out.
+    """
+    same = select(Address).where(
+        Address.user_id == user_id,
+        Address.locality_id == data.locality_id,
+        Address.street == data.street,
+        Address.number == data.number,
+        Address.reference == data.reference,
+    )
+    if saved := db.scalar(same.limit(1)):
+        if data.latitude is not None:
+            saved.latitude, saved.longitude = data.latitude, data.longitude
+    elif _count_addresses(db, user_id) < MAX_ADDRESSES:
+        _insert_address(db, user_id, data)
+
+
+def add_address(db: Session, user_id: UUID, data: AddressIn) -> None:
+    if data.locality_id not in shipping.locality_names(db):
+        raise AppError(ErrorCode.NOT_FOUND, "Locality not found", HTTPStatus.NOT_FOUND)
+    if _count_addresses(db, user_id) >= MAX_ADDRESSES:
+        raise AppError(ErrorCode.TOO_MANY_ADDRESSES, "Too many addresses", HTTPStatus.CONFLICT)
+    _insert_address(db, user_id, data)
     db.commit()
 
 
