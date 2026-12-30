@@ -1,3 +1,5 @@
+from datetime import date
+
 from sqlalchemy import CheckConstraint
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
@@ -17,5 +19,16 @@ class Locality(TableWithId):
     weekdays: Mapped[list[int]] = mapped_column(JSONB)
     # Empty until someone decides it.
     fee_cents: Mapped[int | None]
+    # Delivery is free from this subtotal. Empty: never.
+    free_from_cents: Mapped[int | None]
     is_active: Mapped[bool]
     position: Mapped[int]
+
+
+class DeliveryClosure(TableWithId):
+    """A day without any delivery, such as a holiday."""
+
+    __tablename__ = "delivery_closures"
+
+    day: Mapped[date] = mapped_column(unique=True)
+    note: Mapped[str]

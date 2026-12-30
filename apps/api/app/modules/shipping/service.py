@@ -2,7 +2,7 @@
 
 from datetime import date, datetime, timedelta
 from http import HTTPStatus
-from uuid import UUID
+from uuid import UUID, uuid7
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -11,18 +11,20 @@ from app.core.clock import utc_now
 from app.core.errors import AppError, ErrorCode
 from app.core.permissions import Actor, Permission, require
 from app.modules.audit import service as audit
-from app.modules.shipping.constants import DAYS_IN_WEEK, STORE_TIMEZONE
+from app.modules.shipping.constants import MAX_DAYS_AHEAD, STORE_TIMEZONE
 from app.modules.shipping.enums import ShippingAction
-from app.modules.shipping.models import Locality
-from app.modules.shipping.schemas import DeliveryOptionOut, LocalityIn
+from app.modules.shipping.models import DeliveryClosure, Locality
+from app.modules.shipping.schemas import ClosureIn, DeliveryOptionOut, LocalityIn
 
 
-def next_delivery(weekdays: list[int], now: datetime) -> date | None:
+def next_delivery(
+    weekdays: list[int], now: datetime, closed: frozenset[date] = frozenset()
+) -> date | None:
     """The first delivery day after today. The cut-off hour of each run is not decided yet."""
     today = now.astimezone(STORE_TIMEZONE).date()
-    for days in range(1, DAYS_IN_WEEK + 1):
+    for days in range(1, MAX_DAYS_AHEAD + 1):
         day = today + timedelta(days=days)
-        if day.weekday() in weekdays:
+        if day.weekday() in weekdays and day not in closed:
             return day
     return None
 
@@ -33,12 +35,14 @@ def _all(db: Session) -> list[Locality]:
 
 def delivery_options(db: Session) -> list[DeliveryOptionOut]:
     now = utc_now()
+    closed = frozenset(db.scalars(select(DeliveryClosure.day)))
     return [
         DeliveryOptionOut(
             id=locality.id,
             name=locality.name,
             fee_cents=locality.fee_cents,
-            next_date=next_delivery(locality.weekdays, now),
+            free_from_cents=locality.free_from_cents,
+            next_date=next_delivery(locality.weekdays, now, closed),
         )
         for locality in _all(db)
         if locality.is_active
@@ -76,3 +80,42 @@ def update_locality(db: Session, actor: Actor, locality_id: UUID, data: Locality
 def locality_names(db: Session) -> dict[UUID, str]:
     """Only where the store delivers today."""
     return {locality.id: locality.name for locality in _all(db) if locality.is_active}
+
+
+def list_closures(db: Session, actor: Actor) -> list[DeliveryClosure]:
+    """Those still to come, the soonest first."""
+    require(actor, Permission.ACCESS_BACKOFFICE)
+    today = utc_now().astimezone(STORE_TIMEZONE).date()
+    query = select(DeliveryClosure).where(DeliveryClosure.day >= today)
+    return list(db.scalars(query.order_by(DeliveryClosure.day)))
+
+
+def _audit_closure(db: Session, actor: Actor, action: ShippingAction, closure_id: UUID) -> None:
+    audit.record(
+        db,
+        action=action,
+        entity_type="delivery_closure",
+        entity_id=closure_id,
+        actor_id=actor.user_id,
+    )
+
+
+def add_closure(db: Session, actor: Actor, data: ClosureIn) -> None:
+    """Adding a day twice keeps the first note."""
+    require(actor, Permission.MANAGE_SHIPPING)
+    if db.scalar(select(DeliveryClosure).where(DeliveryClosure.day == data.day)):
+        return
+    closure = DeliveryClosure(id=uuid7(), day=data.day, note=data.note)
+    db.add(closure)
+    _audit_closure(db, actor, ShippingAction.CLOSURE_ADDED, closure.id)
+    db.commit()
+
+
+def remove_closure(db: Session, actor: Actor, closure_id: UUID) -> None:
+    require(actor, Permission.MANAGE_SHIPPING)
+    closure = db.get(DeliveryClosure, closure_id)
+    if closure is None:
+        return
+    db.delete(closure)
+    _audit_closure(db, actor, ShippingAction.CLOSURE_REMOVED, closure_id)
+    db.commit()
