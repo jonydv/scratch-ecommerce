@@ -62,6 +62,8 @@ To start with three example products (a T-shirt, a trainer and a mug, with inven
 docker compose --profile app exec api python -m scripts.seed_example_catalog
 ```
 
+Buying while trying the store uses up its stock. `scripts.restock_example_catalog`, run the same way, puts it back.
+
 ## Test environment
 
 How to create it and publish to it: [`infra/README.md`](infra/README.md).

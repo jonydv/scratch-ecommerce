@@ -46,6 +46,12 @@ async function signInAsAdmin(page: Page) {
   await expect(page.getByText("Ingresaste como Vera Ventas")).toBeVisible();
 }
 
+/** The journeys sell the example shoe: without this, running them often sells it out. */
+function restock() {
+  const command = "compose --profile app exec -T api python -m scripts.restock_example_catalog";
+  execFileSync("docker", command.split(" "), { cwd: REPOSITORY });
+}
+
 /** Sets the fee of the locality and returns what it had, to leave it as it was. */
 async function setFee(page: Page, fee: string): Promise<string> {
   await page.goto("/backoffice/localidades");
@@ -62,6 +68,7 @@ async function setFee(page: Page, fee: string): Promise<string> {
 test("a visitor buys by transfer without an account", async ({ browser, page }) => {
   test.setTimeout(120_000);
   await signInAsAdmin(page);
+  restock();
   const before = await setFee(page, "2500");
   const shop = await browser.newContext({ ...test.info().project.use });
   const buyer = await shop.newPage();
