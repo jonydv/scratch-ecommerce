@@ -22,6 +22,11 @@ async function Home() {
       label: (await getTranslations("promotions"))("title"),
     },
     {
+      permission: "edit_content",
+      href: STAFF_ROUTES.contents,
+      label: (await getTranslations("content"))("title"),
+    },
+    {
       permission: "manage_shipping",
       href: STAFF_ROUTES.localities,
       label: (await getTranslations("localities"))("title"),

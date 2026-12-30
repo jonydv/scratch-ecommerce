@@ -4,6 +4,7 @@ export const STAFF_ROUTES = {
   users: "/backoffice/usuarios",
   audit: "/backoffice/auditoria",
   promotions: "/backoffice/promociones",
+  contents: "/backoffice/contenidos",
   localities: "/backoffice/localidades",
   waitingList: "/backoffice/lista-de-espera",
   categories: "/backoffice/categorias",

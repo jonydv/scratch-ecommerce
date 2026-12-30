@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { NextIntlClientProvider, useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
 import { TextLink } from "@/components/ui/link";
 import { ROUTES } from "@/features/auth/routes";
+import { Footer, NoticeBar } from "@/features/content/site";
 import { STORE_ROUTES } from "@/features/store/routes";
 import { LOCALE } from "@/i18n/config";
 import { font } from "@/styles/font";
@@ -58,8 +60,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang={LOCALE} className={font.variable}>
       <body>
         <NextIntlClientProvider>
+          <Suspense>
+            <NoticeBar />
+          </Suspense>
           <Header />
           {children}
+          <Suspense>
+            <Footer />
+          </Suspense>
         </NextIntlClientProvider>
       </body>
     </html>

@@ -389,5 +389,25 @@
     "ended": "Terminada",
     "empty": "Todavía no hay promociones.",
     "unavailable": "No pudimos mostrar las promociones."
+  },
+  "content": {
+    "title": "Aviso y páginas",
+    "notice": "Aviso superior",
+    "noticeText": "Texto del aviso",
+    "noticeHint": "Una línea. Vacío: no se muestra.",
+    "link": "Enlace",
+    "linkHint": "Opcional. Una dirección de la tienda, como /info/envios.",
+    "firstDay": "Desde",
+    "lastDay": "Hasta",
+    "saveNotice": "Guardar aviso",
+    "pages": "Páginas informativas",
+    "pageTitle": "Título",
+    "body": "Texto",
+    "published": "Publicada",
+    "savePage": "Guardar {title}",
+    "isPublished": "publicada",
+    "isDraft": "borrador",
+    "footerLabel": "Información",
+    "unavailable": "No pudimos mostrar los contenidos."
   }
 }
