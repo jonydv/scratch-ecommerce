@@ -31,6 +31,7 @@ class Permission(StrEnum):
     ADJUST_STOCK = "adjust_stock"
     MANAGE_WAITING_LIST = "manage_waiting_list"
     MANAGE_SHIPPING = "manage_shipping"
+    EDIT_CONTENT = "edit_content"
 
 
 _BACKOFFICE = frozenset({Permission.ACCESS_BACKOFFICE})
@@ -40,7 +41,12 @@ ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {
     Role.CATALOG_MANAGER: _BACKOFFICE | {Permission.EDIT_CATALOG},
     Role.WAREHOUSE: _BACKOFFICE | {Permission.ADJUST_STOCK},
     Role.STORE_MANAGER: _BACKOFFICE
-    | {Permission.EDIT_CATALOG, Permission.ADJUST_STOCK, Permission.MANAGE_SHIPPING},
+    | {
+        Permission.EDIT_CATALOG,
+        Permission.ADJUST_STOCK,
+        Permission.MANAGE_SHIPPING,
+        Permission.EDIT_CONTENT,
+    },
     Role.ADMIN: frozenset(Permission),
 }
 
