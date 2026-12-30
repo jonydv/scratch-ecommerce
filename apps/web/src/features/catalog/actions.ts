@@ -34,6 +34,7 @@ function productData(form: FormData) {
     brand: text(form, "brand"),
     category_id: text(form, "categoryId") || null,
     size_guide: text(form, "sizeGuide"),
+    is_featured: form.has("isFeatured"),
   };
 }
 
@@ -161,5 +162,47 @@ export async function removePhotoAction(_: CatalogState, form: FormData): Promis
         path: { product_id: text(form, "productId"), image_id: text(form, "imageId") },
       },
     }),
+  );
+}
+
+const categoryPath = (form: FormData) => ({ path: { category_id: text(form, "categoryId") } });
+
+export async function moveCategoryAction(_: CatalogState, form: FormData): Promise<CatalogState> {
+  return result(
+    await (
+      await client()
+    ).POST("/api/v1/staff/categories/{category_id}/up", { params: categoryPath(form) }),
+  );
+}
+
+export async function setCategoryImageAction(
+  _: CatalogState,
+  form: FormData,
+): Promise<CatalogState> {
+  const file = form.get("file");
+  if (!(file instanceof File) || file.size === 0) return { invalid: ["file"] };
+  const upload = new FormData();
+  upload.set("file", file);
+
+  return result(
+    await (
+      await client()
+    ).PUT("/api/v1/staff/categories/{category_id}/image", {
+      params: categoryPath(form),
+      // The types describe the fields; what travels is the multipart form itself.
+      body: { file: "" },
+      bodySerializer: () => upload,
+    }),
+  );
+}
+
+export async function removeCategoryImageAction(
+  _: CatalogState,
+  form: FormData,
+): Promise<CatalogState> {
+  return result(
+    await (
+      await client()
+    ).DELETE("/api/v1/staff/categories/{category_id}/image", { params: categoryPath(form) }),
   );
 }

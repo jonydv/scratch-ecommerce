@@ -40,6 +40,17 @@ test("the team loads a product and publishes it", async ({ page }) => {
     await page.getByRole("button", { name: "Crear categoría" }).click();
     await expect(page.getByRole("listitem").filter({ hasText: category })).toBeVisible();
     await expectAccessible(page);
+
+    const row = page.getByRole("listitem").filter({ hasText: category });
+    await row.locator("summary").click();
+    await row.getByLabel(`Elegir foto para ${category}`).setInputFiles({
+      name: "categoria.png",
+      mimeType: "image/png",
+      buffer: PHOTO,
+    });
+    await row.getByRole("button", { name: `Guardar foto de ${category}` }).click();
+    await expect(row.getByRole("button", { name: `Quitar foto de ${category}` })).toBeVisible();
+    await expectAccessible(page);
   });
 
   await test.step("creates the product", async () => {
@@ -48,9 +59,11 @@ test("the team loads a product and publishes it", async ({ page }) => {
     await page.getByLabel("Categoría").selectOption({ label: category });
     await page.getByLabel("Descripción").fill("Cerámica esmaltada.");
     await expectAccessible(page);
+    await page.getByRole("checkbox", { name: "Destacarlo en la portada" }).click();
     await page.getByRole("button", { name: "Crear producto" }).click();
     await expect(page.getByRole("heading", { name })).toBeVisible();
     await expect(page.getByText("Para publicarlo falta")).toBeVisible();
+    await expect(page.getByRole("checkbox", { name: "Destacarlo en la portada" })).toBeChecked();
   });
 
   await test.step("keeps what was typed when something is wrong", async () => {

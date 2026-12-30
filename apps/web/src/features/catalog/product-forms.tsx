@@ -76,6 +76,7 @@ function ProductFields({ product, categories }: { product?: Product; categories:
         name="sizeGuide"
         defaultValue={product?.size_guide}
       />
+      <Checkbox name="isFeatured" label={t("featured")} defaultChecked={product?.is_featured} />
     </>
   );
 }

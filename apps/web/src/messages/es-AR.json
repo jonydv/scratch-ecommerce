@@ -228,7 +228,13 @@
       "requiresSizeGuide": "Necesita guía de talles (ropa y calzado)",
       "create": "Crear categoría",
       "empty": "Todavía no hay categorías.",
-      "unavailable": "No pudimos mostrar las categorías."
+      "unavailable": "No pudimos mostrar las categorías.",
+      "up": "Subir {name}",
+      "changeImage": "Foto de {name}",
+      "image": "Elegir foto para {name}",
+      "imageHint": "Se muestra chica y redonda en la portada.",
+      "saveImage": "Guardar foto de {name}",
+      "removeImage": "Quitar foto de {name}"
     },
     "products": {
       "title": "Productos",
@@ -259,7 +265,8 @@
       "status": "Estado: {status}",
       "missingTitle": "Para publicarlo falta",
       "unavailable": "No pudimos mostrar el producto.",
-      "draftHint": "Para guardar un borrador alcanza con el nombre. El resto lo podés completar después."
+      "draftHint": "Para guardar un borrador alcanza con el nombre. El resto lo podés completar después.",
+      "featured": "Destacarlo en la portada"
     },
     "variant": {
       "only": "Producto sin variantes",
@@ -339,7 +346,8 @@
     "sizeGuide": "Guía de talles",
     "home": "Inicio",
     "tabsLabel": "Principal",
-    "searchPlaceholder": "¿Qué estás buscando?"
+    "searchPlaceholder": "¿Qué estás buscando?",
+    "featured": "Destacados"
   },
   "cart": {
     "title": "Tu carrito",

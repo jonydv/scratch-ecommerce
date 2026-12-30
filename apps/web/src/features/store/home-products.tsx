@@ -10,7 +10,11 @@ const HOME_PRODUCTS = 8;
 
 /** Categories and newest products of the home. An empty block is not shown. */
 export async function HomeProducts() {
-  const [categories, page] = await Promise.all([getCategories(), getProducts({})]);
+  const [categories, page, featured] = await Promise.all([
+    getCategories(),
+    getProducts({}),
+    getProducts({ featured: true }),
+  ]);
   if (!page?.items.length) return null;
   const t = await getTranslations("store");
 
@@ -24,17 +28,37 @@ export async function HomeProducts() {
             prefetch={false}
             className="group flex w-tile shrink-0 flex-col items-center gap-2 rounded-md text-center text-sm font-medium"
           >
-            {/* Categories have no photo, so their initial stands for them. */}
-            <span
-              aria-hidden
-              className="flex size-tile items-center justify-center rounded-full border border-divider bg-card font-display text-3xl font-bold group-hover:bg-accent group-hover:text-on-accent"
-            >
-              {category.name.charAt(0)}
-            </span>
+            {category.image_key ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={`/media/${category.image_key}`}
+                alt=""
+                width={96}
+                height={96}
+                loading="lazy"
+                className="size-tile rounded-full border border-divider bg-card object-cover"
+              />
+            ) : (
+              // Without a photo, the initial stands for the category.
+              <span
+                aria-hidden
+                className="flex size-tile items-center justify-center rounded-full border border-divider bg-card font-display text-3xl font-bold group-hover:bg-accent group-hover:text-on-accent"
+              >
+                {category.name.charAt(0)}
+              </span>
+            )}
             {category.name}
           </NextLink>
         ))}
       </nav>
+      {featured && featured.items.length > 0 && (
+        <section aria-labelledby="featured" className="flex flex-col gap-4">
+          <h2 id="featured" className="text-2xl font-bold">
+            {t("featured")}
+          </h2>
+          <ProductGrid products={featured.items.slice(0, HOME_PRODUCTS)} />
+        </section>
+      )}
       <section aria-labelledby="newest" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 id="newest" className="text-2xl font-bold">

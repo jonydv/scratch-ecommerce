@@ -327,6 +327,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/media/categories/{image_id}.webp": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Category Picture */
+    get: operations["read_category_picture_api_v1_media_categories__image_id__webp_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/media/products/{product_id}/{image_id}.webp": {
     parameters: {
       query?: never;
@@ -477,6 +494,41 @@ export interface paths {
     put?: never;
     /** Create Category */
     post: operations["create_category_api_v1_staff_categories_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/categories/{category_id}/image": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Set Category Image */
+    put: operations["set_category_image_api_v1_staff_categories__category_id__image_put"];
+    post?: never;
+    /** Remove Category Image */
+    delete: operations["remove_category_image_api_v1_staff_categories__category_id__image_delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/categories/{category_id}/up": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Move Category Up */
+    post: operations["move_category_up_api_v1_staff_categories__category_id__up_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1221,6 +1273,14 @@ export interface components {
        */
       file: string;
     };
+    /** Body_set_category_image_api_v1_staff_categories__category_id__image_put */
+    Body_set_category_image_api_v1_staff_categories__category_id__image_put: {
+      /**
+       * File
+       * Format: binary
+       */
+      file: string;
+    };
     /** CartAddIn */
     CartAddIn: {
       /**
@@ -1296,6 +1356,8 @@ export interface components {
        * Format: uuid
        */
       id: string;
+      /** Image Key */
+      image_key?: string | null;
       /** Name */
       name: string;
       /** Requires Size Guide */
@@ -1657,6 +1719,11 @@ export interface components {
        * @default
        */
       description: string;
+      /**
+       * Is Featured
+       * @default false
+       */
+      is_featured: boolean;
       /** Name */
       name: string;
       /**
@@ -1679,6 +1746,11 @@ export interface components {
        * @default
        */
       description: string;
+      /**
+       * Is Featured
+       * @default false
+       */
+      is_featured: boolean;
       /** Name */
       name: string;
       /**
@@ -1707,6 +1779,8 @@ export interface components {
       id: string;
       /** Images */
       images: components["schemas"]["ImageOut"][];
+      /** Is Featured */
+      is_featured: boolean;
       /** Missing */
       missing: components["schemas"]["MissingItem"][];
       /** Name */
@@ -1891,6 +1965,8 @@ export interface components {
     };
     /** StoreCategoryOut */
     StoreCategoryOut: {
+      /** Image Key */
+      image_key?: string | null;
       /** Name */
       name: string;
       /** Slug */
@@ -2697,6 +2773,35 @@ export interface operations {
       };
     };
   };
+  read_category_picture_api_v1_media_categories__image_id__webp_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        image_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
   read_photo_api_v1_media_products__product_id___image_id__webp_get: {
     parameters: {
       query?: never;
@@ -3072,6 +3177,103 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["CreatedOut"];
         };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  set_category_image_api_v1_staff_categories__category_id__image_put: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path: {
+        category_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["Body_set_category_image_api_v1_staff_categories__category_id__image_put"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  remove_category_image_api_v1_staff_categories__category_id__image_delete: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path: {
+        category_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  move_category_up_api_v1_staff_categories__category_id__up_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path: {
+        category_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Client Error */
       "4XX": {
@@ -3976,6 +4178,7 @@ export interface operations {
         category?: string | null;
         q?: string;
         before?: string | null;
+        featured?: boolean;
       };
       header?: never;
       path?: never;

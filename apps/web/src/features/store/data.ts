@@ -21,7 +21,12 @@ export function getCategories() {
   return atRequest(() => api().GET("/api/v1/store/categories"));
 }
 
-export function getProducts(query: { category?: string; q?: string; before?: string }) {
+export function getProducts(query: {
+  category?: string;
+  q?: string;
+  before?: string;
+  featured?: boolean;
+}) {
   return atRequest(() => api().GET("/api/v1/store/products", { params: { query } }));
 }
 
