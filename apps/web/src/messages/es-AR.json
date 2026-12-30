@@ -10,6 +10,10 @@
       "label": "Paginación",
       "previous": "Anterior",
       "next": "Siguiente"
+    },
+    "price": {
+      "before": "Precio anterior",
+      "now": "Precio actual"
     }
   },
   "auth": {
@@ -119,7 +123,8 @@
     "TOO_MANY_IMAGES": "El producto ya tiene el máximo de fotos.",
     "STORAGE_UNAVAILABLE": "Todavía no se pueden subir fotos en este entorno.",
     "INSUFFICIENT_STOCK": "No hay stock suficiente para descontar esa cantidad.",
-    "CART_FULL": "El carrito ya tiene el máximo de productos distintos."
+    "CART_FULL": "El carrito ya tiene el máximo de productos distintos.",
+    "PAGE_EMPTY": "Escribí el texto antes de publicar la página."
   },
   "home": {
     "comingSoon": "Estamos preparando la tienda.",
@@ -361,5 +366,28 @@
     "save": "Guardar {name}",
     "noFee": "sin tarifa",
     "unavailable": "No pudimos mostrar las localidades."
+  },
+  "promotions": {
+    "title": "Promociones",
+    "new": "Nueva promoción",
+    "name": "Nombre",
+    "target": "Sobre qué",
+    "chooseTarget": "Elegí un producto o categoría",
+    "categoryTarget": "Categoría: {name}",
+    "kind": "Tipo de descuento",
+    "percent": "Porcentaje",
+    "fixedPrice": "Precio rebajado",
+    "value": "Valor",
+    "valueHint": "El porcentaje (1 a 90) o el precio nuevo en pesos.",
+    "valueInvalid": "Escribí un número, como 20 o 1.500.",
+    "firstDay": "Primer día",
+    "lastDay": "Último día (incluido)",
+    "create": "Crear promoción",
+    "end": "Terminar {name}",
+    "off": "{value} % menos",
+    "period": "del {from} al {to}",
+    "ended": "Terminada",
+    "empty": "Todavía no hay promociones.",
+    "unavailable": "No pudimos mostrar las promociones."
   }
 }

@@ -6,7 +6,15 @@ it("cannot be used to end its script element", () => {
     name: "</script><script>alert(1)</script>",
     description: "",
     brand: "",
-    variants: [{ id: "1", option_values: {}, price_cents: 150_050, available: false }],
+    variants: [
+      {
+        id: "1",
+        option_values: {},
+        original_price_cents: null,
+        price_cents: 150_050,
+        available: false,
+      },
+    ],
   } as unknown as Parameters<typeof productJsonLd>[0];
 
   const json = productJsonLd(product);

@@ -23,7 +23,7 @@ export function ProductGrid({ products }: { products: ProductSummary[] }) {
               <span className="font-medium">{product.name}</span>
               <span className="text-lg font-semibold">
                 {product.price_varies && <span className="text-sm font-normal">{t("from")} </span>}
-                <Price cents={product.price_cents} />
+                <Price cents={product.price_cents} originalCents={product.original_price_cents} />
               </span>
               {!product.available && (
                 <span className="text-sm text-text-muted">{t("outOfStock")}</span>

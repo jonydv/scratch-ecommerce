@@ -464,6 +464,58 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/staff/notice": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Notice */
+    get: operations["read_notice_api_v1_staff_notice_get"];
+    /** Update Notice */
+    put: operations["update_notice_api_v1_staff_notice_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/pages": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Pages */
+    get: operations["list_pages_api_v1_staff_pages_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/pages/{slug}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Update Page */
+    put: operations["update_page_api_v1_staff_pages__slug__put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/staff/products": {
     parameters: {
       query?: never;
@@ -585,6 +637,41 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/staff/promotions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Promotions */
+    get: operations["list_promotions_api_v1_staff_promotions_get"];
+    put?: never;
+    /** Create Promotion */
+    post: operations["create_promotion_api_v1_staff_promotions_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/promotions/{promotion_id}/end": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** End Promotion */
+    post: operations["end_promotion_api_v1_staff_promotions__promotion_id__end_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/staff/users": {
     parameters: {
       query?: never;
@@ -687,6 +774,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/store/pages/{slug}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Page */
+    get: operations["read_page_api_v1_store_pages__slug__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/store/products": {
     parameters: {
       query?: never;
@@ -713,6 +817,23 @@ export interface paths {
     };
     /** Read Product */
     get: operations["read_product_api_v1_store_products__slug__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/store/site": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Site */
+    get: operations["read_site_api_v1_store_site_get"];
     put?: never;
     post?: never;
     delete?: never;
@@ -993,6 +1114,11 @@ export interface components {
       /** Next Date */
       next_date: string | null;
     };
+    /**
+     * DiscountKind
+     * @enum {string}
+     */
+    DiscountKind: "percent" | "fixed_price";
     /** EmailChangeRequestIn */
     EmailChangeRequestIn: {
       /**
@@ -1034,6 +1160,7 @@ export interface components {
       | "STORAGE_UNAVAILABLE"
       | "INSUFFICIENT_STOCK"
       | "CART_FULL"
+      | "PAGE_EMPTY"
       | "GOOGLE_SIGN_IN_FAILED"
       | "STAFF_ACCOUNT_CANNOT_BE_CLOSED"
       | "FORBIDDEN"
@@ -1161,6 +1288,23 @@ export interface components {
      * @enum {string}
      */
     MovementReason: "initial" | "purchase" | "correction" | "damage";
+    /** NoticeIn */
+    NoticeIn: {
+      /** First Day */
+      first_day?: string | null;
+      /** Last Day */
+      last_day?: string | null;
+      /**
+       * Link
+       * @default
+       */
+      link: string;
+      /**
+       * Text
+       * @default
+       */
+      text: string;
+    };
     /** OptionIn */
     OptionIn: {
       /** Name */
@@ -1175,6 +1319,56 @@ export interface components {
       /** Values */
       values: string[];
     };
+    /** PageIn */
+    PageIn: {
+      /**
+       * Body
+       * @default
+       */
+      body: string;
+      /**
+       * Is Published
+       * @default false
+       */
+      is_published: boolean;
+      /** Title */
+      title: string;
+    };
+    /** PageLinkOut */
+    PageLinkOut: {
+      slug: components["schemas"]["PageSlug"];
+      /** Title */
+      title: string;
+    };
+    /** PageOut */
+    PageOut: {
+      /**
+       * Body
+       * @default
+       */
+      body: string;
+      /**
+       * Is Published
+       * @default false
+       */
+      is_published: boolean;
+      slug: components["schemas"]["PageSlug"];
+      /** Title */
+      title: string;
+    };
+    /**
+     * PageSlug
+     * @description The information pages of docs/plan/04-catalog-and-content.md. Their addresses are fixed.
+     * @enum {string}
+     */
+    PageSlug:
+      | "quienes-somos"
+      | "envios"
+      | "cambios-y-devoluciones"
+      | "preguntas-frecuentes"
+      | "contacto"
+      | "terminos"
+      | "privacidad";
     /** PasswordChangeIn */
     PasswordChangeIn: {
       /** Current Password */
@@ -1200,7 +1394,8 @@ export interface components {
       | "edit_catalog"
       | "adjust_stock"
       | "manage_waiting_list"
-      | "manage_shipping";
+      | "manage_shipping"
+      | "edit_content";
     /** ProductDataIn */
     ProductDataIn: {
       /**
@@ -1306,6 +1501,66 @@ export interface components {
       /** Variant Count */
       variant_count: number;
     };
+    /** PromotionIn */
+    PromotionIn: {
+      /**
+       * First Day
+       * Format: date
+       */
+      first_day: string;
+      kind: components["schemas"]["DiscountKind"];
+      /**
+       * Last Day
+       * Format: date
+       */
+      last_day: string;
+      /** Name */
+      name: string;
+      scope: components["schemas"]["PromotionScope"];
+      /**
+       * Target Id
+       * Format: uuid
+       */
+      target_id: string;
+      /** Value */
+      value: number;
+    };
+    /** PromotionOut */
+    PromotionOut: {
+      /** Ended */
+      ended: boolean;
+      /**
+       * First Day
+       * Format: date
+       */
+      first_day: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      kind: components["schemas"]["DiscountKind"];
+      /**
+       * Last Day
+       * Format: date
+       */
+      last_day: string;
+      /** Name */
+      name: string;
+      scope: components["schemas"]["PromotionScope"];
+      /**
+       * Target Id
+       * Format: uuid
+       */
+      target_id: string;
+      /** Value */
+      value: number;
+    };
+    /**
+     * PromotionScope
+     * @enum {string}
+     */
+    PromotionScope: "product" | "category";
     /** ProvidersOut */
     ProvidersOut: {
       /** Google */
@@ -1348,6 +1603,18 @@ export interface components {
       expires_at: string;
       /** Token */
       token: string;
+    };
+    /**
+     * SiteOut
+     * @description What every page of the store shows around its content.
+     */
+    SiteOut: {
+      /** Notice */
+      notice: string;
+      /** Notice Link */
+      notice_link: string;
+      /** Pages */
+      pages: components["schemas"]["PageLinkOut"][];
     };
     /** StaffUserOut */
     StaffUserOut: {
@@ -1438,6 +1705,8 @@ export interface components {
       image_key: string | null;
       /** Name */
       name: string;
+      /** Original Price Cents */
+      original_price_cents: number | null;
       /** Price Cents */
       price_cents: number;
       /** Price Varies */
@@ -1458,6 +1727,8 @@ export interface components {
       option_values: {
         [key: string]: string;
       };
+      /** Original Price Cents */
+      original_price_cents: number | null;
       /** Price Cents */
       price_cents: number;
     };
@@ -2470,6 +2741,136 @@ export interface operations {
       };
     };
   };
+  read_notice_api_v1_staff_notice_get: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["NoticeIn"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  update_notice_api_v1_staff_notice_put: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["NoticeIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  list_pages_api_v1_staff_pages_get: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PageOut"][];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  update_page_api_v1_staff_pages__slug__put: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path: {
+        slug: components["schemas"]["PageSlug"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PageIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
   list_products_api_v1_staff_products_get: {
     parameters: {
       query?: {
@@ -2782,6 +3183,103 @@ export interface operations {
       };
     };
   };
+  list_promotions_api_v1_staff_promotions_get: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PromotionOut"][];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  create_promotion_api_v1_staff_promotions_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PromotionIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CreatedOut"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  end_promotion_api_v1_staff_promotions__promotion_id__end_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path: {
+        promotion_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
   list_users_api_v1_staff_users_get: {
     parameters: {
       query?: {
@@ -2972,6 +3470,37 @@ export interface operations {
       };
     };
   };
+  read_page_api_v1_store_pages__slug__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        slug: components["schemas"]["PageSlug"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PageOut"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
   list_products_api_v1_store_products_get: {
     parameters: {
       query?: {
@@ -3023,6 +3552,35 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["StoreProductOut"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  read_site_api_v1_store_site_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SiteOut"];
         };
       };
       /** @description Client Error */

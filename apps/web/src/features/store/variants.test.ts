@@ -2,7 +2,13 @@ import { describe, expect, it } from "vitest";
 import { selectedVariant, variantFor } from "./variants";
 
 function variant(id: string, Talle: string, Color: string, available = true) {
-  return { id, option_values: { Talle, Color }, price_cents: 100, available };
+  return {
+    id,
+    option_values: { Talle, Color },
+    original_price_cents: null,
+    price_cents: 100,
+    available,
+  };
 }
 
 const variants = [

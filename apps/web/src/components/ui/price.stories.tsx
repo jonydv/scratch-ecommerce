@@ -17,6 +17,14 @@ export const Whole: Story = {
   },
 };
 
+export const Discounted: Story = {
+  args: { cents: 1_200_000, originalCents: 1_500_000 },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText(/15\.000$/).tagName).toBe("S");
+    await expect(canvas.getByText("Precio anterior")).toBeInTheDocument();
+  },
+};
+
 export const WithCents: Story = {
   args: { cents: 150_050 },
   play: async ({ canvas }) => {

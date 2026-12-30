@@ -66,7 +66,7 @@ async function Product({ params, searchParams }: Props) {
           <h1 className="text-3xl font-semibold">{product.name}</h1>
           {product.brand && <p className="text-text-muted">{product.brand}</p>}
           <p className="text-2xl font-semibold">
-            <Price cents={current.price_cents} />
+            <Price cents={current.price_cents} originalCents={current.original_price_cents} />
           </p>
 
           {product.options.map((option) => (
