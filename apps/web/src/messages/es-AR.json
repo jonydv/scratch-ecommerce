@@ -124,7 +124,8 @@
     "STORAGE_UNAVAILABLE": "Todavía no se pueden subir fotos en este entorno.",
     "INSUFFICIENT_STOCK": "No hay stock suficiente para descontar esa cantidad.",
     "CART_FULL": "El carrito ya tiene el máximo de productos distintos.",
-    "PAGE_EMPTY": "Escribí el texto antes de publicar la página."
+    "PAGE_EMPTY": "Escribí el texto antes de publicar la página.",
+    "TOO_MANY_ADDRESSES": "Llegaste al máximo de direcciones. Quitá una para agregar otra."
   },
   "home": {
     "comingSoon": "Estamos preparando la tienda.",
@@ -409,5 +410,20 @@
     "isDraft": "borrador",
     "footerLabel": "Información",
     "unavailable": "No pudimos mostrar los contenidos."
+  },
+  "addresses": {
+    "title": "Mis direcciones",
+    "new": "Agregar una dirección",
+    "locality": "Localidad",
+    "chooseLocality": "Elegí tu localidad",
+    "street": "Calle o camino",
+    "number": "Número (opcional)",
+    "reference": "Cómo encontrar la casa",
+    "referenceHint": "Color, portón, qué hay cerca. Ayuda mucho a quien reparte.",
+    "phone": "Teléfono",
+    "add": "Guardar dirección",
+    "remove": "Quitar {street}",
+    "empty": "Todavía no cargaste ninguna dirección.",
+    "noDelivery": "Ya no repartimos en esta localidad."
   }
 }

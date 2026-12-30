@@ -859,6 +859,41 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/users/me/addresses": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Addresses */
+    get: operations["list_addresses_api_v1_users_me_addresses_get"];
+    put?: never;
+    /** Add Address */
+    post: operations["add_address_api_v1_users_me_addresses_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/users/me/addresses/{address_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Remove Address */
+    delete: operations["remove_address_api_v1_users_me_addresses__address_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/waiting-list": {
     parameters: {
       query?: never;
@@ -930,6 +965,51 @@ export interface components {
      * @enum {string}
      */
     ActorType: "person" | "system" | "agent";
+    /** AddressIn */
+    AddressIn: {
+      /**
+       * Locality Id
+       * Format: uuid
+       */
+      locality_id: string;
+      /**
+       * Number
+       * @default
+       */
+      number: string;
+      /** Phone */
+      phone: string;
+      /** Reference */
+      reference: string;
+      /** Street */
+      street: string;
+    };
+    /** AddressOut */
+    AddressOut: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Locality Id
+       * Format: uuid
+       */
+      locality_id: string;
+      /** Locality Name */
+      locality_name: string;
+      /**
+       * Number
+       * @default
+       */
+      number: string;
+      /** Phone */
+      phone: string;
+      /** Reference */
+      reference: string;
+      /** Street */
+      street: string;
+    };
     /** AuditEntryOut */
     AuditEntryOut: {
       /** Action */
@@ -1160,6 +1240,7 @@ export interface components {
       | "STORAGE_UNAVAILABLE"
       | "INSUFFICIENT_STOCK"
       | "CART_FULL"
+      | "TOO_MANY_ADDRESSES"
       | "PAGE_EMPTY"
       | "GOOGLE_SIGN_IN_FAILED"
       | "STAFF_ACCOUNT_CANNOT_BE_CLOSED"
@@ -3613,6 +3694,103 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["CurrentUserOut"];
         };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  list_addresses_api_v1_users_me_addresses_get: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AddressOut"][];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  add_address_api_v1_users_me_addresses_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AddressIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  remove_address_api_v1_users_me_addresses__address_id__delete: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path: {
+        address_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Client Error */
       "4XX": {

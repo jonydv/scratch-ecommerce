@@ -37,6 +37,9 @@ async function Account() {
         <dt className="text-sm text-text-muted">{t("email")}</dt>
         <dd>{data.email}</dd>
       </dl>
+      <TextLink href={ROUTES.addresses} prefetch={false}>
+        {(await getTranslations("addresses"))("title")}
+      </TextLink>
       <h2 className="text-xl font-semibold">{t("emailTitle")}</h2>
       <ChangeEmailForm />
       <h2 className="text-xl font-semibold">{t("passwordTitle")}</h2>

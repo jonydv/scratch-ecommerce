@@ -96,6 +96,28 @@ test("register, verify, sign in, and recover the password", async ({ page }) => 
   });
 });
 
+test("save and remove a delivery address", async ({ page }) => {
+  const email = `direcciones-${Date.now()}@example.com`;
+  const password = `clave larga de prueba ${Date.now()}`;
+  await createAccount(page, "Dora Ciones", email, password);
+  await page.goto("/ingresar");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Contraseña").fill(password);
+  await page.getByRole("button", { name: "Ingresar" }).click();
+  await page.getByRole("link", { name: "Mis direcciones" }).click();
+  await expectAccessible(page);
+
+  await page.getByLabel("Localidad").selectOption({ index: 1 });
+  await page.getByLabel("Calle o camino").fill("Los Molles");
+  await page.getByLabel("Cómo encontrar la casa").fill("Portón verde");
+  await page.getByLabel("Teléfono").fill("2656 123456");
+  await page.getByRole("button", { name: "Guardar dirección" }).click();
+  await expect(page.getByRole("heading", { name: "Los Molles" })).toBeVisible();
+
+  await page.getByRole("button", { name: /Quitar Los Molles/ }).click();
+  await expect(page.getByText("Todavía no cargaste ninguna dirección.")).toBeVisible();
+});
+
 test("change the email and close the account", async ({ page }) => {
   const stamp = Date.now();
   const email = `antes-${stamp}@example.com`;
