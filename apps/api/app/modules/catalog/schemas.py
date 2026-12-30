@@ -6,10 +6,11 @@ from pydantic import BaseModel, Field, StringConstraints, model_validator
 from app.modules.catalog.constants import (
     MAX_OPTION_VALUES,
     MAX_OPTIONS,
+    MAX_SEARCH_LENGTH,
     MAX_SKU_LENGTH,
     MAX_VARIANTS,
 )
-from app.modules.catalog.enums import MissingItem, ProductStatus
+from app.modules.catalog.enums import MissingItem, ProductSort, ProductStatus
 from app.modules.inventory.enums import MovementReason
 
 MAX_PRICE_CENTS = 10**12
@@ -153,6 +154,17 @@ class ProductPageOut(BaseModel):
 
 class CreatedOut(BaseModel):
     id: UUID
+
+
+class StoreFilters(BaseModel):
+    """What a visitor asks the catalogue for."""
+
+    category: str | None = None
+    q: str = Field("", max_length=MAX_SEARCH_LENGTH)
+    featured: bool = False
+    on_sale: bool = False
+    in_stock: bool = False
+    sort: ProductSort = ProductSort.NEWEST
 
 
 class StoreCategoryOut(BaseModel):

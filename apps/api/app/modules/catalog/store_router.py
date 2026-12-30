@@ -3,12 +3,16 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Depends
 
 from app.dependencies import Db
 from app.modules.catalog import store
-from app.modules.catalog.constants import MAX_SEARCH_LENGTH
-from app.modules.catalog.schemas import StoreCategoryOut, StoreProductOut, StoreProductPageOut
+from app.modules.catalog.schemas import (
+    StoreCategoryOut,
+    StoreFilters,
+    StoreProductOut,
+    StoreProductPageOut,
+)
 
 router = APIRouter(prefix="/store", tags=["store"])
 
@@ -20,15 +24,9 @@ def list_categories(db: Db) -> list[StoreCategoryOut]:
 
 @router.get("/products")
 def list_products(
-    db: Db,
-    category: str | None = None,
-    q: Annotated[str, Query(max_length=MAX_SEARCH_LENGTH)] = "",
-    before: UUID | None = None,
-    featured: bool = False,
+    db: Db, filters: Annotated[StoreFilters, Depends()], before: UUID | None = None
 ) -> StoreProductPageOut:
-    items, cursor = store.list_products(
-        db, category=category, text=q, before=before, featured=featured
-    )
+    items, cursor = store.list_products(db, filters=filters, before=before)
     return StoreProductPageOut(items=items, next_cursor=cursor)
 
 
