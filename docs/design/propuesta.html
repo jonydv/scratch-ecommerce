@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Propuesta de diseño · Tienda del Corredor</title>
+<style>
+  /* Tres estilos: cada uno es solo otro juego de valores, como en tokens.css. */
+  :root, [data-estilo="sierra"] {
+    --fondo: #faf7f2; --tarjeta: #ffffff; --texto: #1d2320; --suave: #5a625c;
+    --primario: #1f5f4a; --sobre-primario: #ffffff; --acento: #a4461f; --borde: #e6e0d6;
+    --banda: #173f33; --sobre-banda: #f4efe6; --radio: 1rem; --radio-boton: 999px;
+    --titulo: Georgia, "Times New Roman", serif; --cuerpo: system-ui, "Segoe UI", Roboto, sans-serif;
+  }
+  [data-estilo="noche"] {
+    --fondo: #f4f4f6; --tarjeta: #ffffff; --texto: #14141a; --suave: #55555f;
+    --primario: #3730a3; --sobre-primario: #ffffff; --acento: #b0125f; --borde: #e2e2e8;
+    --banda: #14141f; --sobre-banda: #f4f4f8; --radio: .5rem; --radio-boton: .5rem;
+    --titulo: system-ui, "Segoe UI", Roboto, sans-serif;
+  }
+  [data-estilo="arcilla"] {
+    --fondo: #fbf3ec; --tarjeta: #fffdfb; --texto: #2b1d16; --suave: #6b574b;
+    --primario: #9a3b1c; --sobre-primario: #ffffff; --acento: #276152; --borde: #efdfd2;
+    --banda: #4a2314; --sobre-banda: #fbeee4; --radio: 1.5rem; --radio-boton: .75rem;
+    --titulo: "Trebuchet MS", "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: var(--cuerpo); background: var(--fondo); color: var(--texto); line-height: 1.5; }
+  h1, h2, h3 { font-family: var(--titulo); line-height: 1.15; }
+  .contenedor { max-width: 70rem; margin: 0 auto; padding: 0 1rem; }
+  .barra { position: sticky; top: 0; z-index: 2; background: #111; color: #fff; padding: .6rem 0; font-size: .875rem; }
+  .barra .contenedor { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
+  .barra button { font: inherit; color: #fff; background: transparent; border: 1px solid #777; border-radius: 999px; padding: .35rem .9rem; cursor: pointer; }
+  .barra button[aria-pressed="true"] { background: #fff; color: #111; }
+  .rotulo { margin: 3rem 0 .75rem; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--suave); }
+  .marco { border: 1px solid var(--borde); border-radius: var(--radio); overflow: hidden; background: var(--fondo); }
+  .aviso { background: var(--banda); color: var(--sobre-banda); text-align: center; padding: .5rem 1rem; font-size: .875rem; }
+  header.tienda { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--borde); background: var(--tarjeta); }
+  .marca { font-family: var(--titulo); font-size: 1.25rem; font-weight: 700; }
+  nav { display: flex; gap: 1.25rem; font-size: .95rem; color: var(--suave); }
+  .boton { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 1.4rem; border-radius: var(--radio-boton); border: 1px solid var(--primario); background: var(--primario); color: var(--sobre-primario); font: 600 1rem var(--cuerpo); cursor: pointer; }
+  .boton.secundario { background: transparent; color: var(--primario); }
+  .portada { display: grid; gap: 1.5rem; padding: 2.5rem 1.25rem; align-items: center; }
+  .portada h1 { font-size: clamp(2rem, 6vw, 3.4rem); }
+  .portada p { color: var(--suave); margin: 1rem 0 1.5rem; max-width: 32rem; font-size: 1.1rem; }
+  .paisaje { border-radius: var(--radio); width: 100%; height: auto; display: block; }
+  .acciones { display: flex; flex-wrap: wrap; gap: .75rem; }
+  .seccion { padding: 1.5rem 1.25rem 2.5rem; }
+  .seccion h2 { font-size: 1.6rem; margin-bottom: 1rem; }
+  .grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 1rem; }
+  .producto { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: var(--radio); overflow: hidden; }
+  .foto { aspect-ratio: 1; display: grid; place-items: center; background: color-mix(in srgb, var(--primario) 8%, var(--tarjeta)); color: var(--primario); }
+  .foto svg { width: 55%; height: 55%; }
+  .dato { padding: .75rem .9rem 1rem; }
+  .dato h3 { font: 600 1rem var(--cuerpo); }
+  .precio { font-size: 1.15rem; font-weight: 700; }
+  .antes { color: var(--suave); text-decoration: line-through; font-weight: 400; font-size: .9rem; margin-right: .4rem; }
+  .oferta { display: inline-block; font-size: .75rem; font-weight: 700; color: #fff; background: var(--acento); border-radius: 999px; padding: .1rem .6rem; }
+  .beneficios { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; }
+  .beneficio { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: var(--radio); padding: 1.25rem; }
+  .beneficio p { color: var(--suave); font-size: .95rem; }
+  .ficha, .compra { display: grid; gap: 1.5rem; padding: 1.5rem 1.25rem; }
+  .opciones { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0 1.25rem; }
+  .opcion { min-width: 3rem; min-height: 2.75rem; border: 1px solid #8a8f8b; border-radius: calc(var(--radio-boton) / 2); background: var(--tarjeta); color: var(--texto); font: 600 1rem var(--cuerpo); }
+  .opcion[aria-pressed="true"] { border: 2px solid var(--primario); color: var(--primario); }
+  .opcion:disabled { color: var(--suave); text-decoration: line-through; border-style: dashed; }
+  .entrega { border: 1px solid var(--borde); border-radius: var(--radio); padding: 1rem; background: var(--tarjeta); margin-top: 1rem; }
+  .linea { display: flex; justify-content: space-between; gap: 1rem; padding: .75rem 0; border-bottom: 1px solid var(--borde); }
+  .panel { display: grid; background: var(--tarjeta); }
+  .lateral { background: var(--banda); color: var(--sobre-banda); padding: 1rem; display: flex; flex-wrap: wrap; gap: .25rem; }
+  .lateral span { padding: .5rem .8rem; border-radius: .5rem; font-size: .95rem; }
+  .lateral span.activo { background: rgb(255 255 255 / .16); font-weight: 700; }
+  .contenido { padding: 1.25rem; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .95rem; min-width: 30rem; }
+  th, td { text-align: left; padding: .7rem .5rem; border-bottom: 1px solid var(--borde); }
+  th { color: var(--suave); font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; }
+  .estado { border: 1px solid currentColor; border-radius: 999px; padding: .1rem .6rem; font-size: .8rem; font-weight: 600; white-space: nowrap; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; margin: 1rem 0; }
+  .kpi { border: 1px solid var(--borde); border-radius: var(--radio); padding: .9rem; }
+  .kpi b { display: block; font-size: 1.6rem; }
+  footer.nota { color: var(--suave); font-size: .9rem; padding: 3rem 0; }
+  @media (min-width: 48rem) {
+    .portada, .ficha { grid-template-columns: 1fr 1fr; }
+    .compra { grid-template-columns: 3fr 2fr; }
+    .panel { grid-template-columns: 13rem 1fr; }
+    .lateral { flex-direction: column; flex-wrap: nowrap; }
+  }
+  :focus-visible { outline: 2px solid #0b57d0; outline-offset: 2px; }
+</style>
+</head>
+<body data-estilo="sierra">
+
+<div class="barra"><div class="contenedor">
+  <strong>Elegí un estilo:</strong>
+  <button type="button" data-elegir="sierra" aria-pressed="true">1 · Sierra (recomendado)</button>
+  <button type="button" data-elegir="noche" aria-pressed="false">2 · Noche</button>
+  <button type="button" data-elegir="arcilla" aria-pressed="false">3 · Arcilla</button>
+</div></div>
+
+<main class="contenedor">
+  <p class="rotulo">Portada</p>
+  <div class="marco">
+    <div class="aviso">Repartimos en la Costa de los Comechingones, de Papagayos a Merlo</div>
+    <header class="tienda">
+      <span class="marca">Tienda del Corredor</span>
+      <nav aria-label="Ejemplo"><span>Ropa</span><span>Calzado</span><span>Cocina</span></nav>
+      <span>Buscar · Mi cuenta · Carrito (2)</span>
+    </header>
+    <div class="portada">
+      <div>
+        <h1>Lo que necesitás, llevado hasta tu casa</h1>
+        <p>Una tienda del corredor: elegís online y lo entregamos en tu localidad, en un día que sabés antes de pagar.</p>
+        <div class="acciones">
+          <button class="boton" type="button">Ver productos</button>
+          <button class="boton secundario" type="button">Cómo comprar</button>
+        </div>
+      </div>
+      <svg class="paisaje" viewBox="0 0 480 340" role="img" aria-label="Ilustración de las sierras al atardecer">
+        <rect width="480" height="340" style="fill: color-mix(in srgb, var(--acento) 14%, var(--tarjeta))"/>
+        <circle cx="350" cy="100" r="46" style="fill: var(--acento); opacity: .75"/>
+        <path d="M0 230 90 130l60 55 75-100 90 120 60-60 105 100v95H0z" style="fill: var(--primario); opacity: .55"/>
+        <path d="M0 280 110 200l80 55 90-75 100 80 100-50v130H0z" style="fill: var(--banda)"/>
+      </svg>
+    </div>
+    <div class="seccion">
+      <h2>Destacados</h2>
+      <div class="grilla">
+        <article class="producto"><div class="foto"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M22 8 6 17l6 12 6-3v30h28V26l6 3 6-12-16-9a10 10 0 0 1-20 0z"/></svg></div><div class="dato"><h3>Remera básica</h3><p class="precio">$ 15.000</p></div></article>
+        <article class="producto"><div class="foto"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M4 34c8 0 12-10 14-18l12 8c2 8 12 10 22 12 8 2 9 6 8 12H4z"/></svg></div><div class="dato"><span class="oferta">Oferta</span><h3>Zapatilla urbana</h3><p class="precio"><span class="antes">$ 52.000</span>$ 45.000</p></div></article>
+        <article class="producto"><div class="foto"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M10 14h34v6h4a11 11 0 0 1 0 22h-5a14 14 0 0 1-13 10h-6a14 14 0 0 1-14-14zm34 14v8h4a4 4 0 0 0 0-8z"/></svg></div><div class="dato"><h3>Taza de cerámica</h3><p class="precio">$ 8.000</p></div></article>
+        <article class="producto"><div class="foto"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M20 20v-4a12 12 0 0 1 24 0v4h10l-4 36H14l-4-36zm6 0h12v-4a6 6 0 0 0-12 0z"/></svg></div><div class="dato"><h3>Bolso de tela</h3><p class="precio">$ 12.500</p></div></article>
+      </div>
+    </div>
+    <div class="seccion beneficios">
+      <div class="beneficio"><h3>Entrega con día fijo</h3><p>Sabés cuándo llega antes de pagar.</p></div>
+      <div class="beneficio"><h3>Tarjeta o transferencia</h3><p>Pagás en el sitio del proveedor: no guardamos tu tarjeta.</p></div>
+      <div class="beneficio"><h3>Te podés arrepentir</h3><p>Tenés 10 días para devolver lo que compraste.</p></div>
+    </div>
+  </div>
+
+  <p class="rotulo">Producto</p>
+  <div class="marco"><div class="ficha">
+    <div class="foto" style="border-radius: var(--radio)"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M22 8 6 17l6 12 6-3v30h28V26l6 3 6-12-16-9a10 10 0 0 1-20 0z"/></svg></div>
+    <div>
+      <h2 style="font-size: 2rem">Remera básica</h2>
+      <p class="precio" style="font-size: 1.75rem; margin: .5rem 0 1rem">$ 15.000</p>
+      <strong>Talle</strong>
+      <div class="opciones">
+        <button class="opcion" type="button" aria-pressed="false">S</button>
+        <button class="opcion" type="button" aria-pressed="true">M</button>
+        <button class="opcion" type="button" aria-pressed="false">L</button>
+        <button class="opcion" type="button" disabled aria-label="XL, sin stock">XL</button>
+      </div>
+      <button class="boton" type="button" style="width: 100%">Agregar al carrito</button>
+      <div class="entrega"><strong>Entrega en Carpintería</strong><p>Llega el viernes. El costo se ve antes de pagar.</p></div>
+    </div>
+  </div></div>
+
+  <p class="rotulo">Carrito</p>
+  <div class="marco"><div class="compra">
+    <div>
+      <h2>Tu carrito</h2>
+      <div class="linea"><span>Remera básica, talle M · 1</span><strong>$ 15.000</strong></div>
+      <div class="linea"><span>Taza de cerámica · 2</span><strong>$ 16.000</strong></div>
+    </div>
+    <div class="entrega">
+      <div class="linea"><span>Subtotal</span><strong>$ 31.000</strong></div>
+      <div class="linea"><span>Envío</span><span>Según tu localidad</span></div>
+      <button class="boton" type="button" style="width: 100%; margin-top: 1rem">Continuar la compra</button>
+    </div>
+  </div></div>
+
+  <p class="rotulo">Backoffice</p>
+  <div class="marco"><div class="panel">
+    <div class="lateral"><span>Inicio</span><span class="activo">Productos</span><span>Categorías</span><span>Lista de espera</span><span>Usuarios</span><span>Auditoría</span></div>
+    <div class="contenido">
+      <div style="display:flex; flex-wrap:wrap; gap:1rem; justify-content:space-between; align-items:center">
+        <h2>Productos</h2><button class="boton" type="button">Nuevo producto</button>
+      </div>
+      <div class="kpis">
+        <div class="kpi">Publicados<b>12</b></div><div class="kpi">Borradores<b>3</b></div><div class="kpi">Sin stock<b>2</b></div>
+      </div>
+      <table>
+        <thead><tr><th>Producto</th><th>Estado</th><th>Stock</th><th>Precio</th></tr></thead>
+        <tbody>
+          <tr><td>Remera básica</td><td><span class="estado">Publicado</span></td><td>30</td><td>$ 15.000</td></tr>
+          <tr><td>Zapatilla urbana</td><td><span class="estado">Publicado</span></td><td>0 · sin stock</td><td>$ 45.000</td></tr>
+          <tr><td>Bolso de tela</td><td><span class="estado">Borrador</span></td><td>8</td><td>$ 12.500</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div></div>
+
+  <footer class="nota">
+    Boceto para elegir la dirección visual. Los productos, precios y textos son de ejemplo, y las ilustraciones reemplazan a las fotos.
+    Los textos legales (como el plazo de arrepentimiento) hay que confirmarlos antes de publicar.
+  </footer>
+</main>
+
+<script>
+  for (const boton of document.querySelectorAll("[data-elegir]")) {
+    boton.addEventListener("click", () => {
+      document.body.dataset.estilo = boton.dataset.elegir;
+      for (const otro of document.querySelectorAll("[data-elegir]")) {
+        otro.setAttribute("aria-pressed", String(otro === boton));
+      }
+    });
+  }
+</script>
+</body>
+</html>
