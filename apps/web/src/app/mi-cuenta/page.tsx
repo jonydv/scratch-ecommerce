@@ -37,6 +37,9 @@ async function Account() {
         <dt className="text-sm text-text-muted">{t("email")}</dt>
         <dd>{data.email}</dd>
       </dl>
+      <TextLink href={ROUTES.orders} prefetch={false}>
+        {(await getTranslations("orders.own"))("title")}
+      </TextLink>
       <TextLink href={ROUTES.addresses} prefetch={false}>
         {(await getTranslations("addresses"))("title")}
       </TextLink>

@@ -13,6 +13,7 @@ export default defineConfig({
     "waiting-list.spec.ts",
     "store.spec.ts",
     "content.spec.ts",
+    "checkout.spec.ts",
   ],
   forbidOnly: Boolean(process.env.CI),
   use: { ...devices["Pixel 7"], baseURL: "http://localhost:3000", trace: "retain-on-failure" },

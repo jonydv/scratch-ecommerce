@@ -122,11 +122,17 @@
     "INVALID_IMAGE": "El archivo no sirve. Subí una foto JPG, PNG o WebP de hasta 8 MB.",
     "TOO_MANY_IMAGES": "El producto ya tiene el máximo de fotos.",
     "STORAGE_UNAVAILABLE": "Todavía no se pueden subir fotos en este entorno.",
-    "INSUFFICIENT_STOCK": "No hay stock suficiente para descontar esa cantidad.",
+    "INSUFFICIENT_STOCK": "No hay stock suficiente.",
     "CART_FULL": "El carrito ya tiene el máximo de productos distintos.",
     "PAGE_EMPTY": "Escribí el texto antes de publicar la página.",
     "TOO_MANY_ADDRESSES": "Llegaste al máximo de direcciones. Quitá una para agregar otra.",
-    "TOO_MANY_BANNERS": "Ya hay tres banners. Quitá uno para sumar otro."
+    "TOO_MANY_BANNERS": "Ya hay tres banners. Quitá uno para sumar otro.",
+    "CART_EMPTY": "Tu carrito está vacío.",
+    "DELIVERY_UNAVAILABLE": "Todavía no podemos entregar en esa localidad.",
+    "PRICE_CHANGED": "El total cambió. Revisalo y confirmá de nuevo.",
+    "PAYMENTS_UNAVAILABLE": "Todavía no estamos recibiendo pagos.",
+    "TOO_MANY_OPEN_ORDERS": "Ya tenés varios pedidos sin pagar. Pagalos o esperá a que venzan.",
+    "INVALID_STATE_TRANSITION": "El pedido no puede cambiar de esa manera."
   },
   "home": {
     "comingSoon": "Estamos preparando la tienda.",
@@ -391,9 +397,10 @@
     "feePending": "a confirmar",
     "nextDate": "Próxima entrega: {date}.",
     "outsideArea": "Por ahora repartimos solo de Papagayos a Merlo.",
-    "notYet": "Todavía no se puede pagar online. Estamos terminando la tienda.",
     "free": "Gratis",
-    "freeFrom": "Gratis desde {amount} en productos."
+    "freeFrom": "Gratis desde {amount} en productos.",
+    "continue": "Continuar la compra",
+    "chooseToContinue": "Elegí tu localidad para continuar."
   },
   "localities": {
     "title": "Localidades",
@@ -514,5 +521,84 @@
     "noNarrow": "sin imagen para celular",
     "empty": "Todavía no hay banners. La portada se ve igual sin ellos.",
     "unavailable": "No pudimos mostrar los banners."
+  },
+  "orders": {
+    "summary": {
+      "subtotal": "Productos",
+      "shipping": "Envío",
+      "free": "Gratis",
+      "total": "Total"
+    },
+    "checkout": {
+      "title": "Finalizar compra",
+      "yourData": "Tus datos",
+      "fullName": "Nombre y apellido",
+      "email": "Email",
+      "emailHint": "Ahí te mandamos los datos para transferir y el seguimiento.",
+      "phone": "Teléfono",
+      "delivery": "Entrega",
+      "street": "Calle o camino",
+      "number": "Número (opcional)",
+      "reference": "Referencia para encontrarte",
+      "referenceHint": "Color de la casa, entre qué calles, algo que se vea desde afuera.",
+      "availableUntil": "Estoy en la zona hasta (opcional)",
+      "availableUntilHint": "Solo si estás de vacaciones.",
+      "payment": "Pago",
+      "transfer": "Por transferencia. Al confirmar te damos un alias y un CVU; el stock queda reservado 24 horas.",
+      "confirm": "Confirmar el pedido",
+      "summary": "Tu pedido",
+      "arrives": "Llega a {locality} el {date}.",
+      "back": "Volver al carrito",
+      "noDelivery": "Todavía no podemos entregar en {locality}."
+    },
+    "page": {
+      "title": "Tu pedido",
+      "number": "Pedido {number}",
+      "status": {
+        "pending_payment": "Esperando tu pago",
+        "paid": "Pago confirmado",
+        "expired": "El pedido venció sin pago"
+      },
+      "arrives": "Te lo llevamos a {locality} el {date}.",
+      "otherAmount": "Recibimos {amount}, que no coincide con el total. Lo vamos a revisar y te contactamos.",
+      "transfer": "Transferí para confirmar",
+      "amount": "Monto exacto",
+      "alias": "Alias",
+      "cvu": "CVU",
+      "exact": "Transferí justo ese monto antes del {deadline}.",
+      "preparing": "Estamos generando los datos para transferir. Actualizá en un momento.",
+      "check": "Ya transferí, actualizar",
+      "summary": "Detalle",
+      "keep": "Guardá la dirección de esta página: con ella ves tu pedido sin ingresar.",
+      "unavailable": "No pudimos mostrar el pedido. Probá de nuevo en un momento."
+    },
+    "own": {
+      "title": "Mis pedidos",
+      "empty": "Todavía no hiciste pedidos."
+    },
+    "staff": {
+      "title": "Pedidos",
+      "one": "Pedido",
+      "empty": "Todavía no hay pedidos.",
+      "newest": "Ver los más nuevos",
+      "unavailable": "No pudimos cargar los pedidos.",
+      "status": {
+        "pending_payment": "Sin pagar",
+        "paid": "Pagado",
+        "expired": "Vencido"
+      },
+      "review": "Llegó plata que no confirmó el pedido: revisalo.",
+      "received": "Llegaron {received} y el total es {total}.",
+      "confirm": "Confirmar el pedido igual",
+      "reason": "Motivo",
+      "reasonHint": "Qué se acordó con la persona. Queda registrado.",
+      "customer": "Cliente",
+      "address": "Dirección",
+      "delivery": "Entrega",
+      "availableUntil": "en la zona hasta el {date}",
+      "history": "Historial",
+      "byStaff": "el equipo",
+      "bySystem": "automático"
+    }
   }
 }

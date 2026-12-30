@@ -10,5 +10,6 @@ export const ROUTES = {
   linkGoogle: "/ingresar/google/confirmar",
   confirmNewEmail: "/confirmar-email-nuevo",
   closeAccount: "/mi-cuenta/cerrar",
+  orders: "/mi-cuenta/pedidos",
   addresses: "/mi-cuenta/direcciones",
 } as const;

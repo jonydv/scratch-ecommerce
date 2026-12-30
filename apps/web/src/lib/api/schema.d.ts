@@ -639,6 +639,57 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/staff/orders": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Orders */
+    get: operations["list_orders_api_v1_staff_orders_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/orders/{order_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Staff Order */
+    get: operations["read_staff_order_api_v1_staff_orders__order_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/orders/{order_id}/confirmation": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Confirm Order */
+    post: operations["confirm_order_api_v1_staff_orders__order_id__confirmation_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/staff/pages": {
     parameters: {
       query?: never;
@@ -948,6 +999,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/store/orders": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Place Order */
+    post: operations["place_order_api_v1_store_orders_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/store/orders/{order_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Order */
+    get: operations["read_order_api_v1_store_orders__order_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/store/pages/{slug}": {
     parameters: {
       query?: never;
@@ -1063,6 +1148,23 @@ export interface paths {
     post?: never;
     /** Remove Address */
     delete: operations["remove_address_api_v1_users_me_addresses__address_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/users/me/orders": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Own Orders */
+    get: operations["list_own_orders_api_v1_users_me_orders_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -1408,6 +1510,51 @@ export interface components {
        */
       challenge_id: string;
     };
+    /** CheckoutIn */
+    CheckoutIn: {
+      /** Available Until */
+      available_until?: string | null;
+      /**
+       * Email
+       * Format: email
+       */
+      email: string;
+      /** Expected Total Cents */
+      expected_total_cents: number;
+      /** Full Name */
+      full_name: string;
+      /**
+       * Idempotency Key
+       * Format: uuid
+       */
+      idempotency_key: string;
+      /**
+       * Locality Id
+       * Format: uuid
+       */
+      locality_id: string;
+      /**
+       * Number
+       * @default
+       */
+      number: string;
+      /** Phone */
+      phone: string;
+      /** Reference */
+      reference: string;
+      /** Street */
+      street: string;
+    };
+    /** CheckoutOut */
+    CheckoutOut: {
+      /** Access Token */
+      access_token: string;
+      /**
+       * Order Id
+       * Format: uuid
+       */
+      order_id: string;
+    };
     /** ClosureIn */
     ClosureIn: {
       /**
@@ -1448,6 +1595,11 @@ export interface components {
       challenge_id: string;
       /** Code */
       code: string;
+    };
+    /** ConfirmOrderIn */
+    ConfirmOrderIn: {
+      /** Reason */
+      reason: string;
     };
     /** CreatedOut */
     CreatedOut: {
@@ -1531,6 +1683,12 @@ export interface components {
       | "TOO_MANY_ADDRESSES"
       | "PAGE_EMPTY"
       | "TOO_MANY_BANNERS"
+      | "CART_EMPTY"
+      | "DELIVERY_UNAVAILABLE"
+      | "PRICE_CHANGED"
+      | "PAYMENTS_UNAVAILABLE"
+      | "TOO_MANY_OPEN_ORDERS"
+      | "INVALID_STATE_TRANSITION"
       | "GOOGLE_SIGN_IN_FAILED"
       | "STAFF_ACCOUNT_CANNOT_BE_CLOSED"
       | "FORBIDDEN"
@@ -1656,12 +1814,6 @@ export interface components {
      * @enum {string}
      */
     MissingItem: "category" | "description" | "size_guide" | "active_variant" | "price" | "stock";
-    /**
-     * MovementReason
-     * @description Why the stock changed. Sales and returns get their own reasons with orders.
-     * @enum {string}
-     */
-    MovementReason: "initial" | "purchase" | "correction" | "damage";
     /** NoticeIn */
     NoticeIn: {
       /** First Day */
@@ -1692,6 +1844,92 @@ export interface components {
       name: string;
       /** Values */
       values: string[];
+    };
+    /** OrderHistoryOut */
+    OrderHistoryOut: {
+      /** By Staff */
+      by_staff: boolean;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Reason */
+      reason: string;
+      status: components["schemas"]["OrderStatus"];
+    };
+    /** OrderItemOut */
+    OrderItemOut: {
+      /** Option Values */
+      option_values: {
+        [key: string]: string;
+      };
+      /** Product Name */
+      product_name: string;
+      /** Quantity */
+      quantity: number;
+      /** Total Cents */
+      total_cents: number;
+      /** Unit Price Cents */
+      unit_price_cents: number;
+    };
+    /** OrderOut */
+    OrderOut: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Delivery Date
+       * Format: date
+       */
+      delivery_date: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Items */
+      items: components["schemas"]["OrderItemOut"][];
+      /** Locality Name */
+      locality_name: string;
+      /** Number */
+      number: string;
+      payment: components["schemas"]["PaymentOut"] | null;
+      /** Shipping Cents */
+      shipping_cents: number;
+      status: components["schemas"]["OrderStatus"];
+      /** Subtotal Cents */
+      subtotal_cents: number;
+      /** Total Cents */
+      total_cents: number;
+    };
+    /**
+     * OrderStatus
+     * @description Those reachable today. The rest arrive with preparation and delivery.
+     * @enum {string}
+     */
+    OrderStatus: "pending_payment" | "paid" | "expired";
+    /** OwnOrderOut */
+    OwnOrderOut: {
+      /** Access Token */
+      access_token: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Number */
+      number: string;
+      status: components["schemas"]["OrderStatus"];
+      /** Total Cents */
+      total_cents: number;
     };
     /** PageIn */
     PageIn: {
@@ -1757,6 +1995,29 @@ export interface components {
       /** Token */
       token: string;
     };
+    /** PaymentOut */
+    PaymentOut: {
+      /** Alias */
+      alias: string;
+      /** Amount Cents */
+      amount_cents: number;
+      /** Cvu */
+      cvu: string;
+      /**
+       * Expires At
+       * Format: date-time
+       */
+      expires_at: string;
+      /** Received Cents */
+      received_cents: number;
+      status: components["schemas"]["PaymentStatus"];
+    };
+    /**
+     * PaymentStatus
+     * @description docs/plan/03-domain-model-and-states.md. Refund states arrive with refunds.
+     * @enum {string}
+     */
+    PaymentStatus: "created" | "pending" | "approved" | "expired";
     /**
      * Permission
      * @enum {string}
@@ -1769,7 +2030,9 @@ export interface components {
       | "adjust_stock"
       | "manage_waiting_list"
       | "manage_shipping"
-      | "edit_content";
+      | "edit_content"
+      | "view_orders"
+      | "manage_orders";
     /** PictureOut */
     PictureOut: {
       /** Height */
@@ -2016,6 +2279,92 @@ export interface components {
       /** Pages */
       pages: components["schemas"]["PageLinkOut"][];
     };
+    /** StaffOrderOut */
+    StaffOrderOut: {
+      /** Available Until */
+      available_until: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Delivery Date
+       * Format: date
+       */
+      delivery_date: string;
+      /** Email */
+      email: string;
+      /** Full Name */
+      full_name: string;
+      /** History */
+      history: components["schemas"]["OrderHistoryOut"][];
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Items */
+      items: components["schemas"]["OrderItemOut"][];
+      /** Locality Name */
+      locality_name: string;
+      /** Needs Review */
+      needs_review: boolean;
+      /** Number */
+      number: string;
+      payment: components["schemas"]["PaymentOut"] | null;
+      /** Phone */
+      phone: string;
+      /** Reference */
+      reference: string;
+      /** Shipping Cents */
+      shipping_cents: number;
+      status: components["schemas"]["OrderStatus"];
+      /** Street */
+      street: string;
+      /** Street Number */
+      street_number: string;
+      /** Subtotal Cents */
+      subtotal_cents: number;
+      /** Total Cents */
+      total_cents: number;
+    };
+    /** StaffOrderPageOut */
+    StaffOrderPageOut: {
+      /** Items */
+      items: components["schemas"]["StaffOrderSummaryOut"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+    };
+    /** StaffOrderSummaryOut */
+    StaffOrderSummaryOut: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Delivery Date
+       * Format: date
+       */
+      delivery_date: string;
+      /** Full Name */
+      full_name: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Locality Name */
+      locality_name: string;
+      /** Needs Review */
+      needs_review: boolean;
+      /** Number */
+      number: string;
+      status: components["schemas"]["OrderStatus"];
+      /** Total Cents */
+      total_cents: number;
+    };
     /** StaffUserOut */
     StaffUserOut: {
       /** Email */
@@ -2040,7 +2389,11 @@ export interface components {
     StockMovementIn: {
       /** Quantity */
       quantity: number;
-      reason: components["schemas"]["MovementReason"];
+      /**
+       * Reason
+       * @enum {string}
+       */
+      reason: "initial" | "purchase" | "correction" | "damage";
     };
     /** StoreCategoryOut */
     StoreCategoryOut: {
@@ -3621,6 +3974,107 @@ export interface operations {
       };
     };
   };
+  list_orders_api_v1_staff_orders_get: {
+    parameters: {
+      query?: {
+        before?: string | null;
+      };
+      header?: {
+        "x-session-token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StaffOrderPageOut"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  read_staff_order_api_v1_staff_orders__order_id__get: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path: {
+        order_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StaffOrderOut"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  confirm_order_api_v1_staff_orders__order_id__confirmation_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path: {
+        order_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ConfirmOrderIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
   list_pages_api_v1_staff_pages_get: {
     parameters: {
       query?: never;
@@ -4315,6 +4769,75 @@ export interface operations {
       };
     };
   };
+  place_order_api_v1_store_orders_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+        "x-cart-token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CheckoutIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CheckoutOut"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  read_order_api_v1_store_orders__order_id__get: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-order-token"?: string;
+      };
+      path: {
+        order_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrderOut"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
   read_page_api_v1_store_pages__slug__get: {
     parameters: {
       query?: never;
@@ -4559,6 +5082,37 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  list_own_orders_api_v1_users_me_orders_get: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OwnOrderOut"][];
+        };
       };
       /** @description Client Error */
       "4XX": {

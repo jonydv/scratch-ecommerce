@@ -7,6 +7,8 @@ export const STAFF_ROUTES = {
   contents: "/backoffice/contenidos",
   banners: "/backoffice/banners",
   localities: "/backoffice/localidades",
+  orders: "/backoffice/pedidos",
+  order: (id: string) => `/backoffice/pedidos/${id}`,
   waitingList: "/backoffice/lista-de-espera",
   categories: "/backoffice/categorias",
   products: "/backoffice/productos",

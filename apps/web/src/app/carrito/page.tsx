@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import NextLink from "next/link";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
@@ -33,7 +34,16 @@ const dayFormat = new Intl.DateTimeFormat(LOCALE, {
   timeZone: "UTC",
 });
 
-async function Delivery({ locality, subtotal }: { locality?: string; subtotal: number }) {
+async function Delivery({
+  locality,
+  subtotal,
+  ready,
+}: {
+  locality?: string;
+  subtotal: number;
+  /** Everything in the cart can be bought. */
+  ready: boolean;
+}) {
   const options = await getDeliveryOptions();
   const t = await getTranslations("cart");
   if (!options?.length) return null;
@@ -76,6 +86,16 @@ async function Delivery({ locality, subtotal }: { locality?: string; subtotal: n
             <p>{t("nextDate", { date: dayFormat.format(new Date(chosen.next_date)) })}</p>
           )}
         </div>
+      )}
+      {!chosen && <p>{t("chooseToContinue")}</p>}
+      {chosen && chosen.fee_cents !== null && ready && (
+        <NextLink
+          href={STORE_ROUTES.checkout(chosen.id)}
+          prefetch={false}
+          className={buttonVariants()}
+        >
+          {t("continue")}
+        </NextLink>
       )}
       <p className="text-sm text-text-muted">{t("outsideArea")}</p>
     </div>
@@ -167,8 +187,8 @@ async function Cart({ searchParams }: Pick<Props, "searchParams">) {
             <Delivery
               locality={typeof localidad === "string" ? localidad : undefined}
               subtotal={data.subtotal_cents}
+              ready={data.removed === 0 && data.lines.every((line) => line.available)}
             />
-            <Alert title={t("notYet")} />
           </div>
         </div>
       )}
