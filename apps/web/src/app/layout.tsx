@@ -3,6 +3,7 @@ import { NextIntlClientProvider, useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { TextLink } from "@/components/ui/link";
 import { ROUTES } from "@/features/auth/routes";
+import { STORE_ROUTES } from "@/features/store/routes";
 import { LOCALE } from "@/i18n/config";
 import { font } from "@/styles/font";
 import "./globals.css";
@@ -20,14 +21,34 @@ function Header() {
   const t = useTranslations();
 
   return (
-    <header className="flex items-center justify-between gap-4 border-b border-divider px-4">
+    <header className="flex flex-wrap items-center justify-between gap-x-4 border-b border-divider px-4">
       <TextLink href="/" className="flex min-h-control items-center font-semibold">
         {t("app.name")}
       </TextLink>
-      {/* Prefetching would load the account forms on every page, past the size budget. */}
-      <TextLink href={ROUTES.account} prefetch={false} className="flex min-h-control items-center">
-        {t("auth.account.title")}
-      </TextLink>
+      {/* Prefetching would load these pages on every visit, past the size budget. */}
+      <nav aria-label={t("store.navLabel")} className="flex gap-4">
+        <TextLink
+          href={STORE_ROUTES.products}
+          prefetch={false}
+          className="flex min-h-control items-center"
+        >
+          {t("store.products")}
+        </TextLink>
+        <TextLink
+          href={STORE_ROUTES.cart}
+          prefetch={false}
+          className="flex min-h-control items-center"
+        >
+          {t("cart.short")}
+        </TextLink>
+        <TextLink
+          href={ROUTES.account}
+          prefetch={false}
+          className="flex min-h-control items-center"
+        >
+          {t("auth.account.title")}
+        </TextLink>
+      </nav>
     </header>
   );
 }

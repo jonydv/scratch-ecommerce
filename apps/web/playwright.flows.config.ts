@@ -6,7 +6,13 @@ import { defineConfig, devices } from "@playwright/test";
  */
 export default defineConfig({
   testDir: "e2e",
-  testMatch: ["accounts.spec.ts", "staff.spec.ts", "catalog.spec.ts", "waiting-list.spec.ts"],
+  testMatch: [
+    "accounts.spec.ts",
+    "staff.spec.ts",
+    "catalog.spec.ts",
+    "waiting-list.spec.ts",
+    "store.spec.ts",
+  ],
   forbidOnly: Boolean(process.env.CI),
   use: { ...devices["Pixel 7"], baseURL: "http://localhost:3000", trace: "retain-on-failure" },
 });

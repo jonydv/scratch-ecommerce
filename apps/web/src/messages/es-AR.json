@@ -118,7 +118,8 @@
     "INVALID_IMAGE": "El archivo no sirve. Subí una foto JPG, PNG o WebP de hasta 8 MB.",
     "TOO_MANY_IMAGES": "El producto ya tiene el máximo de fotos.",
     "STORAGE_UNAVAILABLE": "Todavía no se pueden subir fotos en este entorno.",
-    "INSUFFICIENT_STOCK": "No hay stock suficiente para descontar esa cantidad."
+    "INSUFFICIENT_STOCK": "No hay stock suficiente para descontar esa cantidad.",
+    "CART_FULL": "El carrito ya tiene el máximo de productos distintos."
   },
   "home": {
     "comingSoon": "Estamos preparando la tienda.",
@@ -302,5 +303,63 @@
     "confirmTitle": "¿Borrar este email de la lista?",
     "confirm": "Sí, borrar",
     "unavailable": "No pudimos mostrar la lista. Revisá que tengas permiso."
+  },
+  "store": {
+    "navLabel": "Tienda",
+    "products": "Productos",
+    "categories": "Categorías",
+    "newest": "Novedades",
+    "seeAll": "Ver todos los productos",
+    "search": "Buscar productos",
+    "searchSubmit": "Buscar",
+    "empty": "Todavía no hay productos.",
+    "noResults": "No encontramos productos para «{text}».",
+    "unavailable": "No pudimos mostrar los productos. Probá de nuevo en un momento.",
+    "from": "Desde",
+    "outOfStock": "Sin stock",
+    "noPhoto": "Sin foto",
+    "photoAlt": "{name}, foto {number}",
+    "addToCart": "Agregar al carrito",
+    "sizeGuide": "Guía de talles"
+  },
+  "cart": {
+    "title": "Tu carrito",
+    "short": "Carrito",
+    "empty": "Tu carrito está vacío.",
+    "seeProducts": "Ver productos",
+    "quantity": "Cantidad",
+    "update": "Actualizar",
+    "remove": "Quitar",
+    "subtotal": "Subtotal",
+    "notEnough": "Ya no hay tantas unidades. Bajá la cantidad o quitalo.",
+    "removed": "{n, plural, one {Un producto ya no está a la venta y lo quitamos del total.} other {# productos ya no están a la venta y los quitamos del total.}}",
+    "locality": "¿Dónde te lo llevamos?",
+    "chooseLocality": "Elegí tu localidad",
+    "see": "Ver entrega",
+    "shippingCost": "Costo de envío:",
+    "feePending": "a confirmar",
+    "nextDate": "Próxima entrega: {date}.",
+    "outsideArea": "Por ahora repartimos solo de Papagayos a Merlo.",
+    "notYet": "Todavía no se puede pagar online. Estamos terminando la tienda."
+  },
+  "localities": {
+    "title": "Localidades",
+    "fee": "Costo de envío en pesos",
+    "feeHint": "Vacío: todavía sin definir. 0: envío gratis.",
+    "feeInvalid": "Escribilo como 1500 o 1.500,50.",
+    "days": "Días de reparto",
+    "weekdays": {
+      "0": "Lunes",
+      "1": "Martes",
+      "2": "Miércoles",
+      "3": "Jueves",
+      "4": "Viernes",
+      "5": "Sábado",
+      "6": "Domingo"
+    },
+    "active": "Se reparte acá",
+    "save": "Guardar {name}",
+    "noFee": "sin tarifa",
+    "unavailable": "No pudimos mostrar las localidades."
   }
 }
