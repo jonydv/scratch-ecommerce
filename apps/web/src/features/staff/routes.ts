@@ -9,6 +9,7 @@ export const STAFF_ROUTES = {
   localities: "/backoffice/localidades",
   orders: "/backoffice/pedidos",
   order: (id: string) => `/backoffice/pedidos/${id}`,
+  fulfilment: "/backoffice/preparacion",
   waitingList: "/backoffice/lista-de-espera",
   categories: "/backoffice/categorias",
   products: "/backoffice/productos",

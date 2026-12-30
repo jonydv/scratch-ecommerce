@@ -50,3 +50,48 @@ export async function confirmOrderAction(_: CatalogState, form: FormData): Promi
   refresh();
   return { done: true };
 }
+
+function fulfilled({ error, response }: { error?: unknown; response: Response }): CatalogState {
+  const code = errorCode(error);
+  if (code === "SESSION_EXPIRED") redirect(STAFF_ROUTES.signIn);
+  if (code === "VALIDATION_ERROR") return { invalid: ["form"] };
+  // Someone else may have moved the order: the list is brought up to date either way.
+  refresh();
+  return response.ok ? { done: true } : { error: code };
+}
+
+export async function fulfilmentStepAction(_: CatalogState, form: FormData): Promise<CatalogState> {
+  const client = api(await readSessionToken(STAFF_COOKIE));
+  const params = { path: { order_id: text(form, "orderId") } };
+  const reason = { reason: text(form, "reason") };
+  switch (text(form, "step")) {
+    case "preparation":
+      return fulfilled(
+        await client.POST("/api/v1/staff/fulfilment/{order_id}/preparation", { params }),
+      );
+    case "dispatch":
+      return fulfilled(
+        await client.POST("/api/v1/staff/fulfilment/{order_id}/dispatch", { params }),
+      );
+    case "delivery":
+      return fulfilled(
+        await client.POST("/api/v1/staff/fulfilment/{order_id}/delivery", {
+          params,
+          body: {
+            receiver_name: text(form, "receiverName"),
+            receiver_document: text(form, "receiverDocument"),
+          },
+        }),
+      );
+    case "failure":
+      return fulfilled(
+        await client.POST("/api/v1/staff/fulfilment/{order_id}/failure", { params, body: reason }),
+      );
+    case "return":
+      return fulfilled(
+        await client.POST("/api/v1/staff/fulfilment/{order_id}/return", { params, body: reason }),
+      );
+    default:
+      return { invalid: ["form"] };
+  }
+}

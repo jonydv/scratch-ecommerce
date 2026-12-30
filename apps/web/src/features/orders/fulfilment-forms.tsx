@@ -1,0 +1,81 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { TextField } from "@/components/ui/text-field";
+import { TextareaField } from "@/components/ui/textarea-field";
+import { CatalogForm } from "@/features/catalog/form-shell";
+import { fulfilmentStepAction } from "./actions";
+
+type Props = { orderId: string; number: string };
+
+/** A step with nothing to fill in. */
+export function StepButton({
+  orderId,
+  number,
+  step,
+}: Props & { step: "preparation" | "dispatch" }) {
+  const t = useTranslations("orders.fulfilment");
+
+  return (
+    <CatalogForm action={fulfilmentStepAction} submit={t(step, { number })} ids={{ orderId, step }}>
+      {() => null}
+    </CatalogForm>
+  );
+}
+
+export function DeliveryForm({ orderId, number }: Props) {
+  const t = useTranslations("orders.fulfilment");
+
+  return (
+    <CatalogForm
+      action={fulfilmentStepAction}
+      submit={t("delivery", { number })}
+      ids={{ orderId, step: "delivery" }}
+    >
+      {() => (
+        <div className="flex w-full flex-col gap-4">
+          <TextField label={t("receiverName")} name="receiverName" maxLength={120} required />
+          <TextField
+            label={t("receiverDocument")}
+            name="receiverDocument"
+            inputMode="numeric"
+            minLength={6}
+            maxLength={20}
+            required
+          />
+        </div>
+      )}
+    </CatalogForm>
+  );
+}
+
+export function ReasonForm({ orderId, number, step }: Props & { step: "failure" | "return" }) {
+  const t = useTranslations("orders.fulfilment");
+
+  return (
+    <details>
+      <summary className="min-h-control cursor-pointer py-3 font-medium">
+        {t(`${step}Title`)}
+      </summary>
+      <CatalogForm
+        action={fulfilmentStepAction}
+        submit={t(step, { number })}
+        variant="secondary"
+        ids={{ orderId, step }}
+      >
+        {() => (
+          <div className="w-full">
+            <TextareaField
+              label={t("reason")}
+              description={t("reasonHint")}
+              name="reason"
+              rows={2}
+              maxLength={300}
+              required
+            />
+          </div>
+        )}
+      </CatalogForm>
+    </details>
+  );
+}

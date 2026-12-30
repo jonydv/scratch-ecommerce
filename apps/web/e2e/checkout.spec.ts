@@ -85,7 +85,8 @@ test("a visitor buys by transfer without an account", async ({ browser, page }) 
       await buyer.getByLabel("Calle o camino").fill("Camino de prueba");
       await buyer.getByLabel("Referencia para encontrarte").fill("Portón verde");
       await buyer.getByRole("button", { name: "Confirmar el pedido" }).click();
-      await expect(buyer).toHaveURL(/\/pedido\//);
+      // Talo is asked for the account before answering.
+      await expect(buyer).toHaveURL(/\/pedido\//, { timeout: 30_000 });
       await expect(buyer.getByText("Esperando tu pago")).toBeVisible();
       await expectAccessible(buyer);
     });
@@ -112,6 +113,26 @@ test("a visitor buys by transfer without an account", async ({ browser, page }) 
       await row.getByRole("link").click();
       await expect(page.getByRole("heading", { name: "Historial" })).toBeVisible();
       await expectAccessible(page);
+    });
+
+    await test.step("the team prepares it, takes it out and delivers it", async () => {
+      const heading = await buyer.getByRole("heading", { level: 1 }).innerText();
+      const number = heading.split(" ").at(-1)!;
+      await page.goto("/backoffice/preparacion");
+      await expectAccessible(page);
+      await page.getByRole("button", { name: `Preparar el ${number}` }).click();
+      await page.getByRole("button", { name: `Sacar a reparto el ${number}` }).click();
+      const card = page.getByRole("listitem").filter({ hasText: number });
+      await card.getByLabel("Quién lo recibe").fill("Comprador de Prueba");
+      await card.getByLabel("Documento de quien recibe").fill("30123456");
+      await expectAccessible(page);
+      await card.getByRole("button", { name: `Entregar el ${number}` }).click();
+      await expect(card).toHaveCount(0);
+      await emailText(buyer, email, "está en camino");
+      await emailText(buyer, email, "Entregamos tu pedido");
+      await buyer.reload();
+      await expect(buyer.getByText("Pedido entregado")).toBeVisible();
+      await expectAccessible(buyer);
     });
   } finally {
     await setFee(page, before);

@@ -13,7 +13,7 @@ export function Panel({ title, children }: { title: string; children: ReactNode 
     <main data-area="backoffice" className="min-h-screen md:grid md:grid-cols-4 lg:grid-cols-5">
       <nav
         aria-label={t("navLabel")}
-        className="flex gap-1 overflow-x-auto border-b border-divider bg-card p-3 md:flex-col md:border-r md:border-b-0"
+        className="flex gap-1 overflow-x-auto border-b border-divider bg-card p-3 md:flex-col md:border-r md:border-b-0 print:hidden"
       >
         <Suspense>
           <StaffNav />

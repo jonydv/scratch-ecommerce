@@ -32,16 +32,25 @@ async function Order({ params }: Pick<Props, "params">) {
   if (!data) return <Alert variant="danger" title={t("unavailable")} />;
   const { payment, status } = data;
   const waiting = status === "pending_payment";
-  const odd = status !== "paid" && !!payment?.received_cents;
+  const expired = status === "expired";
+  const odd = (waiting || expired) && !!payment?.received_cents;
+  const onItsWay = status === "paid" || status === "preparing" || status === "in_transit";
 
   return (
     <>
       <h1 className="text-3xl font-extrabold">{t("number", { number: data.number })}</h1>
       <Alert
-        variant={status === "paid" ? "success" : status === "expired" ? "warning" : "info"}
+        variant={
+          status === "paid" || status === "delivered"
+            ? "success"
+            : expired || status === "delivery_failed" || status === "returned"
+              ? "warning"
+              : "info"
+        }
         title={t(`status.${status}`)}
       />
-      {status === "paid" && (
+      {status === "delivery_failed" && <p>{t("again", { date: formatDay(data.delivery_date) })}</p>}
+      {onItsWay && (
         <p>{t("arrives", { locality: data.locality_name, date: formatDay(data.delivery_date) })}</p>
       )}
       {odd && (

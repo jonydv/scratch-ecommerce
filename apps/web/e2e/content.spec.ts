@@ -43,6 +43,10 @@ test("the team writes a page and a notice", async ({ page }) => {
 
   await page.getByLabel("Texto del aviso").fill(notice);
   await page.getByRole("button", { name: "Guardar aviso" }).click();
+  // Leaving the page before the answer would cut the request short.
+  await expect(
+    page.locator("form").filter({ hasText: "Texto del aviso" }).getByRole("status"),
+  ).toBeVisible();
 
   await page.goto("/");
   await expect(page.getByText(notice)).toBeVisible();

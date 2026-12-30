@@ -64,6 +64,26 @@ async function Order({ params }: Pick<Props, "params">) {
         subtotal={data.subtotal_cents}
         shipping={data.shipping_cents}
       />
+      {data.attempts.length > 0 && (
+        <section aria-labelledby="attempts" className="flex flex-col gap-2">
+          <h2 id="attempts" className="text-xl font-bold">
+            {t("staff.attempts")}
+          </h2>
+          <ol>
+            {data.attempts.map((attempt) => (
+              <li key={attempt.created_at}>
+                {formatMoment(attempt.created_at)} ·{" "}
+                {attempt.delivered
+                  ? t("staff.receivedBy", {
+                      name: attempt.receiver_name,
+                      document: attempt.receiver_document,
+                    })
+                  : t("staff.notDelivered")}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
       <section aria-labelledby="history" className="flex flex-col gap-2">
         <h2 id="history" className="text-xl font-bold">
           {t("staff.history")}

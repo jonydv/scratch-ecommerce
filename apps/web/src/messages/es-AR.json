@@ -557,7 +557,12 @@
       "status": {
         "pending_payment": "Esperando tu pago",
         "paid": "Pago confirmado",
-        "expired": "El pedido venció sin pago"
+        "expired": "El pedido venció sin pago",
+        "preparing": "Estamos preparando tu pedido",
+        "in_transit": "Tu pedido está en camino",
+        "delivered": "Pedido entregado",
+        "delivery_failed": "No pudimos entregarlo",
+        "returned": "El pedido volvió a la tienda"
       },
       "arrives": "Te lo llevamos a {locality} el {date}.",
       "otherAmount": "Recibimos {amount}, que no coincide con el total. Lo vamos a revisar y te contactamos.",
@@ -570,7 +575,8 @@
       "check": "Ya transferí, actualizar",
       "summary": "Detalle",
       "keep": "Guardá la dirección de esta página: con ella ves tu pedido sin ingresar.",
-      "unavailable": "No pudimos mostrar el pedido. Probá de nuevo en un momento."
+      "unavailable": "No pudimos mostrar el pedido. Probá de nuevo en un momento.",
+      "again": "Lo volvemos a intentar el {date}."
     },
     "own": {
       "title": "Mis pedidos",
@@ -585,7 +591,12 @@
       "status": {
         "pending_payment": "Sin pagar",
         "paid": "Pagado",
-        "expired": "Vencido"
+        "expired": "Vencido",
+        "preparing": "Preparando",
+        "in_transit": "En camino",
+        "delivered": "Entregado",
+        "delivery_failed": "No entregado",
+        "returned": "Devuelto a la tienda"
       },
       "review": "Llegó plata que no confirmó el pedido: revisalo.",
       "received": "Llegaron {received} y el total es {total}.",
@@ -598,7 +609,32 @@
       "availableUntil": "en la zona hasta el {date}",
       "history": "Historial",
       "byStaff": "el equipo",
-      "bySystem": "automático"
+      "bySystem": "automático",
+      "attempts": "Visitas",
+      "receivedBy": "Recibió {name}, documento {document}",
+      "notDelivered": "No se pudo entregar"
+    },
+    "fulfilment": {
+      "title": "Preparación y entrega",
+      "empty": "No hay pedidos para preparar ni entregar.",
+      "print": "Para la hoja de ruta, imprimí esta página desde el navegador: los botones no salen.",
+      "zone": {
+        "north": "Vuelta norte",
+        "south": "Vuelta sur",
+        "local": "Local"
+      },
+      "preparation": "Preparar el {number}",
+      "dispatch": "Sacar a reparto el {number}",
+      "delivery": "Entregar el {number}",
+      "receiverName": "Quién lo recibe",
+      "receiverDocument": "Documento de quien recibe",
+      "failureTitle": "No se pudo entregar",
+      "failure": "Anotar que el {number} no se entregó",
+      "returnTitle": "Volvió a la tienda",
+      "return": "Dar por devuelto el {number}",
+      "reason": "Motivo",
+      "reasonHint": "Qué pasó. Queda registrado; no anotes datos de terceros.",
+      "noRetry": "Ya se usó el reintento. Contactá a la persona."
     }
   }
 }
