@@ -4,6 +4,8 @@ MAX_OPTION_VALUES = 30
 MAX_VARIANTS = 100
 MAX_SKU_LENGTH = 64
 PAGE_SIZE = 25
+STORE_PAGE_SIZE = 24
+MAX_SEARCH_LENGTH = 80
 
 # The option whose values need their own photo.
 COLOR_OPTION_NAME = "color"

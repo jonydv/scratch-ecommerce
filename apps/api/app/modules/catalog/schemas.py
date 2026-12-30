@@ -150,3 +150,63 @@ class ProductPageOut(BaseModel):
 
 class CreatedOut(BaseModel):
     id: UUID
+
+
+class StoreCategoryOut(BaseModel):
+    name: str
+    slug: str
+
+
+class StoreProductSummaryOut(BaseModel):
+    id: UUID
+    name: str
+    slug: str
+    # The lowest among its variants.
+    price_cents: int
+    price_varies: bool
+    image_key: str | None
+    available: bool
+
+
+class StoreProductPageOut(BaseModel):
+    items: list[StoreProductSummaryOut]
+    next_cursor: UUID | None
+
+
+class StoreVariantOut(BaseModel):
+    id: UUID
+    option_values: dict[str, str]
+    price_cents: int
+    available: bool
+
+
+class StoreImageOut(BaseModel):
+    key: str
+    color: str
+    width: int
+    height: int
+
+
+class StoreProductOut(BaseModel):
+    id: UUID
+    name: str
+    slug: str
+    description: str
+    brand: str
+    category: StoreCategoryOut | None
+    size_guide: str
+    options: list[OptionOut]
+    variants: list[StoreVariantOut]
+    images: list[StoreImageOut]
+
+
+class SellableVariant(BaseModel):
+    """A variant with what the cart needs to show and to check it."""
+
+    id: UUID
+    product_name: str
+    product_slug: str
+    option_values: dict[str, str]
+    price_cents: int
+    stock: int
+    image_key: str | None

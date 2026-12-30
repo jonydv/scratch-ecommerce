@@ -7,7 +7,7 @@ from itertools import product as combine
 from typing import Any
 from uuid import UUID, uuid7
 
-from sqlalchemy import func, select
+from sqlalchemy import ColumnElement, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -31,6 +31,7 @@ from app.modules.catalog.schemas import (
     ProductIn,
     ProductOut,
     ProductSummaryOut,
+    SellableVariant,
     VariantIn,
     VariantOut,
 )
@@ -54,7 +55,7 @@ def slugify(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", plain.lower()).strip("-")
 
 
-def _not_found() -> AppError:
+def not_found() -> AppError:
     return AppError(ErrorCode.NOT_FOUND, "Not found", HTTPStatus.NOT_FOUND)
 
 
@@ -99,7 +100,7 @@ def create_category(db: Session, actor: Actor, data: CategoryIn) -> UUID:
 
 def _check_category(db: Session, category_id: UUID | None) -> None:
     if category_id and not db.get(Category, category_id):
-        raise _not_found()
+        raise not_found()
 
 
 def _sku(db: Session, slug: str, values: list[str]) -> str:
@@ -152,7 +153,7 @@ def _locked_product(db: Session, product_id: UUID) -> Product:
     """Locked, so publishing and editing the same product happen one at a time."""
     product = db.get(Product, product_id, with_for_update=True)
     if product is None:
-        raise _not_found()
+        raise not_found()
     return product
 
 
@@ -164,7 +165,7 @@ def _variants(db: Session, product_id: UUID) -> list[Variant]:
 def _variant_of(db: Session, product_id: UUID, variant_id: UUID) -> Variant:
     variant = db.get(Variant, variant_id)
     if variant is None or variant.product_id != product_id:
-        raise _not_found()
+        raise not_found()
     return variant
 
 
@@ -214,7 +215,7 @@ def get_product(db: Session, actor: Actor, product_id: UUID) -> ProductOut:
     require(actor, Permission.ACCESS_BACKOFFICE)
     product = db.get(Product, product_id)
     if product is None:
-        raise _not_found()
+        raise not_found()
     variants = _variants(db, product_id)
     ids = [variant.id for variant in variants]
     prices, stock = pricing.get_prices(db, ids), inventory.get_levels(db, ids)
@@ -376,7 +377,7 @@ def add_image(db: Session, actor: Actor, product_id: UUID, upload: bytes, color:
     require(actor, Permission.EDIT_CATALOG)
     product = _locked_product(db, product_id)
     if color and color not in _colors(product):
-        raise _not_found()
+        raise not_found()
     if len(_images(db, product_id)) >= MAX_PRODUCT_PHOTOS:
         raise _conflict(ErrorCode.TOO_MANY_IMAGES, "The product has too many photos")
     photo = images.process(upload)
@@ -403,7 +404,7 @@ def remove_image(db: Session, actor: Actor, product_id: UUID, image_id: UUID) ->
     _locked_product(db, product_id)
     image = db.get(ProductImage, image_id)
     if image is None or image.product_id != product_id:
-        raise _not_found()
+        raise not_found()
     db.delete(image)
     audit.record(
         db,
@@ -415,3 +416,54 @@ def remove_image(db: Session, actor: Actor, product_id: UUID, image_id: UUID) ->
     )
     db.commit()
     get_storage().delete(image_key(product_id, image_id))
+
+
+def images_of(db: Session, product_ids: list[UUID]) -> dict[UUID, list[ProductImage]]:
+    """The photos of each product, oldest first."""
+    query = select(ProductImage).where(ProductImage.product_id.in_(product_ids))
+    found: dict[UUID, list[ProductImage]] = {}
+    for image in db.scalars(query.order_by(ProductImage.id)):
+        found.setdefault(image.product_id, []).append(image)
+    return found
+
+
+def sellable_variants_of(
+    db: Session, condition: ColumnElement[bool]
+) -> dict[UUID, list[SellableVariant]]:
+    """Active variants with a price, of published products, grouped by product."""
+    query = (
+        select(Variant, Product)
+        .join(Product)
+        .where(condition, Variant.is_active, Product.status == ProductStatus.PUBLISHED)
+        .order_by(Variant.id)
+    )
+    rows = db.execute(query).all()
+    ids = [variant.id for variant, _ in rows]
+    prices, stock = pricing.get_prices(db, ids), inventory.get_levels(db, ids)
+    photos = images_of(db, list({product.id for _, product in rows}))
+    found: dict[UUID, list[SellableVariant]] = {}
+    for variant, product in rows:
+        if variant.id not in prices:
+            continue
+        mine = photos.get(product.id, [])
+        # The photo of its colour, or else the first one.
+        colored = [p for p in mine if p.color in variant.option_values.values()]
+        photo = next(iter(colored or mine), None)
+        found.setdefault(product.id, []).append(
+            SellableVariant(
+                id=variant.id,
+                product_name=product.name,
+                product_slug=product.slug,
+                option_values=variant.option_values,
+                price_cents=prices[variant.id],
+                stock=stock.get(variant.id, 0),
+                image_key=image_key(product.id, photo.id) if photo else None,
+            )
+        )
+    return found
+
+
+def get_sellable_variants(db: Session, variant_ids: list[UUID]) -> dict[UUID, SellableVariant]:
+    """Those of the given variants that can be offered now."""
+    grouped = sellable_variants_of(db, Variant.id.in_(variant_ids))
+    return {variant.id: variant for variants in grouped.values() for variant in variants}
