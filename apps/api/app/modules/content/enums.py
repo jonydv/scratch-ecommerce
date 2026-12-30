@@ -16,3 +16,11 @@ class PageSlug(StrEnum):
 class ContentAction(StrEnum):
     PAGE_CHANGED = "page.changed"
     NOTICE_CHANGED = "notice.changed"
+    BANNER_ADDED = "banner.added"
+    BANNER_CHANGED = "banner.changed"
+    BANNER_REMOVED = "banner.removed"
+
+
+class BannerSize(StrEnum):
+    WIDE = "wide"
+    NARROW = "narrow"

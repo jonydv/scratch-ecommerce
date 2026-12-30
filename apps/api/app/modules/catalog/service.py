@@ -11,11 +11,11 @@ from sqlalchemy import ColumnElement, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core import images
 from app.core.errors import AppError, ErrorCode
 from app.core.permissions import Actor, Permission, require
 from app.integrations.storage import get_storage
 from app.modules.audit import service as audit
-from app.modules.catalog import images
 from app.modules.catalog.constants import (
     COLOR_OPTION_NAME,
     MAX_PRODUCT_PHOTOS,

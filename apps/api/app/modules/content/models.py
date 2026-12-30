@@ -25,3 +25,22 @@ class Notice(TableWithId):
     link: Mapped[str]
     first_day: Mapped[date | None]
     last_day: Mapped[date | None]
+
+
+class Banner(TableWithId):
+    """A picture of the home with its title and button. The text is never inside the picture."""
+
+    __tablename__ = "banners"
+
+    title: Mapped[str]
+    button: Mapped[str]
+    link: Mapped[str]
+    alt_text: Mapped[str]
+    first_day: Mapped[date | None]
+    last_day: Mapped[date | None]
+    position: Mapped[int]
+    wide_width: Mapped[int]
+    wide_height: Mapped[int]
+    # Empty: phones get the wide picture.
+    narrow_width: Mapped[int | None]
+    narrow_height: Mapped[int | None]

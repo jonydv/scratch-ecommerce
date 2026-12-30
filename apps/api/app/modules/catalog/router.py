@@ -6,9 +6,9 @@ from uuid import UUID
 
 from fastapi import APIRouter, Form, UploadFile
 
+from app.core.images import MAX_UPLOAD_BYTES
 from app.dependencies import CurrentStaff, Db
 from app.modules.catalog import service
-from app.modules.catalog.constants import MAX_UPLOAD_BYTES
 from app.modules.catalog.schemas import (
     CategoryIn,
     CategoryOut,
