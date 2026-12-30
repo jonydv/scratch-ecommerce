@@ -7,6 +7,7 @@ import { readSessionToken, STAFF_COOKIE } from "@/features/auth/session";
 import { text } from "@/features/auth/validation";
 import { cartClient } from "@/features/cart/cookie";
 import type { CatalogState } from "@/features/catalog/state";
+import { formPoint } from "@/features/location/point";
 import { STAFF_ROUTES } from "@/features/staff/routes";
 import { STORE_ROUTES } from "@/features/store/routes";
 import { api, errorCode, SESSION_HEADER } from "@/lib/api/client";
@@ -27,6 +28,8 @@ export async function placeOrderAction(_: CatalogState, form: FormData): Promise
       number: text(form, "number"),
       reference: text(form, "reference"),
       available_until: text(form, "availableUntil") || null,
+      save_address: form.get("saveAddress") === "on",
+      ...formPoint(form),
     },
   });
   if (data) redirect(STORE_ROUTES.order(data.order_id, data.access_token));

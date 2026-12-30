@@ -25,22 +25,20 @@ export async function generateMetadata(): Promise<Metadata> {
 type Props = PageProps<"/checkout">;
 
 /** What a signed-in customer does not have to type again. */
-async function known(locality: string): Promise<Known> {
+async function known(locality: string): Promise<Known | undefined> {
   const token = await readSessionToken();
-  if (!token) return {};
+  if (!token) return undefined;
   const client = api(token);
   const [{ data: user }, { data: addresses }] = await Promise.all([
     client.GET("/api/v1/users/me"),
     client.GET("/api/v1/users/me/addresses"),
   ]);
-  const address = addresses?.find((entry) => entry.locality_id === locality);
+  // The session ran out: the form is the one of a visitor.
+  if (!user) return undefined;
   return {
-    email: user?.email,
-    fullName: user?.full_name,
-    phone: address?.phone,
-    street: address?.street,
-    number: address?.number,
-    reference: address?.reference,
+    email: user.email,
+    fullName: user.full_name,
+    addresses: (addresses ?? []).filter((entry) => entry.locality_id === locality),
   };
 }
 

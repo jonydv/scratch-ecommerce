@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Alert } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
+import { pointOf } from "@/features/location/point";
 import { formatDay } from "@/features/orders/format";
 import { DepartureButton } from "@/features/orders/fulfilment-forms";
 import { mapLink } from "@/features/orders/map-link";
@@ -70,6 +71,9 @@ async function Route() {
                     })}
                   </ul>
                   <p className="print:block">{order.phone}</p>
+                  {!pointOf(order) && (
+                    <p className="text-sm text-text-muted print:hidden">{t("staff.noPoint")}</p>
+                  )}
                   <div className="flex flex-wrap gap-2 print:hidden">
                     <a
                       href={`tel:${order.phone}`}
@@ -79,7 +83,7 @@ async function Route() {
                       <span className="sr-only"> {order.full_name}</span>
                     </a>
                     <a
-                      href={mapLink(order.street, order.street_number, order.locality_name)}
+                      href={mapLink(order)}
                       target="_blank"
                       rel="noreferrer"
                       className={buttonVariants({ variant: "secondary" })}

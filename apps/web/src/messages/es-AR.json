@@ -488,7 +488,8 @@
     "add": "Guardar dirección",
     "remove": "Quitar {street}",
     "empty": "Todavía no cargaste ninguna dirección.",
-    "noDelivery": "Ya no repartimos en esta localidad."
+    "noDelivery": "Ya no repartimos en esta localidad.",
+    "withPoint": "Con punto en el mapa"
   },
   "theme": {
     "toggle": "Cambiar entre tema claro y oscuro"
@@ -549,7 +550,10 @@
       "summary": "Tu pedido",
       "arrives": "Llega a {locality} el {date}.",
       "back": "Volver al carrito",
-      "noDelivery": "Todavía no podemos entregar en {locality}."
+      "noDelivery": "Todavía no podemos entregar en {locality}.",
+      "savedAddresses": "Tus direcciones",
+      "anotherAddress": "Otra dirección",
+      "saveAddress": "Guardar esta dirección para la próxima"
     },
     "page": {
       "title": "Tu pedido",
@@ -629,7 +633,9 @@
       },
       "back": "Volver a los pedidos",
       "products": "Productos",
-      "directions": "Cómo llegar"
+      "directions": "Cómo llegar",
+      "withPoint": "El cliente marcó el punto en el mapa.",
+      "noPoint": "Sin punto en el mapa: la ubicación es aproximada."
     },
     "fulfilment": {
       "title": "Reparto",
@@ -655,5 +661,19 @@
       "departAll": "{n, plural, one {Salgo con el preparado} other {Salgo con los # preparados}}",
       "call": "Llamar"
     }
+  },
+  "location": {
+    "title": "Punto en el mapa (opcional)",
+    "why": "Ayuda a encontrarte si tu casa no tiene numeración. Solo lo ve quien entrega.",
+    "useMine": "Usar mi ubicación",
+    "openMap": "Marcar en el mapa",
+    "seeMap": "Ver en el mapa",
+    "remove": "Quitar el punto",
+    "marked": "Punto marcado en el mapa.",
+    "failed": "No pudimos saber dónde estás. Podés marcar el punto en el mapa.",
+    "how": "Tocá el lugar o arrastrá el punto. Con el teclado, mové el mapa con las flechas y usá el botón de abajo.",
+    "map": "Mapa para marcar la entrega",
+    "pin": "Punto de entrega",
+    "useCentre": "Poner el punto en el centro del mapa"
   }
 }

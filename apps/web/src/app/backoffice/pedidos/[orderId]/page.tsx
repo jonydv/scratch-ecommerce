@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { Alert } from "@/components/ui/alert";
 import { TextLink } from "@/components/ui/link";
 import { formatPrice } from "@/components/ui/price";
+import { pointOf } from "@/features/location/point";
 import { ConfirmOrderForm } from "@/features/orders/confirm-form";
 import { formatDay, formatMoment } from "@/features/orders/format";
 import { mapLink } from "@/features/orders/map-link";
@@ -100,13 +101,12 @@ async function Order({ params }: Pick<Props, "params">) {
           {data.available_until &&
             ` · ${t("staff.availableUntil", { date: formatDay(data.available_until) })}`}
         </p>
-        <TextLink
-          href={mapLink(data.street, data.street_number, data.locality_name)}
-          target="_blank"
-          rel="noreferrer"
-        >
+        <TextLink href={mapLink(data)} target="_blank" rel="noreferrer">
           {t("staff.directions")}
         </TextLink>
+        <p className="text-sm text-text-muted">
+          {pointOf(data) ? t("staff.withPoint") : t("staff.noPoint")}
+        </p>
       </section>
       <section aria-labelledby="products" className="flex flex-col gap-2">
         <h2 id="products" className="text-xl font-bold">

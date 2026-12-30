@@ -8,6 +8,7 @@ import { AddressForm, RemoveAddressForm } from "@/features/addresses/forms";
 import { AuthPage } from "@/features/auth/auth-page";
 import { ROUTES } from "@/features/auth/routes";
 import { readSessionToken } from "@/features/auth/session";
+import { pointOf } from "@/features/location/point";
 import { api, errorCode } from "@/lib/api/client";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -41,6 +42,7 @@ async function Addresses() {
             <p className="text-sm">{address.locality_name || t("noDelivery")}</p>
             <p className="text-sm text-text-muted">{address.reference}</p>
             <p className="text-sm text-text-muted">{address.phone}</p>
+            {pointOf(address) && <p className="text-sm">{t("withPoint")}</p>}
             <RemoveAddressForm id={address.id} street={`${address.street} ${address.number}`} />
           </li>
         ))}

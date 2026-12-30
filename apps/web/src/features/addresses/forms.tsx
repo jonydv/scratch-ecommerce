@@ -5,6 +5,7 @@ import { SelectField } from "@/components/ui/select-field";
 import { TextField } from "@/components/ui/text-field";
 import { TextareaField } from "@/components/ui/textarea-field";
 import { CatalogForm } from "@/features/catalog/form-shell";
+import { LocationPicker } from "@/features/location/location-picker";
 import { addAddressAction, removeAddressAction } from "./actions";
 
 type Locality = { id: string; name: string };
@@ -39,6 +40,7 @@ export function AddressForm({ localities }: { localities: Locality[] }) {
             maxLength={300}
             required
           />
+          <LocationPicker />
           <TextField
             label={t("phone")}
             name="phone"

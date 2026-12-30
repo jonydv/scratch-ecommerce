@@ -1362,11 +1362,15 @@ export interface components {
     ActorType: "person" | "system" | "agent";
     /** AddressIn */
     AddressIn: {
+      /** Latitude */
+      latitude?: number | null;
       /**
        * Locality Id
        * Format: uuid
        */
       locality_id: string;
+      /** Longitude */
+      longitude?: number | null;
       /**
        * Number
        * @default
@@ -1386,6 +1390,8 @@ export interface components {
        * Format: uuid
        */
       id: string;
+      /** Latitude */
+      latitude?: number | null;
       /**
        * Locality Id
        * Format: uuid
@@ -1393,6 +1399,8 @@ export interface components {
       locality_id: string;
       /** Locality Name */
       locality_name: string;
+      /** Longitude */
+      longitude?: number | null;
       /**
        * Number
        * @default
@@ -1661,11 +1669,15 @@ export interface components {
        * Format: uuid
        */
       idempotency_key: string;
+      /** Latitude */
+      latitude?: number | null;
       /**
        * Locality Id
        * Format: uuid
        */
       locality_id: string;
+      /** Longitude */
+      longitude?: number | null;
       /**
        * Number
        * @default
@@ -1675,6 +1687,11 @@ export interface components {
       phone: string;
       /** Reference */
       reference: string;
+      /**
+       * Save Address
+       * @default false
+       */
+      save_address: boolean;
       /** Street */
       street: string;
     };
@@ -2452,8 +2469,12 @@ export interface components {
       id: string;
       /** Items */
       items: components["schemas"]["RouteItemOut"][];
+      /** Latitude */
+      latitude: number | null;
       /** Locality Name */
       locality_name: string;
+      /** Longitude */
+      longitude: number | null;
       /** Number */
       number: string;
       /** Phone */
@@ -2538,8 +2559,12 @@ export interface components {
       id: string;
       /** Items */
       items: components["schemas"]["StaffOrderItemOut"][];
+      /** Latitude */
+      latitude: number | null;
       /** Locality Name */
       locality_name: string;
+      /** Longitude */
+      longitude: number | null;
       /** Needs Review */
       needs_review: boolean;
       /** Number */

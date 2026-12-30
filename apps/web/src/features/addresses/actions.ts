@@ -6,6 +6,7 @@ import { ROUTES } from "@/features/auth/routes";
 import { readSessionToken } from "@/features/auth/session";
 import { text } from "@/features/auth/validation";
 import type { CatalogState } from "@/features/catalog/state";
+import { formPoint } from "@/features/location/point";
 import { api, errorCode } from "@/lib/api/client";
 
 function result({ error, response }: { error?: unknown; response: Response }): CatalogState {
@@ -25,6 +26,7 @@ export async function addAddressAction(_: CatalogState, form: FormData): Promise
         number: text(form, "number"),
         reference: text(form, "reference"),
         phone: text(form, "phone"),
+        ...formPoint(form),
       },
     }),
   );
