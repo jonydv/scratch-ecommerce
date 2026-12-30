@@ -20,3 +20,17 @@ class Customer(TableWithId):
 
     user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"), unique=True)
     full_name: Mapped[str]
+
+
+class Address(TableWithId):
+    """Where a customer receives orders. Orders will keep their own copy."""
+
+    __tablename__ = "addresses"
+
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"), index=True)
+    locality_id: Mapped[UUID]
+    street: Mapped[str]
+    # Many houses have none, so the reference is what finds them.
+    number: Mapped[str]
+    reference: Mapped[str]
+    phone: Mapped[str]

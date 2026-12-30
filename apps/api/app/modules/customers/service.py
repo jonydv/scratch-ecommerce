@@ -1,16 +1,24 @@
 """Customer profile. Personal data lives here, away from sales records."""
 
+from http import HTTPStatus
 from uuid import UUID
 
 from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
+from app.core.errors import AppError, ErrorCode
 from app.core.permissions import Actor, Permission, require
 from app.modules.audit import service as audit
-from app.modules.customers.constants import WAITING_LIST_CONSENT, WAITING_LIST_PAGE_SIZE
+from app.modules.customers.constants import (
+    MAX_ADDRESSES,
+    WAITING_LIST_CONSENT,
+    WAITING_LIST_PAGE_SIZE,
+)
 from app.modules.customers.enums import CustomerAction
-from app.modules.customers.models import Customer, WaitingListEntry
+from app.modules.customers.models import Address, Customer, WaitingListEntry
+from app.modules.customers.schemas import AddressIn, AddressOut
+from app.modules.shipping import service as shipping
 
 
 def _find(db: Session, user_id: UUID) -> Customer | None:
@@ -36,6 +44,7 @@ def get_full_names(db: Session, user_ids: list[UUID]) -> dict[UUID, str]:
 
 
 def delete_profile(db: Session, user_id: UUID) -> None:
+    db.execute(delete(Address).where(Address.user_id == user_id))
     db.execute(delete(Customer).where(Customer.user_id == user_id))
 
 
@@ -76,4 +85,49 @@ def remove_from_waiting_list(db: Session, actor: Actor, entry_id: UUID) -> None:
         entity_id=entry_id,
         actor_id=actor.user_id,
     )
+    db.commit()
+
+
+def list_addresses(db: Session, user_id: UUID) -> list[AddressOut]:
+    names = shipping.locality_names(db)
+    query = select(Address).where(Address.user_id == user_id).order_by(Address.id)
+    return [
+        AddressOut(
+            id=address.id,
+            locality_id=address.locality_id,
+            locality_name=names.get(address.locality_id, ""),
+            street=address.street,
+            number=address.number,
+            reference=address.reference,
+            phone=address.phone,
+        )
+        for address in db.scalars(query)
+    ]
+
+
+def _audit_address(db: Session, action: CustomerAction, address_id: UUID, user_id: UUID) -> None:
+    # What the address says stays out of the record, which cannot be erased.
+    audit.record(db, action=action, entity_type="address", entity_id=address_id, actor_id=user_id)
+
+
+def add_address(db: Session, user_id: UUID, data: AddressIn) -> None:
+    if data.locality_id not in shipping.locality_names(db):
+        raise AppError(ErrorCode.NOT_FOUND, "Locality not found", HTTPStatus.NOT_FOUND)
+    count = select(func.count()).select_from(Address).where(Address.user_id == user_id)
+    if (db.scalar(count) or 0) >= MAX_ADDRESSES:
+        raise AppError(ErrorCode.TOO_MANY_ADDRESSES, "Too many addresses", HTTPStatus.CONFLICT)
+    address = Address(user_id=user_id, **data.model_dump())
+    db.add(address)
+    db.flush()
+    _audit_address(db, CustomerAction.ADDRESS_ADDED, address.id, user_id)
+    db.commit()
+
+
+def remove_address(db: Session, user_id: UUID, address_id: UUID) -> None:
+    """Someone else's address answers the same as one that does not exist."""
+    address = db.get(Address, address_id)
+    if address is None or address.user_id != user_id:
+        return
+    db.delete(address)
+    _audit_address(db, CustomerAction.ADDRESS_REMOVED, address_id, user_id)
     db.commit()

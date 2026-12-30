@@ -71,3 +71,8 @@ def update_locality(db: Session, actor: Actor, locality_id: UUID, data: Locality
         after=values,
     )
     db.commit()
+
+
+def locality_names(db: Session) -> dict[UUID, str]:
+    """Only where the store delivers today."""
+    return {locality.id: locality.name for locality in _all(db) if locality.is_active}

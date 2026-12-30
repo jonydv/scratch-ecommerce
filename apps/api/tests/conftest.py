@@ -83,7 +83,8 @@ def client(
         connection.execute(
             text(
                 "TRUNCATE users, customers, sessions, auth_tokens, auth_throttles, "
-                "email_messages, audit_log, outbox_events, roles, staff_challenges, identities"
+                "email_messages, audit_log, outbox_events, roles, staff_challenges, identities, "
+                "addresses"
             )
         )
         connection.execute(text("ALTER TABLE audit_log ENABLE TRIGGER audit_log_append_only"))
