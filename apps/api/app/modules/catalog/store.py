@@ -58,13 +58,15 @@ def list_products(
         if not variants:
             continue
         prices = {v.price_cents for v in variants}
+        cheapest = min(variants, key=lambda v: v.price_cents)
         first = photos.get(product.id)
         items.append(
             StoreProductSummaryOut(
                 id=product.id,
                 name=product.name,
                 slug=product.slug,
-                price_cents=min(prices),
+                price_cents=cheapest.price_cents,
+                original_price_cents=cheapest.original_price_cents,
                 price_varies=len(prices) > 1,
                 image_key=image_key(product.id, first[0].id) if first else None,
                 available=any(v.stock > 0 for v in variants),
@@ -94,6 +96,7 @@ def get_product(db: Session, slug: str) -> StoreProductOut:
                 id=v.id,
                 option_values=v.option_values,
                 price_cents=v.price_cents,
+                original_price_cents=v.original_price_cents,
                 available=v.stock > 0,
             )
             for v in variants

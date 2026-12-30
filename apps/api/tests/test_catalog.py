@@ -73,7 +73,7 @@ def admin(client: TestClient, outbox: Outbox, engine: Engine) -> Staff:
         db.execute(
             text(
                 "TRUNCATE products, product_images, variants, categories, prices, price_history, "
-                "stock_levels, stock_movements"
+                "stock_levels, stock_movements, promotions"
             )
         )
         for table in ("price_history", "stock_movements"):

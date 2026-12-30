@@ -21,6 +21,8 @@ from app.modules.catalog.schemas import (
     StockMovementIn,
     VariantIn,
 )
+from app.modules.pricing import service as pricing
+from app.modules.pricing.schemas import PromotionIn, PromotionOut
 
 router = APIRouter(prefix="/staff", tags=["catalog"])
 
@@ -96,3 +98,18 @@ def add_image(
 @router.delete("/products/{product_id}/images/{image_id}", status_code=HTTPStatus.NO_CONTENT)
 def remove_image(product_id: UUID, image_id: UUID, db: Db, current: CurrentStaff) -> None:
     service.remove_image(db, current.actor, product_id, image_id)
+
+
+@router.get("/promotions")
+def list_promotions(db: Db, current: CurrentStaff) -> list[PromotionOut]:
+    return pricing.list_promotions(db, current.actor)
+
+
+@router.post("/promotions", status_code=HTTPStatus.CREATED)
+def create_promotion(body: PromotionIn, db: Db, current: CurrentStaff) -> CreatedOut:
+    return CreatedOut(id=service.create_promotion(db, current.actor, body))
+
+
+@router.post("/promotions/{promotion_id}/end", status_code=HTTPStatus.NO_CONTENT)
+def end_promotion(promotion_id: UUID, db: Db, current: CurrentStaff) -> None:
+    pricing.end_promotion(db, current.actor, promotion_id)

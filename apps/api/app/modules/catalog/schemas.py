@@ -163,6 +163,7 @@ class StoreProductSummaryOut(BaseModel):
     slug: str
     # The lowest among its variants.
     price_cents: int
+    original_price_cents: int | None
     price_varies: bool
     image_key: str | None
     available: bool
@@ -177,6 +178,7 @@ class StoreVariantOut(BaseModel):
     id: UUID
     option_values: dict[str, str]
     price_cents: int
+    original_price_cents: int | None
     available: bool
 
 
@@ -208,5 +210,6 @@ class SellableVariant(BaseModel):
     product_slug: str
     option_values: dict[str, str]
     price_cents: int
+    original_price_cents: int | None
     stock: int
     image_key: str | None

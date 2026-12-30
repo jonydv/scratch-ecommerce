@@ -20,6 +20,25 @@ class Price(Base):
     updated_at: Mapped[datetime] = mapped_column(default=utc_now, onupdate=utc_now)
 
 
+class Promotion(TableWithId):
+    """A discount on a product or a category, between two moments."""
+
+    __tablename__ = "promotions"
+    __table_args__ = (
+        CheckConstraint("value > 0", name="positive"),
+        CheckConstraint("ends_at > starts_at", name="ends_after_start"),
+    )
+
+    name: Mapped[str]
+    kind: Mapped[str]
+    # A percentage or a price in cents, according to the kind.
+    value: Mapped[int] = mapped_column(BigInteger)
+    scope: Mapped[str]
+    target_id: Mapped[UUID] = mapped_column(index=True)
+    starts_at: Mapped[datetime]
+    ends_at: Mapped[datetime]
+
+
 class PriceHistory(TableWithId):
     """Every price that was charged. A struck-through price can only come from here."""
 

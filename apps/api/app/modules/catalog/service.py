@@ -38,6 +38,8 @@ from app.modules.catalog.schemas import (
 from app.modules.inventory import service as inventory
 from app.modules.inventory.enums import MovementReason
 from app.modules.pricing import service as pricing
+from app.modules.pricing.enums import PromotionScope
+from app.modules.pricing.schemas import Priced, PromotionIn
 
 PRODUCT = "product"
 VARIANT = "variant"
@@ -439,11 +441,12 @@ def sellable_variants_of(
     )
     rows = db.execute(query).all()
     ids = [variant.id for variant, _ in rows]
-    prices, stock = pricing.get_prices(db, ids), inventory.get_levels(db, ids)
+    offers = pricing.get_offers(db, [Priced(v.id, p.id, p.category_id) for v, p in rows])
+    stock = inventory.get_levels(db, ids)
     photos = images_of(db, list({product.id for _, product in rows}))
     found: dict[UUID, list[SellableVariant]] = {}
     for variant, product in rows:
-        if variant.id not in prices:
+        if variant.id not in offers:
             continue
         mine = photos.get(product.id, [])
         # The photo of its colour, or else the first one.
@@ -455,7 +458,8 @@ def sellable_variants_of(
                 product_name=product.name,
                 product_slug=product.slug,
                 option_values=variant.option_values,
-                price_cents=prices[variant.id],
+                price_cents=offers[variant.id].price_cents,
+                original_price_cents=offers[variant.id].original_cents,
                 stock=stock.get(variant.id, 0),
                 image_key=image_key(product.id, photo.id) if photo else None,
             )
@@ -467,3 +471,11 @@ def get_sellable_variants(db: Session, variant_ids: list[UUID]) -> dict[UUID, Se
     """Those of the given variants that can be offered now."""
     grouped = sellable_variants_of(db, Variant.id.in_(variant_ids))
     return {variant.id: variant for variants in grouped.values() for variant in variants}
+
+
+def create_promotion(db: Session, actor: Actor, data: PromotionIn) -> UUID:
+    """Here because only the catalogue knows whether the product or category exists."""
+    model = Product if data.scope == PromotionScope.PRODUCT else Category
+    if db.get(model, data.target_id) is None:
+        raise not_found()
+    return pricing.create_promotion(db, actor, data)
