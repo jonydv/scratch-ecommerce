@@ -250,9 +250,10 @@
       "up": "Subir {name}",
       "changeImage": "Foto de {name}",
       "image": "Elegir foto para {name}",
-      "imageHint": "Se muestra chica y redonda en la portada.",
-      "saveImage": "Guardar foto de {name}",
-      "removeImage": "Quitar foto de {name}"
+      "imageHint": "Elegíla o arrastrala hasta acá. Se muestra chica y redonda en la portada.",
+      "removeImage": "Quitar foto de {name}",
+      "uploading": "Subiendo la foto…",
+      "dragHint": "Para ordenarlas, arrastralas desde los puntos."
     },
     "products": {
       "title": "Productos",
@@ -500,9 +501,9 @@
     "new": "Nuevo banner",
     "add": "Agregar banner",
     "wide": "Imagen para computadora",
-    "wideHint": "Apaisada, por ejemplo de 1600 x 600. JPG, PNG o WebP. Entre las dos imágenes, hasta 8 MB.",
+    "wideHint": "Elegíla o arrastrala hasta acá. Apaisada, por ejemplo de 1600 x 600. JPG, PNG o WebP. Entre las dos imágenes, hasta 8 MB.",
     "narrow": "Imagen para celular (opcional)",
-    "narrowHint": "Más alta, por ejemplo de 900 x 1100. Sin ella, el celular muestra la otra.",
+    "narrowHint": "Elegíla o arrastrala hasta acá. Más alta, por ejemplo de 900 x 1100. Sin ella, el celular muestra la otra.",
     "bannerTitle": "Título",
     "button": "Texto del botón",
     "link": "Adónde lleva",

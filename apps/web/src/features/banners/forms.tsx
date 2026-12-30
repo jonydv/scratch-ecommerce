@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { FileField } from "@/components/ui/file-field";
 import { TextField } from "@/components/ui/text-field";
 import { ACCEPTED_IMAGES } from "@/features/catalog/constants";
 import { CatalogForm } from "@/features/catalog/form-shell";
@@ -73,19 +74,17 @@ export function NewBannerForm() {
     <CatalogForm action={addBannerAction} submit={t("add")}>
       {() => (
         <div className="flex w-full flex-col gap-4">
-          <TextField
+          <FileField
             label={t("wide")}
             description={t("wideHint")}
             name="wide"
-            type="file"
             accept={ACCEPTED_IMAGES}
             required
           />
-          <TextField
+          <FileField
             label={t("narrow")}
             description={t("narrowHint")}
             name="narrow"
-            type="file"
             accept={ACCEPTED_IMAGES}
           />
           <Texts />

@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
 import path from "node:path";
-import { expect, type Page, test } from "@playwright/test";
+import { devices, expect, type Locator, type Page, test } from "@playwright/test";
 import { createAccount, emailText, expectAccessible } from "./helpers";
 
 const REPOSITORY = path.resolve(__dirname, "../../..");
@@ -9,6 +10,21 @@ const PHOTO = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAACgAAAAeCAIAAADRv8uKAAAAQUlEQVR4nO3QwQ0AMAyDwJT9d07fXoB8zAIn8XZu4sidwlp4VFZYC4/KCmvhUVlhLTwqK6yFR2WFtfCorLDW2eoP10YBO0pqtFEAAAAASUVORK5CYII=",
   "base64",
 );
+
+/** A file dragged from outside the page and let go over an element. */
+async function drop(page: Page, over: Locator, file: string) {
+  await over.scrollIntoViewIfNeeded();
+  const box = (await over.boundingBox())!;
+  const session = await page.context().newCDPSession(page);
+  const event = {
+    x: box.x + box.width / 2,
+    y: box.y + box.height / 2,
+    data: { items: [], files: [file], dragOperationsMask: 1 },
+  };
+  for (const type of ["dragEnter", "dragOver", "drop"] as const) {
+    await session.send("Input.dispatchDragEvent", { type, ...event });
+  }
+}
 
 async function signInAsAdmin(page: Page) {
   const stamp = Date.now();
@@ -29,7 +45,7 @@ async function signInAsAdmin(page: Page) {
   return stamp;
 }
 
-test("the team loads a product and publishes it", async ({ page }) => {
+test("the team loads a product and publishes it", async ({ browser, page }) => {
   const stamp = await signInAsAdmin(page);
   const category = `Cocina ${stamp}`;
   const name = `Taza ${stamp}`;
@@ -43,14 +59,35 @@ test("the team loads a product and publishes it", async ({ page }) => {
 
     const row = page.getByRole("listitem").filter({ hasText: category });
     await row.locator("summary").click();
-    await row.getByLabel(`Elegir foto para ${category}`).setInputFiles({
-      name: "categoria.png",
-      mimeType: "image/png",
-      buffer: PHOTO,
-    });
-    await row.getByRole("button", { name: `Guardar foto de ${category}` }).click();
+    // Dropped by the browser itself, as when it comes from a folder.
+    const file = test.info().outputPath("categoria.png");
+    writeFileSync(file, PHOTO);
+    await drop(page, row.getByLabel(`Elegir foto para ${category}`), file);
     await expect(row.getByRole("button", { name: `Quitar foto de ${category}` })).toBeVisible();
     await expectAccessible(page);
+  });
+
+  await test.step("orders the categories by dragging, with a mouse", async () => {
+    const other = `Living ${stamp}`;
+    await page.getByLabel("Nombre de la categor\u00eda").fill(other);
+    await page.getByRole("button", { name: "Crear categor\u00eda" }).click();
+    await expect(page.getByRole("listitem").filter({ hasText: other })).toBeVisible();
+
+    const desk = await browser.newContext({
+      ...devices["Desktop Chrome"],
+      baseURL: test.info().project.use.baseURL,
+      storageState: await page.context().storageState(),
+    });
+    const screen = await desk.newPage();
+    await screen.goto("/backoffice/categorias");
+    const rows = screen.getByRole("listitem").filter({ hasText: String(stamp) });
+    await expect(rows.first()).toContainText(category);
+    await rows.nth(1).locator("[data-handle]").dragTo(rows.first());
+    await expect(rows.first()).toContainText(other);
+    await screen.reload();
+    await expect(rows.first()).toContainText(other);
+    await expectAccessible(screen);
+    await desk.close();
   });
 
   await test.step("creates the product", async () => {

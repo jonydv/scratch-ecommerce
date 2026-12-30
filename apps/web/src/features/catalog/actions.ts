@@ -175,10 +175,11 @@ export async function moveCategoryAction(_: CatalogState, form: FormData): Promi
   );
 }
 
-export async function setCategoryImageAction(
-  _: CatalogState,
-  form: FormData,
-): Promise<CatalogState> {
+export async function reorderCategoriesAction(ids: string[]): Promise<CatalogState> {
+  return result(await (await client()).PUT("/api/v1/staff/categories/order", { body: { ids } }));
+}
+
+export async function setCategoryImageAction(form: FormData): Promise<CatalogState> {
   const file = form.get("file");
   if (!(file instanceof File) || file.size === 0) return { invalid: ["file"] };
   const upload = new FormData();

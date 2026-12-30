@@ -500,6 +500,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/staff/categories/order": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Reorder Categories */
+    put: operations["reorder_categories_api_v1_staff_categories_order_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/staff/categories/{category_id}/image": {
     parameters: {
       query?: never;
@@ -1626,6 +1643,14 @@ export interface components {
        * @default false
        */
       requires_size_guide: boolean;
+    };
+    /**
+     * CategoryOrderIn
+     * @description Every category, in the order to show them.
+     */
+    CategoryOrderIn: {
+      /** Ids */
+      ids: string[];
     };
     /** CategoryOut */
     CategoryOut: {
@@ -3870,6 +3895,39 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["CreatedOut"];
         };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  reorder_categories_api_v1_staff_categories_order_put: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CategoryOrderIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Client Error */
       "4XX": {
