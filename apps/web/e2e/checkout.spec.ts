@@ -7,7 +7,7 @@ test("a visitor buys by transfer without an account", async ({ browser, page }) 
   test.setTimeout(120_000);
   await signInAsAdmin(page);
   restock();
-  const before = await setFee(page, "2500");
+  const before = await setFee(page, "2500", "Carpintería");
   const shop = await browser.newContext({ ...test.info().project.use });
   const buyer = await shop.newPage();
   // Tests do not load the tiles of OpenStreetMap: its usage policy is for people.
@@ -131,7 +131,7 @@ test("a visitor buys by transfer without an account", async ({ browser, page }) 
       await home.close();
     });
   } finally {
-    await setFee(page, before);
+    await setFee(page, before, "Carpintería");
     await shop.close();
   }
 });

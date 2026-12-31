@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { expect, type Page } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { createAccount, emailText } from "./helpers";
 
 // Needs the example catalogue and the Talo sandbox credentials.
@@ -9,7 +9,7 @@ const REPOSITORY = path.resolve(__dirname, "../../..");
 const SANDBOX = "https://sandbox-api.talo.com.ar";
 
 /** From the environment, as in CI, or from the .env file of the repository. */
-function talo(): Record<string, string> {
+function talo(): Record<string, string | undefined> {
   const file = path.join(REPOSITORY, ".env");
   const lines = existsSync(file) ? readFileSync(file, "utf8").split(/\r?\n/) : [];
   const pairs = lines.filter((line) => line.startsWith("TALO_")).map((line) => line.split("="));
@@ -40,7 +40,7 @@ export async function transfer(page: Page, cvu: string, amount: number) {
 }
 
 export async function signInAsAdmin(page: Page) {
-  const stamp = Date.now();
+  const stamp = `${Date.now()}-${test.info().testId.slice(-6)}`;
   const email = `ventas-${stamp}@example.com`;
   const password = `clave larga de prueba ${stamp}`;
   await createAccount(page, "Vera Ventas", email, password);
@@ -64,9 +64,9 @@ export function restock() {
 }
 
 /** Sets the fee of the locality and returns what it had, to leave it as it was. */
-export async function setFee(page: Page, fee: string): Promise<string> {
+export async function setFee(page: Page, fee: string, name: string): Promise<string> {
   await page.goto("/backoffice/localidades");
-  const locality = page.locator("details").filter({ hasText: "Carpintería" });
+  const locality = page.locator("details").filter({ hasText: name });
   await locality.locator("summary").click();
   const field = locality.getByLabel(/^Costo de envío/);
   const before = await field.inputValue();
@@ -80,11 +80,11 @@ export async function setFee(page: Page, fee: string): Promise<string> {
  * From the cart to a confirmed payment, without an account. Returns the order's number
  * and leaves the buyer on the page of the order.
  */
-export async function buyAndPay(buyer: Page, email: string): Promise<string> {
+export async function buyAndPay(buyer: Page, email: string, locality: string): Promise<string> {
   await buyer.goto("/productos/zapatilla-de-ejemplo");
   await buyer.getByRole("link", { name: "39", exact: true }).click();
   await buyer.getByRole("button", { name: "Agregar al carrito" }).click();
-  await buyer.getByLabel("¿Dónde te lo llevamos?").selectOption({ label: "Carpintería" });
+  await buyer.getByLabel("¿Dónde te lo llevamos?").selectOption({ label: locality });
   await buyer.getByRole("button", { name: "Ver entrega" }).click();
   await buyer.getByRole("link", { name: "Continuar la compra" }).click();
   await buyer.getByLabel("Nombre y apellido").fill("Comprador de Prueba");

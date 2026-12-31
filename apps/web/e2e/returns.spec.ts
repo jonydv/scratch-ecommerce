@@ -2,18 +2,20 @@ import { expect, test } from "@playwright/test";
 import { emailText, expectAccessible } from "./helpers";
 import { buyAndPay, hasTalo, restock, setFee, signInAsAdmin } from "./shop";
 
+const LOCALITY = "Cerro de Oro";
+
 test("a delivered purchase is taken back and refunded", async ({ browser, page }) => {
   test.skip(!hasTalo(), "needs the credentials of the Talo sandbox");
   test.setTimeout(150_000);
   await signInAsAdmin(page);
   restock();
-  const before = await setFee(page, "2500");
+  const before = await setFee(page, "2500", LOCALITY);
   const shop = await browser.newContext({ ...test.info().project.use });
   const buyer = await shop.newPage();
   const email = `arrepentida-${Date.now()}@example.com`;
 
   try {
-    const order = await buyAndPay(buyer, email);
+    const order = await buyAndPay(buyer, email, LOCALITY);
 
     await test.step("the order is delivered", async () => {
       await page.goto(`/backoffice/pedidos?q=${order}`);
@@ -81,7 +83,7 @@ test("a delivered purchase is taken back and refunded", async ({ browser, page }
       await expectAccessible(buyer);
     });
   } finally {
-    await setFee(page, before);
+    await setFee(page, before, LOCALITY);
     await shop.close();
   }
 });
