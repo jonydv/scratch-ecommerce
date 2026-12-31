@@ -19,6 +19,8 @@ from app.modules.audit import service as audit
 from app.modules.catalog.constants import (
     CATEGORY_IMAGE_MAX_SIDE_PIXELS,
     COLOR_OPTION_NAME,
+    LOW_STOCK_LIMIT,
+    LOW_STOCK_THRESHOLD,
     MAX_PRODUCT_PHOTOS,
     MAX_SKU_LENGTH,
     PAGE_SIZE,
@@ -29,6 +31,7 @@ from app.modules.catalog.schemas import (
     CategoryIn,
     CategoryOut,
     ImageOut,
+    LowStockOut,
     ProductDataIn,
     ProductIn,
     ProductOut,
@@ -557,6 +560,30 @@ def get_sellable_variants(db: Session, variant_ids: list[UUID]) -> dict[UUID, Se
     """Those of the given variants that can be offered now."""
     grouped = sellable_variants_of(db, Variant.id.in_(variant_ids))
     return {variant.id: variant for variants in grouped.values() for variant in variants}
+
+
+def low_stock(db: Session, actor: Actor) -> list[LowStockOut]:
+    """What is on sale and running out, the emptiest first."""
+    require(actor, Permission.ACCESS_BACKOFFICE)
+    query = (
+        select(Variant, Product)
+        .join(Product)
+        .where(Variant.is_active, Product.status == ProductStatus.PUBLISHED)
+        .order_by(Product.name, Variant.id)
+    )
+    rows = db.execute(query).all()
+    stock = inventory.get_available(db, [variant.id for variant, _ in rows])
+    low = [
+        LowStockOut(
+            product_id=product.id,
+            product_name=product.name,
+            option_values=variant.option_values,
+            available=stock.get(variant.id, 0),
+        )
+        for variant, product in rows
+        if stock.get(variant.id, 0) <= LOW_STOCK_THRESHOLD
+    ]
+    return sorted(low, key=lambda item: item.available)[:LOW_STOCK_LIMIT]
 
 
 def exchange_choices(db: Session, variant_id: UUID) -> list[VariantChoice]:

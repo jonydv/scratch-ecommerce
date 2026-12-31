@@ -14,6 +14,7 @@ from app.modules.catalog.schemas import (
     CategoryOrderIn,
     CategoryOut,
     CreatedOut,
+    LowStockOut,
     ProductDataIn,
     ProductIn,
     ProductOut,
@@ -39,6 +40,11 @@ def list_categories(db: Db, current: CurrentStaff) -> list[CategoryOut]:
 @router.post("/categories", status_code=HTTPStatus.CREATED)
 def create_category(body: CategoryIn, db: Db, current: CurrentStaff) -> CreatedOut:
     return CreatedOut(id=service.create_category(db, current.actor, body))
+
+
+@router.get("/stock-alerts")
+def list_low_stock(db: Db, current: CurrentStaff) -> list[LowStockOut]:
+    return service.low_stock(db, current.actor)
 
 
 @router.get("/products")

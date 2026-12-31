@@ -6,6 +6,7 @@ import { staffLogoutAction } from "@/features/staff/actions";
 import { requireStaff } from "@/features/staff/current";
 import { Panel } from "@/features/staff/panel";
 import { Pending } from "@/features/staff/pending";
+import { Today } from "@/features/staff/today";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("staff.home"))("title") };
@@ -18,6 +19,7 @@ async function Home() {
   return (
     <>
       <p>{t("signedInAs", { name: staff.full_name })}</p>
+      <Today />
       <Pending />
       <form action={staffLogoutAction}>
         <Button type="submit" variant="secondary">

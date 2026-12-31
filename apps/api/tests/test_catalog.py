@@ -268,3 +268,21 @@ def test_photos_are_not_needed_to_publish(admin: Staff) -> None:
     assert admin.read(product["id"])["status"] == "published"
     gone = admin.client.get(f"{API_PREFIX}/media/{photo['key']}")
     assert gone.status_code == HTTPStatus.NOT_FOUND
+
+
+def test_what_is_on_sale_and_running_out_is_listed(admin: Staff) -> None:
+    def on_sale(name: str, stock: int) -> None:
+        product = admin.product(name=name, category_id=admin.category(name), description="x")
+        admin.variant(product)
+        admin.stock(product, stock)
+        admin.status(product, "published")
+
+    on_sale("Sobra", 10)
+    on_sale("Queda poco", 3)
+    on_sale("Se vendió", 1)
+
+    listed = admin.call("GET", "/stock-alerts").json()
+
+    names = [item["product_name"] for item in listed]
+    assert "Sobra" not in names
+    assert names.index("Se vendió") < names.index("Queda poco")

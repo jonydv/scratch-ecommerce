@@ -219,6 +219,17 @@
       "title": "Pendientes",
       "fees": "{n, plural, one {# localidad sin costo de envío} other {# localidades sin costo de envío}}",
       "pages": "{n, plural, one {# página sin publicar} other {# páginas sin publicar}}"
+    },
+    "today": {
+      "title": "Para hoy",
+      "nothing": "No hay nada esperando.",
+      "problem": "{n, plural, one {# pedido con un problema} other {# pedidos con un problema}}",
+      "toPrepare": "{n, plural, one {# pedido para preparar} other {# pedidos para preparar}}",
+      "ready": "{n, plural, one {# pedido listo para salir} other {# pedidos listos para salir}}",
+      "returns": "{n, plural, one {# arrepentimiento abierto} other {# arrepentimientos abiertos}}",
+      "exchanges": "{n, plural, one {# cambio abierto} other {# cambios abiertos}}",
+      "lowStock": "Stock bajo",
+      "left": "{product} {variant}: {n, plural, =0 {sin unidades} one {queda #} other {quedan #}}"
     }
   },
   "catalog": {

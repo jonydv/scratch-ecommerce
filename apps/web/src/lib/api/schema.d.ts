@@ -1273,6 +1273,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/staff/stock-alerts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Low Stock */
+    get: operations["list_low_stock_api_v1_staff_stock_alerts_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/staff/users": {
     parameters: {
       query?: never;
@@ -2362,6 +2379,25 @@ export interface components {
       email: string;
       /** Password */
       password: string;
+    };
+    /**
+     * LowStockOut
+     * @description A variant of a published product that is running out.
+     */
+    LowStockOut: {
+      /** Available */
+      available: number;
+      /** Option Values */
+      option_values: {
+        [key: string]: string;
+      };
+      /**
+       * Product Id
+       * Format: uuid
+       */
+      product_id: string;
+      /** Product Name */
+      product_name: string;
     };
     /**
      * MissingItem
@@ -6246,6 +6282,37 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  list_low_stock_api_v1_staff_stock_alerts_get: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LowStockOut"][];
+        };
       };
       /** @description Client Error */
       "4XX": {

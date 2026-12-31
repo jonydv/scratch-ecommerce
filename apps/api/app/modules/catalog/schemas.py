@@ -236,6 +236,15 @@ class StoreProductOut(BaseModel):
     images: list[StoreImageOut]
 
 
+class LowStockOut(BaseModel):
+    """A variant of a published product that is running out."""
+
+    product_id: UUID
+    product_name: str
+    option_values: dict[str, str]
+    available: int
+
+
 class VariantChoice(BaseModel):
     """Another variant an article can be changed for."""
 

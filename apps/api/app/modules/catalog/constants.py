@@ -12,3 +12,6 @@ COLOR_OPTION_NAME = "color"
 MAX_PRODUCT_PHOTOS = 20
 # Shown as a small circle.
 CATEGORY_IMAGE_MAX_SIDE_PIXELS = 400
+# docs/plan/02-architecture.md, initial value.
+LOW_STOCK_THRESHOLD = 3
+LOW_STOCK_LIMIT = 50
