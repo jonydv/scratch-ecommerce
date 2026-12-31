@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { RichText } from "@/components/ui/rich-text";
 import { Spinner } from "@/components/ui/spinner";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
@@ -28,8 +29,7 @@ async function Content({ params }: Pick<Props, "params">) {
   return (
     <>
       <h1 className="text-2xl font-semibold">{page.title}</h1>
-      {/* Plain text: line breaks are kept and nothing is read as HTML. */}
-      <p className="break-words whitespace-pre-line">{page.body}</p>
+      <RichText html={page.body} />
     </>
   );
 }

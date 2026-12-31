@@ -33,7 +33,7 @@ test("the team writes a page and a notice", async ({ page }) => {
   await expectAccessible(page);
   await contact.locator("summary").click();
   const body = contact.getByLabel("Texto");
-  const previous = await body.inputValue();
+  const previous = (await body.innerText()).trim();
   test.skip(previous !== "", "The contact page already has a text written by someone");
 
   await body.fill("Texto de prueba.");

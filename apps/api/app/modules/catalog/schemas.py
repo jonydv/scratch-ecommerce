@@ -1,8 +1,9 @@
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field, StringConstraints, model_validator
+from pydantic import AfterValidator, BaseModel, Field, StringConstraints, model_validator
 
+from app.core import rich_text
 from app.modules.catalog.constants import (
     MAX_OPTION_VALUES,
     MAX_OPTIONS,
@@ -19,7 +20,10 @@ MAX_MEASURE = 1_000_000
 
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
 ShortText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=120)]
-LongText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=10_000)]
+# The limit counts the tags too.
+FormattedText = Annotated[
+    str, StringConstraints(max_length=20_000), AfterValidator(rich_text.clean)
+]
 OptionValue = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
 Sku = Annotated[
     str,
@@ -64,10 +68,10 @@ class OptionOut(BaseModel):
 
 class ProductDataIn(BaseModel):
     name: Name
-    description: LongText = ""
+    description: FormattedText = ""
     brand: ShortText = ""
     category_id: UUID | None = None
-    size_guide: LongText = ""
+    size_guide: FormattedText = ""
     is_featured: bool = False
 
 
@@ -222,6 +226,8 @@ class StoreProductOut(BaseModel):
     name: str
     slug: str
     description: str
+    # Without the format, for search engines.
+    description_text: str
     brand: str
     category: StoreCategoryOut | None
     size_guide: str

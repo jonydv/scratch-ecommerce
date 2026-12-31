@@ -95,6 +95,8 @@ test("the team loads a product and publishes it", async ({ browser, page }) => {
     await page.getByLabel("Nombre").fill(name);
     await page.getByLabel("Categoría").selectOption({ label: category });
     await page.getByLabel("Descripción").fill("Cerámica esmaltada.");
+    await page.getByLabel("Descripción").press("ControlOrMeta+a");
+    await page.getByRole("button", { name: "Negrita" }).first().click();
     await expectAccessible(page);
     await page.getByRole("checkbox", { name: "Destacarlo en la portada" }).click();
     await page.getByRole("button", { name: "Crear producto" }).click();
@@ -141,6 +143,15 @@ test("the team loads a product and publishes it", async ({ browser, page }) => {
     await page.getByRole("button", { name: "Publicar" }).click();
     await expect(page.getByText("Estado: Publicado")).toBeVisible();
     await expectAccessible(page);
+  });
+
+  await test.step("shows the format in the store", async () => {
+    const backoffice = page.url();
+    await page.goto(`/productos?q=${encodeURIComponent(name)}`);
+    await page.getByRole("link", { name }).click();
+    await expect(page.locator("strong", { hasText: "Cerámica esmaltada." })).toBeVisible();
+    await expectAccessible(page);
+    await page.goto(backoffice);
   });
 
   await test.step("asks before removing a photo", async () => {

@@ -5,6 +5,7 @@ it("cannot be used to end its script element", () => {
   const product = {
     name: "</script><script>alert(1)</script>",
     description: "",
+    description_text: "",
     brand: "",
     variants: [
       {

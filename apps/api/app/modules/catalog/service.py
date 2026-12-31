@@ -11,7 +11,7 @@ from sqlalchemy import ColumnElement, Select, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core import images
+from app.core import images, rich_text
 from app.core.errors import AppError, ErrorCode
 from app.core.permissions import Actor, Permission, require
 from app.integrations.storage import get_storage
@@ -204,6 +204,7 @@ def create_product(db: Session, actor: Actor, data: ProductIn) -> UUID:
     _check_category(db, data.category_id)
     product = Product(
         **data.model_dump(exclude={"options"}),
+        description_text=rich_text.to_text(data.description),
         options=[option.model_dump() for option in data.options],
         slug=_free_slug(db, Product, data.name),
         status=ProductStatus.DRAFT,
@@ -379,6 +380,7 @@ def update_product(db: Session, actor: Actor, product_id: UUID, data: ProductDat
     before = {key: getattr(product, key) for key in values}
     for key, value in values.items():
         setattr(product, key, value)
+    product.description_text = rich_text.to_text(data.description)
     _keep_complete(db, product)
     changed = [key for key in values if before[key] != values[key]]
     if changed:

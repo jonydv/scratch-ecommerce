@@ -3,12 +3,14 @@ from typing import Annotated, Self
 from uuid import UUID
 
 from fastapi import UploadFile
-from pydantic import BaseModel, StringConstraints, model_validator
+from pydantic import AfterValidator, BaseModel, StringConstraints, model_validator
 
+from app.core import rich_text
 from app.modules.content.enums import PageSlug
 
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
-Body = Annotated[str, StringConstraints(strip_whitespace=True, max_length=20_000)]
+# Formatted text. The limit counts the tags too.
+Body = Annotated[str, StringConstraints(max_length=40_000), AfterValidator(rich_text.clean)]
 NoticeText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=160)]
 # Only addresses of the store itself, so the notice cannot send anyone elsewhere.
 Path = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^(/([^/\s]\S*)?)?$")]

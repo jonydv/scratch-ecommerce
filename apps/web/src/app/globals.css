@@ -44,6 +44,37 @@
   }
 }
 
+/* What the staff write with a little format. The reset of the base takes it all away. */
+@layer components {
+  .rich-text {
+    overflow-wrap: break-word;
+
+    > * + * {
+      @apply mt-3;
+    }
+
+    h2 {
+      @apply text-xl font-bold;
+    }
+
+    h3 {
+      @apply text-lg font-bold;
+    }
+
+    ul {
+      @apply list-disc pl-6;
+    }
+
+    ol {
+      @apply list-decimal pl-6;
+    }
+
+    a {
+      @apply rounded-sm text-primary underline hover:text-primary-hover;
+    }
+  }
+}
+
 /* The backoffice has its own navigation. Outside any layer, so it beats the utilities. */
 body:has(main[data-area="backoffice"]) {
   padding-bottom: 0;

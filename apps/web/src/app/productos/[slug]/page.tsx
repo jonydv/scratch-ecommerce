@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { TextLink } from "@/components/ui/link";
 import { Price } from "@/components/ui/price";
+import { RichText } from "@/components/ui/rich-text";
 import { Spinner } from "@/components/ui/spinner";
 import { addToCartAction } from "@/features/cart/actions";
 import { getProduct } from "@/features/store/data";
@@ -19,7 +20,7 @@ type Props = PageProps<"/productos/[slug]">;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const product = await getProduct((await params).slug);
-  return { title: product?.name, description: product?.description.slice(0, 160) };
+  return { title: product?.name, description: product?.description_text.slice(0, 160) };
 }
 
 const CHIP =
@@ -119,11 +120,11 @@ async function Product({ params, searchParams }: Props) {
             <p className="font-semibold">{t("outOfStock")}</p>
           )}
 
-          <p className="whitespace-pre-line">{product.description}</p>
+          <RichText html={product.description} />
           {product.size_guide && (
             <details className="rounded-lg border border-divider bg-card p-4">
               <summary className="cursor-pointer font-semibold">{t("sizeGuide")}</summary>
-              <p className="pt-3 whitespace-pre-line">{product.size_guide}</p>
+              <RichText html={product.size_guide} className="pt-3" />
             </details>
           )}
         </div>

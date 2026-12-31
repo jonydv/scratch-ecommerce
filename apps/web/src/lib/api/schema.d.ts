@@ -3035,6 +3035,8 @@ export interface components {
       category: components["schemas"]["StoreCategoryOut"] | null;
       /** Description */
       description: string;
+      /** Description Text */
+      description_text: string;
       /**
        * Id
        * Format: uuid

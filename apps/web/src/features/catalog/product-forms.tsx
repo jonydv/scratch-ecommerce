@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { Checkbox } from "@/components/ui/checkbox";
 import { SelectField } from "@/components/ui/select-field";
 import { TextField } from "@/components/ui/text-field";
-import { TextareaField } from "@/components/ui/textarea-field";
+import { RichTextField } from "@/components/ui/rich-text-field";
 import {
   createCategoryAction,
   createProductAction,
@@ -64,13 +64,13 @@ function ProductFields({ product, categories }: { product?: Product; categories:
           ...categories.map((category) => ({ value: category.id, label: category.name })),
         ]}
       />
-      <TextareaField
+      <RichTextField
         className="w-full"
         label={<FieldLabel need="publish">{t("description")}</FieldLabel>}
         name="description"
         defaultValue={product?.description}
       />
-      <TextareaField
+      <RichTextField
         className="w-full"
         label={<FieldLabel need="publishByCategory">{t("sizeGuide")}</FieldLabel>}
         name="sizeGuide"

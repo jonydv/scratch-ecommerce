@@ -26,6 +26,8 @@ class Product(TableWithId):
     name: Mapped[str]
     slug: Mapped[str] = mapped_column(unique=True)
     description: Mapped[str]
+    # The same without the format, which is what the search looks at.
+    description_text: Mapped[str]
     brand: Mapped[str]
     category_id: Mapped[UUID | None] = mapped_column(ForeignKey("categories.id"), index=True)
     size_guide: Mapped[str]

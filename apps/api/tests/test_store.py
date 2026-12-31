@@ -160,3 +160,17 @@ def test_the_fee_of_a_locality_is_set_in_the_backoffice(admin: Staff, client: Te
     assert (option["name"], option["fee_cents"]) == (locality["name"], 200_000)
     assert admin.call("GET", "/localities").json()[0]["weekdays"] == [1, 4]
     admin.call("PUT", f"/localities/{locality['id']}", {"weekdays": locality["weekdays"]})
+
+
+def test_the_search_reads_the_words_and_not_the_format(admin: Staff, client: TestClient) -> None:
+    product = published(admin, "Remera Lisa")
+    data = {"name": "Remera Lisa", "category_id": product["category_id"]}
+    description = '<p>Puro <strong>algodón</strong></p><p onclick="x()">peinado</p>'
+
+    admin.call("PUT", f"/products/{product['id']}", {**data, "description": description})
+
+    shown = get(client, f"/store/products/{product['slug']}").json()
+    assert shown["description"] == "<p>Puro <strong>algodón</strong></p><p>peinado</p>"
+    assert shown["description_text"] == "Puro algodón peinado"
+    assert get(client, "/store/products?q=algodon+peinado").json()["items"]
+    assert not get(client, "/store/products?q=strong").json()["items"]

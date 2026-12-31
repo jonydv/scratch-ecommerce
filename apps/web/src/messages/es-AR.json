@@ -459,6 +459,19 @@
     "empty": "Todavía no hay promociones.",
     "unavailable": "No pudimos mostrar las promociones."
   },
+  "richText": {
+    "toolbar": "Formato",
+    "bold": "Negrita",
+    "italic": "Cursiva",
+    "heading": "Título",
+    "subheading": "Subtítulo",
+    "list": "Lista",
+    "numbered": "Lista numerada",
+    "link": "Enlace",
+    "address": "Dirección del enlace",
+    "apply": "Poner enlace",
+    "remove": "Quitar enlace"
+  },
   "content": {
     "title": "Aviso y páginas",
     "notice": "Aviso superior",

@@ -49,7 +49,7 @@ def _matching(query: Select[Any], text: str) -> Select[Any]:
     for word in text.split():
         escaped = word.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         pattern = func.unaccent(f"%{escaped}%")
-        columns = (Product.name, Product.brand, Product.description)
+        columns = (Product.name, Product.brand, Product.description_text)
         query = query.where(or_(*(func.unaccent(column).ilike(pattern) for column in columns)))
     return query
 
@@ -126,6 +126,7 @@ def get_product(db: Session, slug: str) -> StoreProductOut:
         name=product.name,
         slug=product.slug,
         description=product.description,
+        description_text=product.description_text,
         brand=product.brand,
         category=_category_out(category) if category else None,
         size_guide=product.size_guide,

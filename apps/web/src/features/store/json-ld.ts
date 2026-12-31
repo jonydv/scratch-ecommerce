@@ -8,7 +8,7 @@ export function productJsonLd(product: StoreProduct): string {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
-    description: product.description,
+    description: product.description_text,
     ...(product.brand && { brand: { "@type": "Brand", name: product.brand } }),
     offers: product.variants.map((variant) => ({
       "@type": "Offer",
