@@ -44,3 +44,6 @@ Thumbs.db
 
 # Photos uploaded in local development
 apps/api/media/
+
+# Notes for the owners: decisions taken without them, to review together
+DECISIONES.md
