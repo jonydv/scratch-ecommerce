@@ -1102,6 +1102,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/staff/returns/{return_id}/talo-refund": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Send Refund */
+    post: operations["send_refund_api_v1_staff_returns__return_id__talo_refund_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/staff/route": {
     parameters: {
       query?: never;
@@ -2032,6 +2049,8 @@ export interface components {
       | "TOO_MANY_OPEN_ORDERS"
       | "INVALID_STATE_TRANSITION"
       | "RETURN_TOO_LATE"
+      | "REFUND_UNAVAILABLE"
+      | "REFUNDED_IN_PART"
       | "GOOGLE_SIGN_IN_FAILED"
       | "STAFF_ACCOUNT_CANNOT_BE_CLOSED"
       | "FORBIDDEN"
@@ -2396,7 +2415,14 @@ export interface components {
      * @description docs/plan/03-domain-model-and-states.md.
      * @enum {string}
      */
-    PaymentStatus: "created" | "pending" | "approved" | "expired" | "refunded";
+    PaymentStatus:
+      | "created"
+      | "pending"
+      | "approved"
+      | "expired"
+      | "refund_pending"
+      | "refund_failed"
+      | "refunded";
     /**
      * Permission
      * @enum {string}
@@ -2682,7 +2708,7 @@ export interface components {
      * @description What the store has to do next.
      * @enum {string}
      */
-    ReturnStep: "pickup" | "wait_for_courier" | "inspect" | "refund" | "none";
+    ReturnStep: "pickup" | "wait_for_courier" | "inspect" | "refund" | "wait_for_refund" | "none";
     /**
      * Role
      * @description Staff roles. Every account is a customer, so that one is not stored.
@@ -2939,6 +2965,8 @@ export interface components {
       received_cents: number | null;
       /** Reference */
       reference: string;
+      /** Refund Failed */
+      refund_failed: boolean;
       /** Refund Note */
       refund_note: string;
       /** Refunded Cents */
@@ -5584,6 +5612,37 @@ export interface operations {
         "application/json": components["schemas"]["NoteIn"];
       };
     };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  send_refund_api_v1_staff_returns__return_id__talo_refund_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path: {
+        return_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
     responses: {
       /** @description Successful Response */
       204: {

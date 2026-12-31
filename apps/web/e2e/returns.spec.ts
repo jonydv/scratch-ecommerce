@@ -58,9 +58,15 @@ test("a delivered purchase is taken back and refunded", async ({ browser, page }
       await page.getByRole("link", { name: procedure }).click();
       await expectAccessible(page);
       await page.getByRole("button", { name: "Guardar la revisión" }).click();
-      await page.getByLabel("Comprobante o detalle").fill("Transferencia de prueba");
-      await page.getByRole("button", { name: `Registrar el reembolso ${procedure}` }).click();
-      await expect(page.getByText(`Trámite ${procedure} · Reembolsado`)).toBeVisible();
+      await page.getByText(/^Devolver .* por Talo$/).click();
+      await expectAccessible(page);
+      await page.getByRole("button", { name: `Confirmar la devolución ${procedure}` }).click();
+      // Talo may take a moment: entering again asks it.
+      await expect(async () => {
+        await page.reload();
+        const done = page.getByText(`Trámite ${procedure} · Reembolsado`);
+        await expect(done).toBeVisible({ timeout: 2000 });
+      }).toPass({ timeout: 30_000 });
       await expectAccessible(page);
     });
 

@@ -1,6 +1,6 @@
 # 0019. Botón de arrepentimiento and returns
 
-Date: 2026-12-30. Status: part A built; part B pending.
+Date: 2026-12-30. Status: parts A and B built.
 
 Sources: `docs/plan/14-legal-and-tax.md`, `03-domain-model-and-states.md`, `06-shipping.md`, `07-auth-and-permissions.md`.
 
@@ -15,9 +15,17 @@ Sources: `docs/plan/14-legal-and-tax.md`, `03-domain-model-and-states.md`, `06-s
 - `FULL` returns everything received, also when the payment was under or over the price.
 - `PARTIAL` can be repeated up to what was received; more answers 409 `refund.amount.exceeds.payment.amount`.
 - A second `FULL` answers 409 `refund.already.pending` at once, and `payment.not.refundable` later. Without money: `payment.no.inbound.transactions`.
-- Each refund is listed in `refunds[]` with `refund_status`; all were `SUCCESS` within seconds. `PENDING` and `FAILED` could not be provoked.
+- Each refund is listed in `refunds[]` with `refund_status`; most are `SUCCESS` at once and some stay `PENDING` for a moment. `FAILED` could not be provoked.
 - `payment_status` and `total_paid` do not change after a refund.
 - Still unknown: fees, time limit, which account receives the money, whether production needs balance. The documentation names no idempotency key.
+
+## How the refund is sent (part B)
+
+- An `admin` confirms it from the procedure. Always `FULL`.
+- The store asks Talo for the payment before and after sending, since there is no idempotency key: a refund already there is taken up, not sent again.
+- The payment goes `refund_pending` until Talo says `SUCCESS`, then `refunded`; if Talo says `FAILED`, `refund_failed`, and it can be sent again.
+- A pending one is asked about when the procedure or the order page is looked at. Nothing asks on a schedule yet, so the customer's email waits until then.
+- Recording a transfer made by other means stays, for when Talo cannot.
 
 ## The request
 

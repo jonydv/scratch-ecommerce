@@ -72,17 +72,44 @@ export function InspectionForm({ returnId }: { returnId: string }) {
   );
 }
 
-export function RefundForm({ returnId, number }: Props) {
+/** Money leaves for good, so it takes opening and then confirming. */
+export function RefundForms({ returnId, number, amount }: Props & { amount: string }) {
   const t = useTranslations("returns.staff");
 
   return (
-    <CatalogForm
-      action={returnStepAction}
-      submit={t("refund", { number })}
-      ids={{ returnId, step: "refund" }}
-    >
-      {() => <Note label={t("refundNote")} required />}
-    </CatalogForm>
+    <>
+      <details>
+        <summary className="min-h-control cursor-pointer py-3 font-medium">
+          {t("sendTitle", { amount })}
+        </summary>
+        <div className="flex flex-col gap-3">
+          <p>{t("sendHelp")}</p>
+          <CatalogForm
+            action={returnStepAction}
+            submit={t("send", { number })}
+            ids={{ returnId, step: "talo-refund" }}
+          >
+            {() => null}
+          </CatalogForm>
+        </div>
+      </details>
+      <details>
+        <summary className="min-h-control cursor-pointer py-3 font-medium">
+          {t("byHandTitle")}
+        </summary>
+        <div className="flex flex-col gap-3">
+          <p>{t("refundHelp", { amount })}</p>
+          <CatalogForm
+            action={returnStepAction}
+            submit={t("refund", { number })}
+            variant="secondary"
+            ids={{ returnId, step: "refund" }}
+          >
+            {() => <Note label={t("refundNote")} required />}
+          </CatalogForm>
+        </div>
+      </details>
+    </>
   );
 }
 

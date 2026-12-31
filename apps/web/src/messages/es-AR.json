@@ -133,7 +133,9 @@
     "PAYMENTS_UNAVAILABLE": "Todavía no estamos recibiendo pagos.",
     "TOO_MANY_OPEN_ORDERS": "Ya tenés varios pedidos sin pagar. Pagalos o esperá a que venzan.",
     "INVALID_STATE_TRANSITION": "El pedido no puede cambiar de esa manera.",
-    "RETURN_TOO_LATE": "Pasaron más de 10 días desde la entrega. Escribinos y lo vemos."
+    "RETURN_TOO_LATE": "Pasaron más de 10 días desde la entrega. Escribinos y lo vemos.",
+    "REFUND_UNAVAILABLE": "Talo no pudo hacer la devolución. Probá de nuevo o transferí por otro medio y registralo.",
+    "REFUNDED_IN_PART": "Talo ya devolvió una parte desde su panel. Completalo ahí y registralo a mano."
   },
   "home": {
     "comingSoon": "Estamos preparando la tienda.",
@@ -733,7 +735,8 @@
         "wait_for_courier": "Que vuelva el reparto",
         "inspect": "Revisar los productos",
         "refund": "Devolver el dinero",
-        "none": "Nada"
+        "none": "Nada",
+        "wait_for_refund": "Que Talo confirme"
       },
       "reasonGiven": "Motivo: {reason}",
       "pickupOn": "Retiro: {date}",
@@ -748,7 +751,7 @@
       "inspectionNote": "Detalle (obligatorio si están dañados)",
       "inspect": "Guardar la revisión",
       "damagedNote": "Llegaron dañados: {note}",
-      "refundHelp": "Hacé la transferencia desde Talo por {amount} y anotá acá el comprobante. El sistema no mueve dinero.",
+      "refundHelp": "Anotá el comprobante de una transferencia de {amount} hecha por fuera. Esto no mueve dinero.",
       "refundNote": "Comprobante o detalle de la transferencia",
       "refund": "Registrar el reembolso {number}",
       "refundedNote": "Reembolsado {amount}: {note}",
@@ -756,7 +759,13 @@
       "closeTitle": "El cliente se queda con la compra",
       "closeNote": "¿Por qué se cierra?",
       "close": "Cerrar el trámite {number}",
-      "closedNote": "Cerrado: {note}"
+      "closedNote": "Cerrado: {note}",
+      "refundFailed": "Talo no pudo completar la devolución.",
+      "sendTitle": "Devolver {amount} por Talo",
+      "sendHelp": "Talo transfiere todo lo que recibió por este pedido. No se puede deshacer.",
+      "send": "Confirmar la devolución {number}",
+      "sent": "La devolución está en proceso en Talo. Se actualiza al volver a entrar.",
+      "byHandTitle": "Ya lo transferí por otro medio"
     }
   }
 }

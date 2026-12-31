@@ -1,8 +1,9 @@
 import { getTranslations } from "next-intl/server";
+import { Alert } from "@/components/ui/alert";
 import { formatPrice } from "@/components/ui/price";
 import { formatDay } from "@/features/orders/format";
 import { requireStaff } from "@/features/staff/current";
-import { ClosureForm, InspectionForm, PickupForms, RefundForm } from "./step-forms";
+import { ClosureForm, InspectionForm, PickupForms, RefundForms } from "./step-forms";
 
 type Props = { orderId: string; permissions: string[] };
 
@@ -46,15 +47,16 @@ export async function Procedure({ orderId, permissions }: Props) {
         </>
       )}
       {data.step === "inspect" && can("prepare_orders") && <InspectionForm returnId={data.id} />}
+      {data.step === "refund" && data.refund_failed && (
+        <Alert variant="danger" title={t("staff.refundFailed")} />
+      )}
       {data.step === "refund" &&
         (can("refund_orders") && data.received_cents !== null ? (
-          <>
-            <p>{t("staff.refundHelp", { amount: formatPrice(data.received_cents) })}</p>
-            <RefundForm {...ids} />
-          </>
+          <RefundForms {...ids} amount={formatPrice(data.received_cents)} />
         ) : (
           <p>{t("staff.onlyAdmin")}</p>
         ))}
+      {data.step === "wait_for_refund" && <p>{t("staff.sent")}</p>}
       {data.can_close && can("manage_orders") && <ClosureForm {...ids} />}
     </section>
   );

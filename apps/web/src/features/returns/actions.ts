@@ -62,6 +62,10 @@ export async function returnStepAction(_: CatalogState, form: FormData): Promise
       return fulfilled(
         await client.POST("/api/v1/staff/returns/{return_id}/closure", { params, body: note }),
       );
+    case "talo-refund":
+      return fulfilled(
+        await client.POST("/api/v1/staff/returns/{return_id}/talo-refund", { params }),
+      );
     case "refund":
       return fulfilled(
         await client.POST("/api/v1/staff/returns/{return_id}/refund", { params, body: note }),
