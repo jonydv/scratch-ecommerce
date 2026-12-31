@@ -22,6 +22,7 @@ from app.modules.returns.enums import ReturnEvent
 
 # Where the backoffice lists them.
 STORE_RETURNS_PATH = "/backoffice/arrepentimientos"
+STORE_ORDER_PATH = "/backoffice/pedidos"
 
 # Event, its email, and the link it carries. Without a purpose it points to the store.
 EMAILS: dict[AuthEvent, tuple[EmailTemplate, TokenPurpose | None]] = {
@@ -93,6 +94,12 @@ ORDER_EMAILS = {
     OrderEvent.DISPATCHED: EmailTemplate.ORDER_DISPATCHED,
     OrderEvent.DELIVERED: EmailTemplate.ORDER_DELIVERED,
     OrderEvent.DELIVERY_FAILED: EmailTemplate.ORDER_DELIVERY_FAILED,
+    OrderEvent.EXPIRED: EmailTemplate.ORDER_EXPIRED,
+}
+# docs/plan/08-emails-and-operations.md: the store hears about these too.
+ORDER_STORE_EMAILS = {
+    OrderEvent.PAID: EmailTemplate.ORDER_PAID_FOR_STORE,
+    OrderEvent.DELIVERY_FAILED: EmailTemplate.DELIVERY_FAILED_FOR_STORE,
 }
 
 
@@ -100,54 +107,6 @@ def _money(cents: int) -> str:
     """1234567 -> $ 12.345,67"""
     whole, rest = divmod(cents, 100)
     return f"$ {whole:,}".replace(",", ".") + f",{rest:02d}"
-
-
-def send_for_order(db: Session, event: audit.Event) -> None:
-    template = ORDER_EMAILS[OrderEvent(event.type)]
-    order_id = UUID(event.payload["order_id"])
-    order, recipient, name, user_id = orders.email_facts(db, order_id)
-    message = db.scalar(
-        select(EmailMessage).where(
-            EmailMessage.event_id == event.id, EmailMessage.template == template
-        )
-    )
-    if message is None:
-        message = EmailMessage(
-            event_id=event.id, user_id=user_id, template=template, status=EmailStatus.QUEUED
-        )
-        db.add(message)
-    elif message.status == EmailStatus.SENT:
-        return
-    payment = order.payment
-    values = {"number": order.number, "date": f"{order.delivery_date:%d/%m/%Y}"}
-    if payment:
-        limit = payment.expires_at.astimezone(STORE_TIMEZONE)
-        values |= {
-            "amount": _money(payment.amount_cents),
-            "alias": payment.alias,
-            "cvu": payment.cvu,
-            "deadline": f"{limit:%d/%m/%Y a las %H:%M}",
-        }
-    get_email_sender().send(
-        render(
-            template,
-            to=recipient,
-            name=name,
-            link=orders.link(order_id),
-            key=f"{event.id}/{template}",
-            values=values,
-        )
-    )
-    message.status = EmailStatus.SENT
-    message.sent_at = utc_now()
-
-
-RETURN_EMAILS = {
-    ReturnEvent.REQUESTED: EmailTemplate.RETURN_RECEIVED,
-    ReturnEvent.PICKUP_SCHEDULED: EmailTemplate.RETURN_PICKUP,
-    ReturnEvent.PICKUP_FAILED: EmailTemplate.RETURN_PICKUP_FAILED,
-    ReturnEvent.REFUNDED: EmailTemplate.RETURN_REFUNDED,
-}
 
 
 def _send_once(  # noqa: PLR0913
@@ -177,6 +136,53 @@ def _send_once(  # noqa: PLR0913
     get_email_sender().send(render(template, to=to, name=name, link=link, key=key, values=values))
     message.status = EmailStatus.SENT
     message.sent_at = utc_now()
+
+
+def send_for_order(db: Session, event: audit.Event) -> None:
+    kind = OrderEvent(event.type)
+    order_id = UUID(event.payload["order_id"])
+    order, recipient, name, user_id = orders.email_facts(db, order_id)
+    payment = order.payment
+    values = {"number": order.number, "date": f"{order.delivery_date:%d/%m/%Y}"}
+    if payment:
+        limit = payment.expires_at.astimezone(STORE_TIMEZONE)
+        values |= {
+            "amount": _money(payment.amount_cents),
+            "alias": payment.alias,
+            "cvu": payment.cvu,
+            "deadline": f"{limit:%d/%m/%Y a las %H:%M}",
+        }
+    _send_once(
+        db,
+        event,
+        ORDER_EMAILS[kind],
+        to=recipient,
+        name=name,
+        user_id=user_id,
+        link=orders.link(order_id),
+        values=values,
+    )
+    store = get_settings().store_notifications_email
+    if kind in ORDER_STORE_EMAILS and store:
+        backoffice = str(get_settings().site_url).rstrip("/") + STORE_ORDER_PATH
+        _send_once(
+            db,
+            event,
+            ORDER_STORE_EMAILS[kind],
+            to=store,
+            name="equipo",
+            user_id=None,
+            link=f"{backoffice}/{order_id}",
+            values=values,
+        )
+
+
+RETURN_EMAILS = {
+    ReturnEvent.REQUESTED: EmailTemplate.RETURN_RECEIVED,
+    ReturnEvent.PICKUP_SCHEDULED: EmailTemplate.RETURN_PICKUP,
+    ReturnEvent.PICKUP_FAILED: EmailTemplate.RETURN_PICKUP_FAILED,
+    ReturnEvent.REFUNDED: EmailTemplate.RETURN_REFUNDED,
+}
 
 
 def send_for_return(db: Session, event: audit.Event) -> None:

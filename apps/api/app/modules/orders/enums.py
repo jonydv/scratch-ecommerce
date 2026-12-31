@@ -34,4 +34,5 @@ class OrderEvent(StrEnum):
     DISPATCHED = "order.dispatched"
     DELIVERED = "order.delivered"
     DELIVERY_FAILED = "order.delivery_failed"
+    EXPIRED = "order.expired"
     MONEY_AFTER_CANCELLING = "order.money_after_cancelling"

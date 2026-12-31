@@ -38,6 +38,7 @@ def test_unpaid_orders_expire_on_their_own(  # noqa: PLR0913, PLR0917
     variant: str,
     next_day: Callable[[], None],
     scheduler: Callable[[str], Any],
+    outbox: Outbox,
 ) -> None:
     checkout(client, cart_of(client, variant), locality)
     next_day()
@@ -45,6 +46,7 @@ def test_unpaid_orders_expire_on_their_own(  # noqa: PLR0913, PLR0917
     assert scheduler("order-expirations").status_code == HTTPStatus.NO_CONTENT
 
     assert left(client)
+    assert "venció" in outbox.sent[-1].subject
 
 
 def test_a_pending_refund_is_followed_without_anyone_looking(  # noqa: PLR0913, PLR0917

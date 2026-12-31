@@ -176,6 +176,7 @@ def sync(db: Session, order_id: UUID, *, min_age: timedelta = PAYMENT_CHECK_INTE
     if expired_now and order.status == OrderStatus.PENDING_PAYMENT:
         inventory.release(db, order.id)
         _move(db, order, OrderStatus.EXPIRED)
+        audit.publish(db, OrderEvent.EXPIRED, {"order_id": str(order.id)})
     db.commit()
 
 

@@ -105,5 +105,20 @@
     "subject": "Tu cambio del pedido {order}: nueva fecha",
     "body": "No pudimos hacer el cambio de {product}. Volvemos a pasar el {date}.",
     "action": "Ver mi pedido"
+  },
+  "order_expired": {
+    "subject": "Tu pedido {number} venció",
+    "body": "No nos llegó la transferencia a tiempo y el pedido {number} venció. Si todavía querés los productos, hacé el pedido de nuevo desde la tienda. Si ya transferiste, escribinos.",
+    "action": "Ver mi pedido"
+  },
+  "order_paid_for_store": {
+    "subject": "Pedido {number} pagado",
+    "body": "Entró el pago del pedido {number}. Entrega prevista: {date}.",
+    "action": "Ver en el backoffice"
+  },
+  "delivery_failed_for_store": {
+    "subject": "No se pudo entregar el pedido {number}",
+    "body": "El pedido {number} no se pudo entregar. Revisalo para coordinar.",
+    "action": "Ver en el backoffice"
   }
 }

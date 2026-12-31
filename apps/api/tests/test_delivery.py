@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 
 from app.core.permissions import Role
+from app.core.settings import get_settings
 from tests.helpers import Outbox
 from tests.test_catalog import Staff
 from tests.test_catalog import admin as admin  # noqa: PLC0414  (the fixture)
@@ -155,3 +156,21 @@ def test_the_warehouse_works_without_seeing_money(
     assert rows[0]["total_cents"] is None
     assert step(warehouse, paid, "preparation").status_code == HTTPStatus.NO_CONTENT
     assert warehouse.call("GET", "/route").status_code == HTTPStatus.OK
+
+
+def test_the_store_hears_about_a_payment(  # noqa: PLR0913, PLR0917
+    client: TestClient,
+    talo: ReplayTalo,
+    locality: str,
+    variant: str,
+    outbox: Outbox,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("STORE_NOTIFICATIONS_EMAIL", "tienda@example.com")
+    get_settings.cache_clear()
+    checkout(client, cart_of(client, variant), locality)
+
+    notice(client, talo.pay())
+
+    told = [email for email in outbox.sent if email.to == "tienda@example.com"]
+    assert [email.subject.endswith("pagado") for email in told] == [True]
