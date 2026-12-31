@@ -2,9 +2,11 @@
 
 from typing import Any
 
+import anyio
 from fastapi import APIRouter, Depends, FastAPI
 
 from app.core import health
+from app.core.database import MAX_REQUESTS_WITH_DATABASE
 from app.core.errors import ErrorResponse, register_error_handlers
 from app.core.logs import configure_logging
 from app.core.security import require_internal_token
@@ -73,6 +75,7 @@ def create_app(api_router: APIRouter | None = None) -> FastAPI:
         redoc_url=None,
         openapi_url="/openapi.json" if show_docs else None,
     )
+    app.state.database_slots = anyio.Semaphore(MAX_REQUESTS_WITH_DATABASE)
     app.add_middleware(TraceIdMiddleware)
     register_error_handlers(app)
     notifications.register_handlers()

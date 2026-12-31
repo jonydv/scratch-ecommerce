@@ -96,3 +96,13 @@ def test_no_route_of_the_staff_answers_without_a_session(client: TestClient) -> 
             checked += 1
 
     assert checked > 40
+
+
+def test_more_visitors_than_database_connections_are_all_answered(
+    admin: Staff, client: TestClient
+) -> None:
+    published(admin, "Concurrida")
+
+    answers = at_once([partial(client.get, f"{API_PREFIX}/store/products")] * 100)
+
+    assert {a.status_code for a in answers} == {HTTPStatus.OK}
