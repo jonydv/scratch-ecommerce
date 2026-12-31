@@ -95,7 +95,8 @@ docker compose --profile app up -d --build
 cd apps/web && pnpm test:flows
 ```
 
-The store journey needs the example products loaded (see Backoffice).
+The store journey needs the example products loaded (see Backoffice). The journeys that buy also need
+the Talo sandbox: in GitHub, as the four `TALO_` secrets of the repository; without them they are skipped.
 
 ## Payments
 

@@ -74,6 +74,12 @@ jobs:
 
   flows:
     runs-on: ubuntu-latest
+    # The sandbox of Talo. Without these secrets, the journeys that buy are skipped.
+    env:
+      TALO_API_BASE_URL: ${{ secrets.TALO_API_BASE_URL }}
+      TALO_USER_ID: ${{ secrets.TALO_USER_ID }}
+      TALO_CLIENT_ID: ${{ secrets.TALO_CLIENT_ID }}
+      TALO_CLIENT_SECRET: ${{ secrets.TALO_CLIENT_SECRET }}
     defaults:
       run:
         working-directory: apps/web
@@ -94,6 +100,8 @@ jobs:
           export INTERNAL_API_TOKEN=$(openssl rand -hex 32) SESSION_SECRET=$(openssl rand -hex 32)
           docker compose --profile app up -d --build
           timeout 120 sh -c 'until curl -sf http://localhost:3000 >/dev/null; do sleep 2; done'
+      - name: Load the example catalogue
+        run: docker compose --profile app exec -T api python -m scripts.seed_example_catalog
       - run: pnpm test:flows
 
   terraform:

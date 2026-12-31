@@ -1,18 +1,29 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, type Page } from "@playwright/test";
 import { createAccount, emailText } from "./helpers";
 
-// Needs the example catalogue and the Talo sandbox credentials in .env.
+// Needs the example catalogue and the Talo sandbox credentials.
 const REPOSITORY = path.resolve(__dirname, "../../..");
 const SANDBOX = "https://sandbox-api.talo.com.ar";
 
+/** From the environment, as in CI, or from the .env file of the repository. */
 function talo(): Record<string, string> {
-  const lines = readFileSync(path.join(REPOSITORY, ".env"), "utf8").split(/\r?\n/);
+  const file = path.join(REPOSITORY, ".env");
+  const lines = existsSync(file) ? readFileSync(file, "utf8").split(/\r?\n/) : [];
   const pairs = lines.filter((line) => line.startsWith("TALO_")).map((line) => line.split("="));
-  return Object.fromEntries(pairs.map(([name, ...rest]) => [name, rest.join("=").trim()]));
+  const given = Object.entries(process.env).filter(([name, value]) => {
+    return name.startsWith("TALO_") && value;
+  });
+  return {
+    ...Object.fromEntries(pairs.map(([name, ...rest]) => [name, rest.join("=").trim()])),
+    ...Object.fromEntries(given),
+  };
 }
+
+/** Without credentials of the sandbox the store takes no orders. */
+export const hasTalo = () => Boolean(talo().TALO_CLIENT_SECRET);
 
 /** The transfer simulator of the sandbox. */
 export async function transfer(page: Page, cvu: string, amount: number) {

@@ -1,8 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { emailText, expectAccessible } from "./helpers";
-import { buyAndPay, restock, setFee, signInAsAdmin } from "./shop";
+import { buyAndPay, hasTalo, restock, setFee, signInAsAdmin } from "./shop";
 
 test("a delivered purchase is taken back and refunded", async ({ browser, page }) => {
+  test.skip(!hasTalo(), "needs the credentials of the Talo sandbox");
   test.setTimeout(150_000);
   await signInAsAdmin(page);
   restock();
