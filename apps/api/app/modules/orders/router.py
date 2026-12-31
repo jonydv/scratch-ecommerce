@@ -22,6 +22,7 @@ from app.modules.orders.schemas import (
     RouteOrderOut,
     StaffOrderOut,
     StaffOrderPageOut,
+    SuspensionIn,
 )
 
 ORDER_HEADER = "x-order-token"
@@ -80,6 +81,11 @@ STEP = "/staff/orders/{order_id}"
 @router.get("/staff/route")
 def read_route(db: Db, current: CurrentStaff) -> list[RouteOrderOut]:
     return service.route(db, current.actor)
+
+
+@router.post("/staff/route/suspension", status_code=HTTPStatus.NO_CONTENT)
+def suspend_run(body: SuspensionIn, db: Db, current: CurrentStaff) -> None:
+    service.suspend_run(db, current.actor, body)
 
 
 @router.post("/staff/route/departure", status_code=HTTPStatus.NO_CONTENT)

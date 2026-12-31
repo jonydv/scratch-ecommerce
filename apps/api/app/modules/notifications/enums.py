@@ -16,6 +16,7 @@ class EmailTemplate(StrEnum):
     ORDER_DELIVERED = "order_delivered"
     ORDER_DELIVERY_FAILED = "order_delivery_failed"
     ORDER_EXPIRED = "order_expired"
+    ORDER_RESCHEDULED = "order_rescheduled"
     ORDER_PAID_FOR_STORE = "order_paid_for_store"
     DELIVERY_FAILED_FOR_STORE = "delivery_failed_for_store"
     RETURN_RECEIVED = "return_received"

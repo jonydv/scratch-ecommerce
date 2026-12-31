@@ -1273,6 +1273,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/staff/route/suspension": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Suspend Run */
+    post: operations["suspend_run_api_v1_staff_route_suspension_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/staff/stock-alerts": {
     parameters: {
       query?: never;
@@ -3384,6 +3401,19 @@ export interface components {
       original_price_cents: number | null;
       /** Price Cents */
       price_cents: number;
+    };
+    /**
+     * SuspensionIn
+     * @description A day whose run does not go out.
+     */
+    SuspensionIn: {
+      /**
+       * Day
+       * Format: date
+       */
+      day: string;
+      /** Note */
+      note: string;
     };
     /** TokenIn */
     TokenIn: {
@@ -6273,6 +6303,39 @@ export interface operations {
     requestBody: {
       content: {
         "application/json": components["schemas"]["DepartureIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  suspend_run_api_v1_staff_route_suspension_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SuspensionIn"];
       };
     };
     responses: {

@@ -97,3 +97,12 @@ export async function departAction(_: CatalogState, form: FormData): Promise<Cat
     }),
   );
 }
+
+export async function suspendRunAction(_: CatalogState, form: FormData): Promise<CatalogState> {
+  const client = api(await readSessionToken(STAFF_COOKIE));
+  return fulfilled(
+    await client.POST("/api/v1/staff/route/suspension", {
+      body: { day: text(form, "day"), note: text(form, "note") },
+    }),
+  );
+}

@@ -176,6 +176,13 @@ class OrderFacts(BaseModel):
     longitude: float | None
 
 
+class SuspensionIn(BaseModel):
+    """A day whose run does not go out."""
+
+    day: date
+    note: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+
+
 class DepartureIn(BaseModel):
     order_ids: Annotated[list[UUID], Field(min_length=1, max_length=200)]
 

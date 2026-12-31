@@ -95,6 +95,7 @@ ORDER_EMAILS = {
     OrderEvent.DELIVERED: EmailTemplate.ORDER_DELIVERED,
     OrderEvent.DELIVERY_FAILED: EmailTemplate.ORDER_DELIVERY_FAILED,
     OrderEvent.EXPIRED: EmailTemplate.ORDER_EXPIRED,
+    OrderEvent.RESCHEDULED: EmailTemplate.ORDER_RESCHEDULED,
 }
 # docs/plan/08-emails-and-operations.md: the store hears about these too.
 ORDER_STORE_EMAILS = {

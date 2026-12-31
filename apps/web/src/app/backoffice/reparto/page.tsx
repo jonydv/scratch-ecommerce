@@ -8,6 +8,7 @@ import { formatDay } from "@/features/orders/format";
 import { DepartureButton } from "@/features/orders/fulfilment-forms";
 import { mapLink } from "@/features/orders/map-link";
 import { NextStep } from "@/features/orders/next-step";
+import { SuspendRun } from "@/features/orders/suspend-run";
 import { ExchangeVisits } from "@/features/returns/exchange";
 import { Pickups } from "@/features/returns/pickups";
 import { requireStaff } from "@/features/staff/current";
@@ -19,7 +20,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Route() {
-  const { client } = await requireStaff();
+  const { client, staff } = await requireStaff();
+  const canSuspend = (staff.permissions as string[]).includes("manage_orders");
   const { data } = await client.GET("/api/v1/staff/route");
   const t = await getTranslations("orders");
   if (!data) return <Alert variant="danger" title={t("staff.unavailable")} />;
@@ -42,6 +44,7 @@ async function Route() {
                 <DepartureButton orderIds={ready.map((order) => order.id)} />
               </div>
             )}
+            {canSuspend && <SuspendRun day={day} label={formatDay(day)} />}
             <ul className="flex flex-col gap-3">
               {orders.map((order) => (
                 <li

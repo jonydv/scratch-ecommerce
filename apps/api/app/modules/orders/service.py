@@ -8,7 +8,7 @@ from uuid import UUID, uuid7
 from sqlalchemy import ColumnElement, and_, func, or_, select, true
 from sqlalchemy.orm import Session
 
-from app.core.clock import utc_now
+from app.core.clock import STORE_TIMEZONE, utc_now
 from app.core.codes import random_code
 from app.core.crypto import keyed_digest
 from app.core.errors import AppError, ErrorCode
@@ -49,6 +49,7 @@ from app.modules.orders.schemas import (
     StaffOrderOut,
     StaffOrderPageOut,
     StaffOrderSummaryOut,
+    SuspensionIn,
 )
 from app.modules.payments import service as payments
 from app.modules.payments.enums import PaymentStatus
@@ -500,6 +501,40 @@ def confirm(db: Session, actor: Actor, order_id: UUID, reason: str) -> None:
     if not _pay(db, order, actor_id=actor.user_id, reason=reason):
         raise _conflict(ErrorCode.INSUFFICIENT_STOCK, "The stock is gone")
     payments.approve(db, order_id, actor.user_id)
+    db.commit()
+
+
+# What a suspended run moves: it is still in the store.
+NOT_GONE_OUT = (OrderStatus.PENDING_PAYMENT, OrderStatus.PAID, OrderStatus.PREPARING)
+
+
+def suspend_run(db: Session, actor: Actor, data: SuspensionIn) -> None:
+    """
+    Closes the day and moves what was promised for it to the next run, telling each
+    customer. What already left the store is for the courier to report.
+    """
+    require(actor, Permission.MANAGE_ORDERS)
+    if data.day < utc_now().astimezone(STORE_TIMEZONE).date():
+        raise _conflict(ErrorCode.INVALID_STATE, "That day is over")
+    shipping.close_day(db, actor, data.day, data.note)
+    query = (
+        select(Order)
+        .where(
+            Order.delivery_date == data.day,
+            Order.status.in_(
+                (OrderStatus.PENDING_PAYMENT, OrderStatus.PAID, OrderStatus.PREPARING)
+            ),
+        )
+        .order_by(Order.id)
+        .with_for_update()
+    )
+    for order in db.scalars(query):
+        next_date = shipping.date_after(db, order.locality_id, data.day)
+        if next_date is None:
+            continue
+        order.delivery_date = next_date
+        _record(db, order, actor_id=actor.user_id, reason=f"Vuelta suspendida: {data.note}")
+        audit.publish(db, OrderEvent.RESCHEDULED, {"order_id": str(order.id)})
     db.commit()
 
 

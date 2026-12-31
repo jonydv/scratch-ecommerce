@@ -120,5 +120,10 @@
     "subject": "No se pudo entregar el pedido {number}",
     "body": "El pedido {number} no se pudo entregar. Revisalo para coordinar.",
     "action": "Ver en el backoffice"
+  },
+  "order_rescheduled": {
+    "subject": "Pedido {number}: nueva fecha de entrega {date}",
+    "body": "Tuvimos que suspender el reparto de ese día. Tu pedido {number} pasa al {date}. Disculpá las molestias.",
+    "action": "Ver mi pedido"
   }
 }

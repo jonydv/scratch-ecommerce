@@ -174,3 +174,26 @@ def test_the_store_hears_about_a_payment(  # noqa: PLR0913, PLR0917
 
     told = [email for email in outbox.sent if email.to == "tienda@example.com"]
     assert [email.subject.endswith("pagado") for email in told] == [True]
+
+
+def test_a_suspended_run_moves_its_orders_and_tells(
+    admin: Staff, client: TestClient, paid: Any, outbox: Outbox
+) -> None:
+    day = order(client, paid)["delivery_date"]
+    body = {"day": day, "note": "Camino cortado"}
+
+    answer = admin.call("POST", "/route/suspension", body)
+
+    assert answer.status_code == HTTPStatus.NO_CONTENT
+    moved = order(client, paid)["delivery_date"]
+    assert moved > day
+    assert "nueva fecha" in outbox.sent[-1].subject
+    closures = admin.call("GET", "/delivery-closures").json()
+    assert [c["day"] for c in closures] == [day]
+    admin.call("DELETE", f"/delivery-closures/{closures[0]['id']}")
+
+
+def test_a_day_that_is_over_cannot_be_suspended(admin: Staff) -> None:
+    body = {"day": "2000-01-01", "note": "x"}
+
+    assert admin.call("POST", "/route/suspension", body).status_code == HTTPStatus.CONFLICT

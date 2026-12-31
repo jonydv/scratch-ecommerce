@@ -1,6 +1,6 @@
 """Delivery localities, their fee and their days."""
 
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from http import HTTPStatus
 from uuid import UUID, uuid7
 
@@ -165,3 +165,26 @@ def attempts(db: Session, order_id: UUID) -> list[AttemptOut]:
     query = select(DeliveryAttempt).where(DeliveryAttempt.order_id == order_id)
     rows = db.scalars(query.order_by(DeliveryAttempt.id))
     return [AttemptOut.model_validate(row, from_attributes=True) for row in rows]
+
+
+def close_day(db: Session, actor: Actor, day: date, note: str) -> None:
+    """
+    No delivery that day. Saved with the caller's transaction, which checks who may:
+    suspending a run is not the same as managing the calendar.
+    """
+    if db.scalar(select(DeliveryClosure).where(DeliveryClosure.day == day)):
+        return
+    closure = DeliveryClosure(id=uuid7(), day=day, note=note)
+    db.add(closure)
+    db.flush()
+    _audit_closure(db, actor, ShippingAction.CLOSURE_ADDED, closure.id)
+
+
+def date_after(db: Session, locality_id: UUID, day: date) -> date | None:
+    """The next delivery of a locality once that day is over."""
+    locality = db.get(Locality, locality_id)
+    if locality is None:
+        return None
+    closed = frozenset(db.scalars(select(DeliveryClosure.day)))
+    noon = datetime.combine(day, time(12), STORE_TIMEZONE)
+    return next_delivery(locality.weekdays, max(noon, utc_now()), closed)

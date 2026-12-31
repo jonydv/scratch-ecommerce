@@ -694,7 +694,11 @@
       "call": "Llamar",
       "doNotDeliver": "No entregar: el cliente se arrepintió. Traelo de vuelta.",
       "bringBack": "Anotar que vuelve el pedido {number}",
-      "bringBackTitle": "Traerlo de vuelta"
+      "bringBackTitle": "Traerlo de vuelta",
+      "suspendTitle": "Suspender el reparto del {day}",
+      "suspendHelp": "Ese día queda sin reparto en todas las localidades. Los pedidos pasan a la siguiente fecha y cada cliente recibe un email.",
+      "suspendReason": "Por qué se suspende",
+      "suspend": "Suspender y avisar"
     }
   },
   "location": {
