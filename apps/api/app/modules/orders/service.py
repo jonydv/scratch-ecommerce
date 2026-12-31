@@ -510,12 +510,14 @@ NOT_GONE_OUT = (OrderStatus.PENDING_PAYMENT, OrderStatus.PAID, OrderStatus.PREPA
 
 def suspend_run(db: Session, actor: Actor, data: SuspensionIn) -> None:
     """
-    Closes the day and moves what was promised for it to the next run, telling each
-    customer. What already left the store is for the courier to report.
+    Closes the day and moves what was promised for it to the chosen day, or else to
+    the next run, telling each customer. What already left the store is for the courier to report.
     """
     require(actor, Permission.MANAGE_ORDERS)
     if data.day < utc_now().astimezone(STORE_TIMEZONE).date():
         raise _conflict(ErrorCode.INVALID_STATE, "That day is over")
+    if data.new_day and not shipping.can_move_to(db, data.day, data.new_day):
+        raise _conflict(ErrorCode.INVALID_DELIVERY_DATE, "Orders cannot be moved to that day")
     shipping.close_day(db, actor, data.day, data.note)
     query = (
         select(Order)
@@ -529,7 +531,7 @@ def suspend_run(db: Session, actor: Actor, data: SuspensionIn) -> None:
         .with_for_update()
     )
     for order in db.scalars(query):
-        next_date = shipping.date_after(db, order.locality_id, data.day)
+        next_date = data.new_day or shipping.date_after(db, order.locality_id, data.day)
         if next_date is None:
             continue
         order.delivery_date = next_date

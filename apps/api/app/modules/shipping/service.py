@@ -180,6 +180,15 @@ def close_day(db: Session, actor: Actor, day: date, note: str) -> None:
     _audit_closure(db, actor, ShippingAction.CLOSURE_ADDED, closure.id)
 
 
+def can_move_to(db: Session, day: date, new_day: date) -> bool:
+    """Staff may pick a day outside the calendar of a locality, but not a closed one."""
+    today = utc_now().astimezone(STORE_TIMEZONE).date()
+    if not day < new_day <= today + timedelta(days=MAX_DAYS_AHEAD):
+        return False
+    closure = db.scalar(select(DeliveryClosure).where(DeliveryClosure.day == new_day))
+    return closure is None
+
+
 def date_after(db: Session, locality_id: UUID, day: date) -> date | None:
     """The next delivery of a locality once that day is over."""
     locality = db.get(Locality, locality_id)

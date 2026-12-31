@@ -2198,6 +2198,7 @@ export interface components {
       | "TOO_MANY_BANNERS"
       | "CART_EMPTY"
       | "DELIVERY_UNAVAILABLE"
+      | "INVALID_DELIVERY_DATE"
       | "PRICE_CHANGED"
       | "PAYMENTS_UNAVAILABLE"
       | "TOO_MANY_OPEN_ORDERS"
@@ -3412,6 +3413,8 @@ export interface components {
        * Format: date
        */
       day: string;
+      /** New Day */
+      new_day?: string | null;
       /** Note */
       note: string;
     };

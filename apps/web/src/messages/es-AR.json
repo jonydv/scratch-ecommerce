@@ -128,6 +128,7 @@
     "TOO_MANY_ADDRESSES": "Llegaste al máximo de direcciones. Quitá una para agregar otra.",
     "TOO_MANY_BANNERS": "Ya hay tres banners. Quitá uno para sumar otro.",
     "CART_EMPTY": "Tu carrito está vacío.",
+    "INVALID_DELIVERY_DATE": "No se pueden pasar los pedidos a esa fecha. Elegí una posterior que no esté cerrada.",
     "DELIVERY_UNAVAILABLE": "Todavía no podemos entregar en esa localidad.",
     "PRICE_CHANGED": "El total cambió. Revisalo y confirmá de nuevo.",
     "PAYMENTS_UNAVAILABLE": "Todavía no estamos recibiendo pagos.",
@@ -696,8 +697,10 @@
       "bringBack": "Anotar que vuelve el pedido {number}",
       "bringBackTitle": "Traerlo de vuelta",
       "suspendTitle": "Suspender el reparto del {day}",
-      "suspendHelp": "Ese día queda sin reparto en todas las localidades. Los pedidos pasan a la siguiente fecha y cada cliente recibe un email.",
+      "suspendHelp": "Ese día queda sin reparto en todas las localidades. Los pedidos pasan a otra fecha y cada cliente recibe un email.",
       "suspendReason": "Por qué se suspende",
+      "suspendNewDay": "Nueva fecha (opcional)",
+      "suspendNewDayHelp": "Si la dejás vacía, cada pedido pasa al próximo reparto de su localidad.",
       "suspend": "Suspender y avisar"
     }
   },

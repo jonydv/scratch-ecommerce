@@ -102,7 +102,11 @@ export async function suspendRunAction(_: CatalogState, form: FormData): Promise
   const client = api(await readSessionToken(STAFF_COOKIE));
   return fulfilled(
     await client.POST("/api/v1/staff/route/suspension", {
-      body: { day: text(form, "day"), note: text(form, "note") },
+      body: {
+        day: text(form, "day"),
+        new_day: text(form, "newDay") || null,
+        note: text(form, "note"),
+      },
     }),
   );
 }

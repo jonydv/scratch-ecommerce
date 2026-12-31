@@ -1,5 +1,6 @@
 """A paid order until it reaches the door."""
 
+from datetime import date, timedelta
 from http import HTTPStatus
 from typing import Any
 
@@ -191,6 +192,33 @@ def test_a_suspended_run_moves_its_orders_and_tells(
     closures = admin.call("GET", "/delivery-closures").json()
     assert [c["day"] for c in closures] == [day]
     admin.call("DELETE", f"/delivery-closures/{closures[0]['id']}")
+
+
+def test_a_suspended_run_can_be_moved_to_a_chosen_day(
+    admin: Staff, client: TestClient, paid: Any
+) -> None:
+    day = order(client, paid)["delivery_date"]
+    chosen = (date.fromisoformat(day) + timedelta(days=1)).isoformat()
+    body = {"day": day, "new_day": chosen, "note": "Lluvia"}
+
+    answer = admin.call("POST", "/route/suspension", body)
+
+    assert answer.status_code == HTTPStatus.NO_CONTENT
+    assert order(client, paid)["delivery_date"] == chosen
+    closure = admin.call("GET", "/delivery-closures").json()[0]
+    admin.call("DELETE", f"/delivery-closures/{closure['id']}")
+
+
+def test_orders_cannot_be_moved_to_the_suspended_day(
+    admin: Staff, client: TestClient, paid: Any
+) -> None:
+    day = order(client, paid)["delivery_date"]
+    body = {"day": day, "new_day": day, "note": "x"}
+
+    answer = admin.call("POST", "/route/suspension", body)
+
+    assert answer.status_code == HTTPStatus.CONFLICT
+    assert admin.call("GET", "/delivery-closures").json() == []
 
 
 def test_a_day_that_is_over_cannot_be_suspended(admin: Staff) -> None:

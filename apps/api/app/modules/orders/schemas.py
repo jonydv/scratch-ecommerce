@@ -180,6 +180,8 @@ class SuspensionIn(BaseModel):
     """A day whose run does not go out."""
 
     day: date
+    # Where to move its orders. Without it, each goes to its locality's next run.
+    new_day: date | None = None
     note: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 
 
