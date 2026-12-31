@@ -587,6 +587,108 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/staff/exchange-visits": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Exchange Visits */
+    get: operations["list_exchange_visits_api_v1_staff_exchange_visits_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/exchanges": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Exchanges */
+    get: operations["list_exchanges_api_v1_staff_exchanges_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/exchanges/{exchange_id}/cancellation": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Cancel Exchange */
+    post: operations["cancel_exchange_api_v1_staff_exchanges__exchange_id__cancellation_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/exchanges/{exchange_id}/handover": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Hand Exchange Over */
+    post: operations["hand_exchange_over_api_v1_staff_exchanges__exchange_id__handover_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/exchanges/{exchange_id}/inspection": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Inspect Exchange */
+    post: operations["inspect_exchange_api_v1_staff_exchanges__exchange_id__inspection_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/exchanges/{exchange_id}/visit-failure": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Fail Exchange Visit */
+    post: operations["fail_exchange_visit_api_v1_staff_exchanges__exchange_id__visit_failure_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/staff/localities": {
     parameters: {
       query?: never;
@@ -735,6 +837,24 @@ export interface paths {
     put?: never;
     /** Dispatch Order */
     post: operations["dispatch_order_api_v1_staff_orders__order_id__dispatch_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/orders/{order_id}/exchange": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Order Exchange */
+    get: operations["read_order_exchange_api_v1_staff_orders__order_id__exchange_get"];
+    put?: never;
+    /** Start Exchange */
+    post: operations["start_exchange_api_v1_staff_orders__order_id__exchange_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -2067,6 +2187,69 @@ export interface components {
       /** Trace Id */
       trace_id: string;
     };
+    /** ExchangeIn */
+    ExchangeIn: {
+      /**
+       * Item Id
+       * Format: uuid
+       */
+      item_id: string;
+      /**
+       * Quantity
+       * @default 1
+       */
+      quantity: number;
+      /**
+       * Variant Id
+       * Format: uuid
+       */
+      variant_id: string;
+    };
+    /** ExchangeLineOut */
+    ExchangeLineOut: {
+      /** Choices */
+      choices: components["schemas"]["VariantChoice"][];
+      /**
+       * Item Id
+       * Format: uuid
+       */
+      item_id: string;
+      /** Option Values */
+      option_values: {
+        [key: string]: string;
+      };
+      /** Product Name */
+      product_name: string;
+      /** Quantity */
+      quantity: number;
+    };
+    /**
+     * ExchangeOut
+     * @description What the customer sees.
+     */
+    ExchangeOut: {
+      /** New Option Values */
+      new_option_values: {
+        [key: string]: string;
+      };
+      /** Old Option Values */
+      old_option_values: {
+        [key: string]: string;
+      };
+      /** Product Name */
+      product_name: string;
+      /** Quantity */
+      quantity: number;
+      status: components["schemas"]["ExchangeStatus"];
+      /** Visit Date */
+      visit_date: string | null;
+    };
+    /**
+     * ExchangeStatus
+     * @description docs/adr/0021.
+     * @enum {string}
+     */
+    ExchangeStatus: "scheduled" | "handed_over" | "exchanged" | "cancelled";
     /** GoogleAuthorizationOut */
     GoogleAuthorizationOut: {
       /** Code Verifier */
@@ -2222,6 +2405,12 @@ export interface components {
       /** Values */
       values: string[];
     };
+    /** OrderExchangeOut */
+    OrderExchangeOut: {
+      exchange: components["schemas"]["StaffExchangeOut"] | null;
+      /** Lines */
+      lines: components["schemas"]["ExchangeLineOut"][];
+    };
     /** OrderHistoryOut */
     OrderHistoryOut: {
       /** By Staff */
@@ -2286,6 +2475,7 @@ export interface components {
     OrderReturnOut: {
       /** Can Request */
       can_request: boolean;
+      exchange: components["schemas"]["ExchangeOut"] | null;
       request: components["schemas"]["ReturnOut"] | null;
     };
     /**
@@ -2802,6 +2992,63 @@ export interface components {
       /** Pages */
       pages: components["schemas"]["PageLinkOut"][];
     };
+    /** StaffExchangeOut */
+    StaffExchangeOut: {
+      /** Closing Note */
+      closing_note: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Damaged */
+      damaged: boolean | null;
+      /** Full Name */
+      full_name: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Inspection Note */
+      inspection_note: string;
+      /** Latitude */
+      latitude: number | null;
+      /** Locality Name */
+      locality_name: string;
+      /** Longitude */
+      longitude: number | null;
+      /** New Option Values */
+      new_option_values: {
+        [key: string]: string;
+      };
+      /** Old Option Values */
+      old_option_values: {
+        [key: string]: string;
+      };
+      /**
+       * Order Id
+       * Format: uuid
+       */
+      order_id: string;
+      /** Order Number */
+      order_number: string;
+      /** Phone */
+      phone: string;
+      /** Product Name */
+      product_name: string;
+      /** Quantity */
+      quantity: number;
+      /** Reference */
+      reference: string;
+      status: components["schemas"]["ExchangeStatus"];
+      /** Street */
+      street: string;
+      /** Street Number */
+      street_number: string;
+      /** Visit Date */
+      visit_date: string | null;
+    };
     /** StaffOrderItemOut */
     StaffOrderItemOut: {
       /** Option Values */
@@ -3106,6 +3353,23 @@ export interface components {
     TokenIn: {
       /** Token */
       token: string;
+    };
+    /**
+     * VariantChoice
+     * @description Another variant an article can be changed for.
+     */
+    VariantChoice: {
+      /** Available */
+      available: number;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Option Values */
+      option_values: {
+        [key: string]: string;
+      };
     };
     /** VariantIn */
     VariantIn: {
@@ -4461,6 +4725,204 @@ export interface operations {
       };
     };
   };
+  list_exchange_visits_api_v1_staff_exchange_visits_get: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StaffExchangeOut"][];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  list_exchanges_api_v1_staff_exchanges_get: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StaffExchangeOut"][];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  cancel_exchange_api_v1_staff_exchanges__exchange_id__cancellation_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path: {
+        exchange_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["NoteIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  hand_exchange_over_api_v1_staff_exchanges__exchange_id__handover_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path: {
+        exchange_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  inspect_exchange_api_v1_staff_exchanges__exchange_id__inspection_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path: {
+        exchange_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["InspectionIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  fail_exchange_visit_api_v1_staff_exchanges__exchange_id__visit_failure_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path: {
+        exchange_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["NoteIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
   list_localities_api_v1_staff_localities_get: {
     parameters: {
       query?: never;
@@ -4772,6 +5234,74 @@ export interface operations {
       cookie?: never;
     };
     requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  read_order_exchange_api_v1_staff_orders__order_id__exchange_get: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path: {
+        order_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrderExchangeOut"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  start_exchange_api_v1_staff_orders__order_id__exchange_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path: {
+        order_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ExchangeIn"];
+      };
+    };
     responses: {
       /** @description Successful Response */
       204: {

@@ -64,7 +64,10 @@ def _short() -> AppError:
 
 
 def reserve(db: Session, order_id: UUID, lines: dict[UUID, int], expires_at: datetime) -> None:
-    """Holds the units of an order. Saved with the caller's transaction."""
+    """
+    Holds the units of an order, or of an exchange under its own id.
+    Saved with the caller's transaction.
+    """
     levels = _lock(db, list(lines))
     held = _reserved(db, list(lines))
     for variant_id, quantity in lines.items():
@@ -86,7 +89,14 @@ def release(db: Session, order_id: UUID) -> None:
     )
 
 
-def sell(db: Session, order_id: UUID, lines: dict[UUID, int], actor_id: UUID | None) -> bool:
+def sell(
+    db: Session,
+    order_id: UUID,
+    lines: dict[UUID, int],
+    actor_id: UUID | None,
+    *,
+    reason: MovementReason = MovementReason.SALE,
+) -> bool:
     """
     Takes the units of a paid order out. False when they are no longer there, which can
     only happen to a payment that arrives after its reservation ran out.
@@ -105,7 +115,7 @@ def sell(db: Session, order_id: UUID, lines: dict[UUID, int], actor_id: UUID | N
             StockMovement(
                 variant_id=variant_id,
                 quantity=-quantity,
-                reason=MovementReason.SALE,
+                reason=reason,
                 actor_id=actor_id,
             )
         )
@@ -117,7 +127,7 @@ def sell(db: Session, order_id: UUID, lines: dict[UUID, int], actor_id: UUID | N
             actor_id=actor_id,
             actor_type=ActorType.PERSON if actor_id else ActorType.SYSTEM,
             before={"on_hand": before},
-            after={"on_hand": level.on_hand, "reason": MovementReason.SALE},
+            after={"on_hand": level.on_hand, "reason": reason},
         )
     release(db, order_id)
     return True

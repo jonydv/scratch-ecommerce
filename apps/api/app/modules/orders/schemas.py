@@ -148,6 +148,16 @@ class RouteOrderOut(BaseModel):
     withdrawn: bool
 
 
+class OrderLine(BaseModel):
+    """A line of an order, for who changes what the customer has."""
+
+    id: UUID
+    variant_id: UUID
+    product_name: str
+    option_values: dict[str, str]
+    quantity: int
+
+
 class OrderFacts(BaseModel):
     """What other modules need to know about an order."""
 

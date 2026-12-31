@@ -212,7 +212,39 @@ def send_for_return(db: Session, event: audit.Event) -> None:
         )
 
 
+EXCHANGE_EMAILS = {
+    ReturnEvent.EXCHANGE_SCHEDULED: EmailTemplate.EXCHANGE_SCHEDULED,
+    ReturnEvent.EXCHANGE_VISIT_FAILED: EmailTemplate.EXCHANGE_VISIT_FAILED,
+}
+
+
+def send_for_exchange(db: Session, event: audit.Event) -> None:
+    exchange, number, email, name, user_id, link = returns.exchange_email_facts(
+        db, UUID(event.payload["exchange_id"])
+    )
+    day = f"{exchange.visit_date:%d/%m/%Y}" if exchange.visit_date else "a confirmar"
+    values = {
+        "order": number,
+        "date": day,
+        "product": exchange.product_name,
+        "old": ", ".join(exchange.old_option_values.values()),
+        "new": ", ".join(exchange.new_option_values.values()),
+    }
+    _send_once(
+        db,
+        event,
+        EXCHANGE_EMAILS[ReturnEvent(event.type)],
+        to=email,
+        name=name,
+        user_id=user_id,
+        link=link,
+        values=values,
+    )
+
+
 def register_handlers() -> None:
+    for exchange_event in EXCHANGE_EMAILS:
+        audit.subscribe(exchange_event, send_for_exchange)
     for return_event in RETURN_EMAILS:
         audit.subscribe(return_event, send_for_return)
     for order_event in ORDER_EMAILS:

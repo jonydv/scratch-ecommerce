@@ -22,6 +22,16 @@ class ReturnStep(StrEnum):
     NONE = "none"
 
 
+class ExchangeStatus(StrEnum):
+    """docs/adr/0021."""
+
+    SCHEDULED = "scheduled"
+    # The customer has the new article; the old one is on its way to be looked at.
+    HANDED_OVER = "handed_over"
+    EXCHANGED = "exchanged"
+    CANCELLED = "cancelled"
+
+
 class ReturnEvent(StrEnum):
     """Published for other modules."""
 
@@ -29,6 +39,8 @@ class ReturnEvent(StrEnum):
     PICKUP_SCHEDULED = "return.pickup_scheduled"
     PICKUP_FAILED = "return.pickup_failed"
     REFUNDED = "return.refunded"
+    EXCHANGE_SCHEDULED = "exchange.scheduled"
+    EXCHANGE_VISIT_FAILED = "exchange.visit_failed"
 
 
 class ReturnAction(StrEnum):
@@ -41,3 +53,8 @@ class ReturnAction(StrEnum):
     REFUND_RECORDED = "return.refund_recorded"
     REFUND_SENT = "return.refund_sent"
     REFUNDED = "return.refunded"
+    EXCHANGE_SCHEDULED = "exchange.scheduled"
+    EXCHANGE_HANDED_OVER = "exchange.handed_over"
+    EXCHANGE_VISIT_FAILED = "exchange.visit_failed"
+    EXCHANGE_INSPECTED = "exchange.inspected"
+    EXCHANGE_CANCELLED = "exchange.cancelled"

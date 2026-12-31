@@ -74,3 +74,50 @@ export async function returnStepAction(_: CatalogState, form: FormData): Promise
       return { invalid: ["form"] };
   }
 }
+
+export async function startExchangeAction(_: CatalogState, form: FormData): Promise<CatalogState> {
+  const client = api(await readSessionToken(STAFF_COOKIE));
+  // The field says both which line and what for.
+  const [item_id, variant_id] = text(form, "change").split("|");
+  return fulfilled(
+    await client.POST("/api/v1/staff/orders/{order_id}/exchange", {
+      params: { path: { order_id: text(form, "orderId") } },
+      body: { item_id, variant_id, quantity: Number(text(form, "quantity") || 1) },
+    }),
+  );
+}
+
+export async function exchangeStepAction(_: CatalogState, form: FormData): Promise<CatalogState> {
+  const client = api(await readSessionToken(STAFF_COOKIE));
+  const params = { path: { exchange_id: text(form, "exchangeId") } };
+  const note = { note: text(form, "note") };
+  switch (text(form, "step")) {
+    case "handover":
+      return fulfilled(
+        await client.POST("/api/v1/staff/exchanges/{exchange_id}/handover", { params }),
+      );
+    case "visit-failure":
+      return fulfilled(
+        await client.POST("/api/v1/staff/exchanges/{exchange_id}/visit-failure", {
+          params,
+          body: note,
+        }),
+      );
+    case "inspection":
+      return fulfilled(
+        await client.POST("/api/v1/staff/exchanges/{exchange_id}/inspection", {
+          params,
+          body: { ...note, damaged: form.get("condition") === "damaged" },
+        }),
+      );
+    case "cancellation":
+      return fulfilled(
+        await client.POST("/api/v1/staff/exchanges/{exchange_id}/cancellation", {
+          params,
+          body: note,
+        }),
+      );
+    default:
+      return { invalid: ["form"] };
+  }
+}

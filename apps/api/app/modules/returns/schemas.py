@@ -2,10 +2,11 @@ from datetime import date, datetime
 from typing import Annotated
 from uuid import UUID
 
-from pydantic import BaseModel, EmailStr, StringConstraints
+from pydantic import BaseModel, EmailStr, Field, StringConstraints
 
+from app.modules.catalog.schemas import VariantChoice
 from app.modules.orders.enums import OrderStatus
-from app.modules.returns.enums import ReturnStatus, ReturnStep
+from app.modules.returns.enums import ExchangeStatus, ReturnStatus, ReturnStep
 
 Note = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)]
 Reason = Annotated[str, StringConstraints(strip_whitespace=True, max_length=300)]
@@ -33,9 +34,21 @@ class ReturnOut(BaseModel):
     refunded_cents: int | None
 
 
+class ExchangeOut(BaseModel):
+    """What the customer sees."""
+
+    status: ExchangeStatus
+    product_name: str
+    old_option_values: dict[str, str]
+    new_option_values: dict[str, str]
+    quantity: int
+    visit_date: date | None
+
+
 class OrderReturnOut(BaseModel):
     request: ReturnOut | None
     can_request: bool
+    exchange: ExchangeOut | None
 
 
 class StaffReturnOut(BaseModel):
@@ -76,3 +89,41 @@ class InspectionIn(BaseModel):
 
 class NoteIn(BaseModel):
     note: Note
+
+
+class StaffExchangeOut(ExchangeOut):
+    id: UUID
+    created_at: datetime
+    order_id: UUID
+    order_number: str
+    full_name: str
+    phone: str
+    locality_name: str
+    street: str
+    street_number: str
+    reference: str
+    latitude: float | None
+    longitude: float | None
+    damaged: bool | None
+    inspection_note: str
+    closing_note: str
+
+
+class ExchangeLineOut(BaseModel):
+    item_id: UUID
+    product_name: str
+    option_values: dict[str, str]
+    quantity: int
+    choices: list[VariantChoice]
+
+
+class OrderExchangeOut(BaseModel):
+    exchange: StaffExchangeOut | None
+    # Empty when no exchange can start, or the person may not start one.
+    lines: list[ExchangeLineOut]
+
+
+class ExchangeIn(BaseModel):
+    item_id: UUID
+    variant_id: UUID
+    quantity: Annotated[int, Field(gt=0)] = 1

@@ -95,5 +95,15 @@
     "subject": "Nuevo arrepentimiento: trámite {number}",
     "body": "Un cliente se arrepintió del pedido {order}. Es el trámite {number}.",
     "action": "Ver en el backoffice"
+  },
+  "exchange_scheduled": {
+    "subject": "Tu cambio del pedido {order}: pasamos el {date}",
+    "body": "Coordinamos el cambio de {product}: te llevamos {new} y retiramos {old}. Pasamos el {date}. Tené a mano el que nos entregás. No tiene costo para vos.",
+    "action": "Ver mi pedido"
+  },
+  "exchange_visit_failed": {
+    "subject": "Tu cambio del pedido {order}: nueva fecha",
+    "body": "No pudimos hacer el cambio de {product}. Volvemos a pasar el {date}.",
+    "action": "Ver mi pedido"
   }
 }

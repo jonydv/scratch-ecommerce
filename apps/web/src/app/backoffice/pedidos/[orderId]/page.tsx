@@ -11,6 +11,7 @@ import { formatDay, formatMoment } from "@/features/orders/format";
 import { mapLink } from "@/features/orders/map-link";
 import { NextStep } from "@/features/orders/next-step";
 import { OrderSummary } from "@/features/orders/summary";
+import { OrderExchange } from "@/features/returns/exchange";
 import { Procedure } from "@/features/returns/procedure";
 import { requireStaff } from "@/features/staff/current";
 import { Panel } from "@/features/staff/panel";
@@ -72,6 +73,7 @@ async function Order({ params }: Pick<Props, "params">) {
         />
       </div>
       {data.withdrawn && <Procedure orderId={data.id} permissions={permissions} />}
+      <OrderExchange orderId={data.id} permissions={permissions} />
       <section aria-labelledby="history" className="flex flex-col gap-2">
         <h2 id="history" className="text-xl font-bold">
           {t("staff.history")}

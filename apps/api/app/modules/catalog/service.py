@@ -34,6 +34,7 @@ from app.modules.catalog.schemas import (
     ProductOut,
     ProductSummaryOut,
     SellableVariant,
+    VariantChoice,
     VariantIn,
     VariantOut,
 )
@@ -556,6 +557,22 @@ def get_sellable_variants(db: Session, variant_ids: list[UUID]) -> dict[UUID, Se
     """Those of the given variants that can be offered now."""
     grouped = sellable_variants_of(db, Variant.id.in_(variant_ids))
     return {variant.id: variant for variants in grouped.values() for variant in variants}
+
+
+def exchange_choices(db: Session, variant_id: UUID) -> list[VariantChoice]:
+    """The other variants of the same product, at the same price and with stock."""
+    old = db.get(Variant, variant_id)
+    if old is None:
+        return []
+    others = [v for v in _variants(db, old.product_id) if v.is_active and v.id != old.id]
+    ids = [v.id for v in others]
+    prices = pricing.get_prices(db, [old.id, *ids])
+    stock = inventory.get_available(db, ids)
+    return [
+        VariantChoice(id=v.id, option_values=v.option_values, available=stock[v.id])
+        for v in others
+        if stock.get(v.id) and prices.get(v.id) == prices.get(old.id)
+    ]
 
 
 def create_promotion(db: Session, actor: Actor, data: PromotionIn) -> UUID:

@@ -779,6 +779,36 @@
       "send": "Confirmar la devolución {number}",
       "sent": "La devolución está en proceso en Talo. Se actualiza al volver a entrar.",
       "byHandTitle": "Ya lo transferí por otro medio"
+    },
+    "exchange": {
+      "section": "Cambio",
+      "list": "Cambios",
+      "visits": "Cambios para hacer",
+      "startTitle": "Cambiar por otro talle o color",
+      "startHelp": "Solo se ofrece el mismo producto, al mismo precio y con stock. No se cobra ni se devuelve plata.",
+      "change": "Qué se cambia",
+      "option": "{product}: {old} por {new} ({available} disponibles)",
+      "quantity": "Cuántas unidades",
+      "start": "Coordinar el cambio",
+      "summary": "{quantity} × {product}: entrega {new}, retira {old}",
+      "order": "Pedido {number}",
+      "status": {
+        "scheduled": "Coordinado",
+        "handed_over": "Entregado, falta revisar el que volvió",
+        "exchanged": "Terminado",
+        "cancelled": "Cancelado"
+      },
+      "visitOn": "Visita: {date}",
+      "handedOver": "Cambio hecho, pedido {order}",
+      "failedTitle": "No se pudo hacer",
+      "failedReason": "Qué pasó",
+      "failed": "Pasar al próximo reparto, pedido {order}",
+      "inspect": "Guardar la revisión",
+      "damagedNote": "Volvió dañado: {note}",
+      "cancelTitle": "Cancelar el cambio",
+      "cancelNote": "Por qué se cancela",
+      "cancel": "Cancelar el cambio",
+      "cancelledNote": "Cancelado: {note}"
     }
   }
 }

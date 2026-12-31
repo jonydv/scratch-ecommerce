@@ -236,6 +236,14 @@ class StoreProductOut(BaseModel):
     images: list[StoreImageOut]
 
 
+class VariantChoice(BaseModel):
+    """Another variant an article can be changed for."""
+
+    id: UUID
+    option_values: dict[str, str]
+    available: int
+
+
 class SellableVariant(BaseModel):
     """A variant with what the cart needs to show and to check it."""
 

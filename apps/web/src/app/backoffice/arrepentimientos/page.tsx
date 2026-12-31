@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { Alert } from "@/components/ui/alert";
 import { TextLink } from "@/components/ui/link";
 import { daysSince } from "@/features/returns/age";
+import { ExchangeList } from "@/features/returns/exchange";
 import { requireStaff } from "@/features/staff/current";
 import { Panel } from "@/features/staff/panel";
 import { STAFF_ROUTES } from "@/features/staff/routes";
@@ -68,6 +69,7 @@ export default function ReturnsPage() {
   return (
     <Panel title={t("title")}>
       <Returns />
+      <ExchangeList />
     </Panel>
   );
 }

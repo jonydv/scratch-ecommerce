@@ -15,6 +15,7 @@ export default defineConfig({
     "content.spec.ts",
     "checkout.spec.ts",
     "returns.spec.ts",
+    "exchange.spec.ts",
   ],
   forbidOnly: Boolean(process.env.CI),
   use: { ...devices["Pixel 7"], baseURL: "http://localhost:3000", trace: "retain-on-failure" },

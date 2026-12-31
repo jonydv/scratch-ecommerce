@@ -8,7 +8,7 @@ Sources: `docs/plan/14-legal-and-tax.md`, `03-domain-model-and-states.md`, `06-s
 
 - **A.** The request, bringing the product back, stock, and a refund made by hand in Talo and recorded in the backoffice.
 - **B.** The refund sent through [Talo's API](https://docs.talo.com.ar/transfers/refunds). To be tried in the sandbox first: its documentation does not say that refunds work there, what they cost, or which account receives the money.
-- Later: size exchange and partial returns.
+- Later: partial returns. The size exchange came in ADR 0021.
 
 ## Refunds in Talo's sandbox (tried 2026-12-30)
 

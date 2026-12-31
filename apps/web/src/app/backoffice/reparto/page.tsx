@@ -8,6 +8,7 @@ import { formatDay } from "@/features/orders/format";
 import { DepartureButton } from "@/features/orders/fulfilment-forms";
 import { mapLink } from "@/features/orders/map-link";
 import { NextStep } from "@/features/orders/next-step";
+import { ExchangeVisits } from "@/features/returns/exchange";
 import { Pickups } from "@/features/returns/pickups";
 import { requireStaff } from "@/features/staff/current";
 import { Panel } from "@/features/staff/panel";
@@ -28,6 +29,7 @@ async function Route() {
   return (
     <>
       <Pickups />
+      <ExchangeVisits />
       {!data.length && <p>{t("fulfilment.empty")}</p>}
       <p className="text-sm text-text-muted print:hidden">{t("fulfilment.print")}</p>
       {[...days].map(([day, orders]) => {

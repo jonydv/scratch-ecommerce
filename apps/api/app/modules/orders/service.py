@@ -40,6 +40,7 @@ from app.modules.orders.schemas import (
     OrderFacts,
     OrderHistoryOut,
     OrderItemOut,
+    OrderLine,
     OrderOut,
     OwnOrderOut,
     RouteItemOut,
@@ -78,7 +79,50 @@ def _items(db: Session, order_id: UUID) -> list[OrderItem]:
 
 
 def _lines(db: Session, order_id: UUID) -> dict[UUID, int]:
-    return {item.variant_id: item.quantity for item in _items(db, order_id)}
+    """Units of each variant: after an exchange two lines can hold the same one."""
+    units: dict[UUID, int] = {}
+    for item in _items(db, order_id):
+        units[item.variant_id] = units.get(item.variant_id, 0) + item.quantity
+    return units
+
+
+def items(db: Session, order_id: UUID) -> list[OrderLine]:
+    return [OrderLine.model_validate(i, from_attributes=True) for i in _items(db, order_id)]
+
+
+def swap_item(  # noqa: PLR0913
+    db: Session,
+    order_id: UUID,
+    item_id: UUID,
+    *,
+    variant_id: UUID,
+    option_values: dict[str, str],
+    quantity: int,
+) -> UUID:
+    """
+    Units of a line are now another variant, at the price paid. Answers the variant they
+    were. Saved with the caller's transaction, which already holds the lock.
+    """
+    item = db.get(OrderItem, item_id)
+    if item is None or item.order_id != order_id or item.quantity < quantity:
+        raise _conflict(ErrorCode.INVALID_STATE, "The order no longer has those units")
+    previous = item.variant_id
+    if item.quantity == quantity:
+        item.variant_id, item.option_values = variant_id, option_values
+    else:
+        item.quantity -= quantity
+        db.add(
+            OrderItem(
+                order_id=order_id,
+                variant_id=variant_id,
+                product_name=item.product_name,
+                option_values=option_values,
+                unit_price_cents=item.unit_price_cents,
+                quantity=quantity,
+            )
+        )
+    db.flush()
+    return previous
 
 
 def _record(db: Session, order: Order, *, actor_id: UUID | None = None, reason: str = "") -> None:

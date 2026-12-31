@@ -99,7 +99,7 @@ def client(
         connection.execute(
             text(
                 "TRUNCATE orders, order_items, order_events, payments, stock_reservations, "
-                "delivery_attempts, return_requests"
+                "delivery_attempts, return_requests, exchanges"
             )
         )
         connection.execute(text("ALTER TABLE order_events ENABLE TRIGGER order_events_append_only"))

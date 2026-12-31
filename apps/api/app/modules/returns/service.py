@@ -19,10 +19,19 @@ from app.modules.orders.enums import OrderEvent, OrderStatus
 from app.modules.payments import service as payments
 from app.modules.payments.enums import PaymentStatus
 from app.modules.payments.schemas import RefundOut
+from app.modules.returns import exchanges
 from app.modules.returns.constants import LIST_LIMIT, MAX_REQUESTS_PER_WINDOW, WITHDRAWAL_DAYS
 from app.modules.returns.enums import ReturnAction, ReturnEvent, ReturnStatus, ReturnStep
 from app.modules.returns.models import ReturnRequest
-from app.modules.returns.schemas import OrderReturnOut, ReturnOut, StaffReturnOut
+from app.modules.returns.schemas import (
+    ExchangeIn,
+    ExchangeOut,
+    OrderExchangeOut,
+    OrderReturnOut,
+    ReturnOut,
+    StaffExchangeOut,
+    StaffReturnOut,
+)
 from app.modules.shipping import service as shipping
 
 ENTITY = "return_request"
@@ -124,6 +133,7 @@ def _open(db: Session, order_id: UUID, reason: str) -> ReturnOut:
     )
     db.add(request)
     db.flush()
+    exchanges.cancel_scheduled(db, order_id, f"Arrepentimiento {number}")
     _record(db, request, ReturnAction.REQUESTED)
     _publish(db, ReturnEvent.REQUESTED, request)
     if request.pickup_date:
@@ -187,6 +197,7 @@ def of_order(db: Session, order_id: UUID, token: str) -> OrderReturnOut:
     return OrderReturnOut(
         request=_out(db, standing) if standing else None,
         can_request=standing is None and _in_time(db, order_id),
+        exchange=exchanges.seen_by_customer(db, order_id),
     )
 
 
@@ -413,3 +424,46 @@ def email_facts(db: Session, return_id: UUID) -> tuple[ReturnOut, str, str, UUID
     order = orders.facts(db, request.order_id)
     link = orders.link(request.order_id)
     return _out(db, request), order.email, order.full_name, order.user_id, link
+
+
+def _returning(db: Session, order_id: UUID) -> bool:
+    request = _latest(db, order_id)
+    return request is not None and request.status != ReturnStatus.CLOSED
+
+
+def exchange_of_order(db: Session, actor: Actor, order_id: UUID) -> OrderExchangeOut:
+    _require_to_see(actor)
+    can_start = (
+        Permission.MANAGE_ORDERS in actor.permissions
+        and orders.facts(db, order_id).status == OrderStatus.DELIVERED
+        and not _returning(db, order_id)
+    )
+    return OrderExchangeOut(
+        exchange=exchanges.of_order(db, order_id),
+        lines=exchanges.lines(db, order_id) if can_start else [],
+    )
+
+
+def start_exchange(db: Session, actor: Actor, order_id: UUID, data: ExchangeIn) -> None:
+    require(actor, Permission.MANAGE_ORDERS)
+    order = orders.lock(db, order_id)
+    if order.status != OrderStatus.DELIVERED or _returning(db, order_id):
+        raise _wrong_step()
+    exchanges.create(db, actor, order_id, data)
+    db.commit()
+
+
+def list_exchanges(db: Session, actor: Actor) -> list[StaffExchangeOut]:
+    _require_to_see(actor)
+    return exchanges.list_all(db)
+
+
+def exchange_visits(db: Session, actor: Actor) -> list[StaffExchangeOut]:
+    require(actor, Permission.DELIVER_ORDERS)
+    return exchanges.visits(db)
+
+
+def exchange_email_facts(
+    db: Session, exchange_id: UUID
+) -> tuple[ExchangeOut, str, str, str, UUID | None, str]:
+    return exchanges.email_facts(db, exchange_id)

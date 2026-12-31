@@ -20,6 +20,8 @@ class EmailTemplate(StrEnum):
     RETURN_PICKUP_FAILED = "return_pickup_failed"
     RETURN_REFUNDED = "return_refunded"
     RETURN_FOR_STORE = "return_for_store"
+    EXCHANGE_SCHEDULED = "exchange_scheduled"
+    EXCHANGE_VISIT_FAILED = "exchange_visit_failed"
     EMAIL_CHANGE_REQUESTED = "email_change_requested"
     CONFIRM_NEW_EMAIL = "confirm_new_email"
     EMAIL_CHANGED = "email_changed"

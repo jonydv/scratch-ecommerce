@@ -12,6 +12,8 @@ class MovementReason(StrEnum):
     SALE = "sale"
     # Only written by a purchase taken back.
     RETURN = "return"
+    # Only written when an exchange hands the new article over.
+    EXCHANGE = "exchange"
 
 
 class InventoryAction(StrEnum):

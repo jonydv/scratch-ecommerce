@@ -109,7 +109,7 @@ def test_the_order_link_is_enough_and_nothing_else_is(client: TestClient, unpaid
 
     refused = client.post(url, json={}, headers={"x-order-token": "guess"})
     assert refused.status_code == HTTPStatus.NOT_FOUND
-    assert of_order(client, unpaid) == {"request": None, "can_request": True}
+    assert of_order(client, unpaid) == {"request": None, "can_request": True, "exchange": None}
 
     headers = {"x-order-token": body["access_token"]}
     assert client.post(url, json={"reason": "No lo quiero"}, headers=headers).is_success
@@ -231,7 +231,7 @@ def test_who_changes_their_mind_keeps_it_and_can_ask_again(
     closed = act(admin, admin, "closure", {"note": "Se lo queda"})
 
     assert closed.status_code == HTTPStatus.NO_CONTENT
-    assert of_order(client, delivered) == {"request": None, "can_request": True}
+    assert of_order(client, delivered) == {"request": None, "can_request": True, "exchange": None}
     assert ask(client, delivered).json()["number"] != first["number"]
 
 

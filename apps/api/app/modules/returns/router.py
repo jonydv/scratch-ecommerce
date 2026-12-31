@@ -7,20 +7,24 @@ from uuid import UUID
 from fastapi import APIRouter, Header
 
 from app.dependencies import CurrentStaff, Db
-from app.modules.returns import service
+from app.modules.returns import exchanges, service
 from app.modules.returns.schemas import (
+    ExchangeIn,
     InspectionIn,
     NoteIn,
+    OrderExchangeOut,
     OrderReturnOut,
     ReturnFromLinkIn,
     ReturnIn,
     ReturnOut,
+    StaffExchangeOut,
     StaffReturnOut,
 )
 
 # The same header as the order it belongs to.
 ORDER_HEADER = "x-order-token"
 STEP = "/staff/returns/{return_id}"
+EXCHANGE_STEP = "/staff/exchanges/{exchange_id}"
 
 router = APIRouter(tags=["returns"])
 
@@ -87,3 +91,43 @@ def send_refund(return_id: UUID, db: Db, current: CurrentStaff) -> None:
 @router.post(STEP + "/refund", status_code=HTTPStatus.NO_CONTENT)
 def record_refund(return_id: UUID, body: NoteIn, db: Db, current: CurrentStaff) -> None:
     service.record_refund(db, current.actor, return_id, body.note)
+
+
+@router.get("/staff/orders/{order_id}/exchange")
+def read_order_exchange(order_id: UUID, db: Db, current: CurrentStaff) -> OrderExchangeOut:
+    return service.exchange_of_order(db, current.actor, order_id)
+
+
+@router.post("/staff/orders/{order_id}/exchange", status_code=HTTPStatus.NO_CONTENT)
+def start_exchange(order_id: UUID, body: ExchangeIn, db: Db, current: CurrentStaff) -> None:
+    service.start_exchange(db, current.actor, order_id, body)
+
+
+@router.get("/staff/exchanges")
+def list_exchanges(db: Db, current: CurrentStaff) -> list[StaffExchangeOut]:
+    return service.list_exchanges(db, current.actor)
+
+
+@router.get("/staff/exchange-visits")
+def list_exchange_visits(db: Db, current: CurrentStaff) -> list[StaffExchangeOut]:
+    return service.exchange_visits(db, current.actor)
+
+
+@router.post(EXCHANGE_STEP + "/handover", status_code=HTTPStatus.NO_CONTENT)
+def hand_exchange_over(exchange_id: UUID, db: Db, current: CurrentStaff) -> None:
+    exchanges.hand_over(db, current.actor, exchange_id)
+
+
+@router.post(EXCHANGE_STEP + "/visit-failure", status_code=HTTPStatus.NO_CONTENT)
+def fail_exchange_visit(exchange_id: UUID, body: NoteIn, db: Db, current: CurrentStaff) -> None:
+    exchanges.fail_visit(db, current.actor, exchange_id, body.note)
+
+
+@router.post(EXCHANGE_STEP + "/inspection", status_code=HTTPStatus.NO_CONTENT)
+def inspect_exchange(exchange_id: UUID, body: InspectionIn, db: Db, current: CurrentStaff) -> None:
+    exchanges.inspect(db, current.actor, exchange_id, damaged=body.damaged, note=body.note)
+
+
+@router.post(EXCHANGE_STEP + "/cancellation", status_code=HTTPStatus.NO_CONTENT)
+def cancel_exchange(exchange_id: UUID, body: NoteIn, db: Db, current: CurrentStaff) -> None:
+    exchanges.cancel(db, current.actor, exchange_id, body.note)
