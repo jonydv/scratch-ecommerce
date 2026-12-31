@@ -123,6 +123,33 @@ def sell(db: Session, order_id: UUID, lines: dict[UUID, int], actor_id: UUID | N
     return True
 
 
+def put_back(db: Session, lines: dict[UUID, int], actor_id: UUID | None) -> None:
+    """Units of a purchase that was taken back. Saved with the caller's transaction."""
+    levels = _lock(db, list(lines))
+    for variant_id, quantity in lines.items():
+        level = levels[variant_id]
+        before = level.on_hand
+        level.on_hand = before + quantity
+        db.add(
+            StockMovement(
+                variant_id=variant_id,
+                quantity=quantity,
+                reason=MovementReason.RETURN,
+                actor_id=actor_id,
+            )
+        )
+        audit.record(
+            db,
+            action=InventoryAction.STOCK_MOVED,
+            entity_type=ENTITY,
+            entity_id=variant_id,
+            actor_id=actor_id,
+            actor_type=ActorType.PERSON if actor_id else ActorType.SYSTEM,
+            before={"on_hand": before},
+            after={"on_hand": level.on_hand, "reason": MovementReason.RETURN},
+        )
+
+
 def adjust(
     db: Session, actor: Actor, variant_id: UUID, *, quantity: int, reason: MovementReason
 ) -> int:

@@ -4,7 +4,7 @@ import logging
 from datetime import datetime, timedelta
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.core.clock import utc_now
@@ -54,12 +54,37 @@ def order_of(db: Session, provider_payment_id: str) -> UUID | None:
     return db.scalar(query)
 
 
-def with_unsettled_money(db: Session) -> list[UUID]:
-    """Orders that received money that did not confirm them."""
+def with_unsettled_money(db: Session, *, cancelled: list[UUID]) -> list[UUID]:
+    """
+    Orders that received money that did not confirm them, and those of `cancelled`
+    whose money was not returned yet.
+    """
     query = select(Payment.order_id).where(
-        Payment.received_cents > 0, Payment.status != PaymentStatus.APPROVED
+        Payment.received_cents > 0,
+        Payment.status != PaymentStatus.REFUNDED,
+        or_(Payment.status != PaymentStatus.APPROVED, Payment.order_id.in_(cancelled)),
     )
     return list(db.scalars(query))
+
+
+def record_refund(db: Session, order_id: UUID, actor_id: UUID) -> int:
+    """
+    Writes down that a person sent back what was received. Returns that amount, and zero
+    when there is nothing to return or it was already written down.
+    """
+    payment = _find(db, order_id)
+    if payment is None or payment.status == PaymentStatus.REFUNDED or not payment.received_cents:
+        return 0
+    payment.status = PaymentStatus.REFUNDED
+    audit.record(
+        db,
+        action=PaymentAction.REFUNDED,
+        entity_type="payment",
+        entity_id=payment.id,
+        actor_id=actor_id,
+        after={"refunded_cents": payment.received_cents},
+    )
+    return payment.received_cents
 
 
 def _matches(payment: Payment, remote: TaloPayment) -> bool:
@@ -98,7 +123,8 @@ def refresh(
     status = PaymentStatus(payment.status)
     now = utc_now()
     recent = payment.checked_at is not None and now - payment.checked_at < min_age
-    if client is None or status == PaymentStatus.APPROVED or recent:
+    settled = status in (PaymentStatus.APPROVED, PaymentStatus.REFUNDED)
+    if client is None or settled or recent:
         return status
     try:
         if payment.provider_payment_id is None:

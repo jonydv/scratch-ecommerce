@@ -7,14 +7,13 @@ from uuid import UUID, uuid7
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.clock import utc_now
+from app.core.clock import STORE_TIMEZONE, utc_now
 from app.core.errors import AppError, ErrorCode
 from app.core.permissions import Actor, Permission, require
 from app.modules.audit import service as audit
 from app.modules.shipping.constants import (
     DELIVERY_CUTOFF_HOUR,
     MAX_DAYS_AHEAD,
-    STORE_TIMEZONE,
 )
 from app.modules.shipping.enums import RunZone, ShippingAction
 from app.modules.shipping.models import DeliveryAttempt, DeliveryClosure, Locality

@@ -2,12 +2,13 @@ from enum import StrEnum
 
 
 class PaymentStatus(StrEnum):
-    """docs/plan/03-domain-model-and-states.md. Refund states arrive with refunds."""
+    """docs/plan/03-domain-model-and-states.md."""
 
     CREATED = "created"
     PENDING = "pending"
     APPROVED = "approved"
     EXPIRED = "expired"
+    REFUNDED = "refunded"
 
 
 class PaymentProvider(StrEnum):
@@ -16,3 +17,4 @@ class PaymentProvider(StrEnum):
 
 class PaymentAction(StrEnum):
     APPROVED = "payment.approved"
+    REFUNDED = "payment.refunded"

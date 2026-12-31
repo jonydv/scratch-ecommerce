@@ -39,6 +39,8 @@ class Settings(BaseSettings):
     smtp_host: str = "localhost"
     smtp_port: int = 1025
     email_from: str
+    # Where the store is told about what needs attention. Empty sends nothing.
+    store_notifications_email: str = ""
     # Uploaded photos, while they are kept on this computer.
     media_dir: Path = API_DIR / "media"
     # With a key, emails go through Resend instead of SMTP.

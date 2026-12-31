@@ -1,8 +1,7 @@
 """Orders: from the cart to a confirmed sale."""
 
 import hmac
-import secrets
-from datetime import timedelta
+from datetime import datetime, timedelta
 from http import HTTPStatus
 from uuid import UUID, uuid7
 
@@ -10,6 +9,7 @@ from sqlalchemy import ColumnElement, and_, func, or_, select, true
 from sqlalchemy.orm import Session
 
 from app.core.clock import utc_now
+from app.core.codes import random_code
 from app.core.crypto import keyed_digest
 from app.core.errors import AppError, ErrorCode
 from app.core.permissions import Actor, Permission, require
@@ -23,8 +23,6 @@ from app.modules.orders.constants import (
     EXPIRATIONS_PER_SWEEP,
     MAX_DELIVERY_ATTEMPTS,
     MAX_OPEN_ORDERS_PER_EMAIL,
-    NUMBER_ALPHABET,
-    NUMBER_LENGTH,
     ON_ROUTE,
     ORDER_PATH,
     PAGE_SIZE,
@@ -39,6 +37,7 @@ from app.modules.orders.schemas import (
     CheckoutIn,
     CheckoutOut,
     DeliveredIn,
+    OrderFacts,
     OrderHistoryOut,
     OrderItemOut,
     OrderOut,
@@ -52,7 +51,6 @@ from app.modules.orders.schemas import (
 )
 from app.modules.payments import service as payments
 from app.modules.payments.enums import PaymentStatus
-from app.modules.payments.schemas import PaymentOut
 from app.modules.shipping import service as shipping
 
 
@@ -96,10 +94,6 @@ def _move(
     _record(db, order, actor_id=actor_id, reason=reason)
 
 
-def _new_number() -> str:
-    return "".join(secrets.choice(NUMBER_ALPHABET) for _ in range(NUMBER_LENGTH))
-
-
 def _pay(db: Session, order: Order, *, actor_id: UUID | None = None, reason: str = "") -> bool:
     """False when the stock is gone: the money is there and a person has to return it."""
     if not inventory.sell(db, order.id, _lines(db, order.id), actor_id):
@@ -112,10 +106,16 @@ def _pay(db: Session, order: Order, *, actor_id: UUID | None = None, reason: str
 def sync(db: Session, order_id: UUID, *, min_age: timedelta = PAYMENT_CHECK_INTERVAL) -> None:
     """Asks the provider, confirms what was paid and closes what ran out of time."""
     order = db.get(Order, order_id, with_for_update=True)
-    if order is None or order.status not in AWAITING_PAYMENT:
+    before = payments.get(db, order_id)
+    # A cancelled order is still looked at: a transfer can arrive late. One that never
+    # got a transfer account is left alone, so that none is created for it.
+    cancelled = order is not None and order.status == OrderStatus.CANCELLED
+    watched = order is not None and (
+        order.status in AWAITING_PAYMENT or (cancelled and bool(before and before.cvu))
+    )
+    if order is None or not watched:
         db.commit()
         return
-    before = payments.get(db, order_id)
     expired_now = order.status == OrderStatus.PENDING_PAYMENT and order.expires_at <= utc_now()
     # One last look before giving up on it.
     status = payments.refresh(
@@ -124,7 +124,10 @@ def sync(db: Session, order_id: UUID, *, min_age: timedelta = PAYMENT_CHECK_INTE
     after = payments.get(db, order_id)
     if before and after and not before.cvu and after.cvu:
         audit.publish(db, OrderEvent.PAYMENT_READY, {"order_id": str(order.id)})
-    if status == PaymentStatus.APPROVED:
+    if cancelled:
+        if after and after.received_cents > (before.received_cents if before else 0):
+            audit.publish(db, OrderEvent.MONEY_AFTER_CANCELLING, {"order_id": str(order.id)})
+    elif status == PaymentStatus.APPROVED:
         _pay(db, order)
     if expired_now and order.status == OrderStatus.PENDING_PAYMENT:
         inventory.release(db, order.id)
@@ -185,7 +188,7 @@ def place(db: Session, cart_token: str, data: CheckoutIn, user_id: UUID | None) 
 
     order = Order(
         id=uuid7(),
-        number=_new_number(),
+        number=random_code(),
         idempotency_key=data.idempotency_key,
         status=OrderStatus.PENDING_PAYMENT,
         user_id=user_id,
@@ -262,10 +265,14 @@ def _out(db: Session, order: Order) -> OrderOut:
     )
 
 
-def view(db: Session, order_id: UUID, token: str) -> OrderOut:
+def check_access(order_id: UUID, token: str) -> None:
     """For whoever holds the link, with an account or without one."""
     if not hmac.compare_digest(access_token(order_id).encode(), token.encode()):
         raise _not_found()
+
+
+def view(db: Session, order_id: UUID, token: str) -> OrderOut:
+    check_access(order_id, token)
     sync(db, order_id)
     order = db.get(Order, order_id, populate_existing=True)
     if order is None:
@@ -288,8 +295,17 @@ def list_own(db: Session, user_id: UUID) -> list[OwnOrderOut]:
     ]
 
 
-def _needs_review(order: Order, payment: PaymentOut | None) -> bool:
-    return order.status in AWAITING_PAYMENT and bool(payment and payment.received_cents)
+def _cancelled(db: Session) -> list[UUID]:
+    return list(db.scalars(select(Order.id).where(Order.status == OrderStatus.CANCELLED)))
+
+
+def _unsettled(db: Session) -> list[UUID]:
+    """Money that confirmed nothing, or that is still held for a cancelled order."""
+    return payments.with_unsettled_money(db, cancelled=_cancelled(db))
+
+
+def _needs_review(order: Order, unsettled: list[UUID]) -> bool:
+    return order.status in (*AWAITING_PAYMENT, OrderStatus.CANCELLED) and order.id in unsettled
 
 
 def _require_to_see(actor: Actor) -> bool:
@@ -303,7 +319,10 @@ def _require_to_see(actor: Actor) -> bool:
 def _filtered(view_of: OrderView, unsettled: list[UUID]) -> ColumnElement[bool]:
     problem = or_(
         Order.status == OrderStatus.DELIVERY_FAILED,
-        and_(Order.status.in_(AWAITING_PAYMENT), Order.id.in_(unsettled)),
+        and_(
+            Order.status.in_((*AWAITING_PAYMENT, OrderStatus.CANCELLED)),
+            Order.id.in_(unsettled),
+        ),
     )
     conditions = {
         OrderView.TO_PREPARE: Order.status == OrderStatus.PAID,
@@ -326,6 +345,7 @@ def _summary(order: Order, *, money: bool, needs_review: bool) -> StaffOrderSumm
         delivery_date=order.delivery_date,
         total_cents=order.total_cents if money else None,
         needs_review=money and needs_review,
+        withdrawn=order.withdrawn_at is not None,
     )
 
 
@@ -340,7 +360,7 @@ def list_all(
     """Newest first, filtered and searched by number or name, with how many each filter has."""
     money = _require_to_see(actor)
     expire_due(db)
-    unsettled = payments.with_unsettled_money(db)
+    unsettled = _unsettled(db)
     query = select(Order).where(_filtered(view_of, unsettled))
     if q := q.strip():
         escaped = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
@@ -352,14 +372,16 @@ def list_all(
     page = orders[:PAGE_SIZE]
     count = select(func.count()).select_from(Order)
     return StaffOrderPageOut(
-        items=[_summary(o, money=money, needs_review=o.id in unsettled) for o in page],
+        items=[_summary(o, money=money, needs_review=_needs_review(o, unsettled)) for o in page],
         next_cursor=page[-1].id if len(orders) > PAGE_SIZE else None,
         counts={v: db.scalar(count.where(_filtered(v, unsettled))) or 0 for v in OrderView},
     )
 
 
-def _can_retry(db: Session, order_id: UUID) -> bool:
-    return len(shipping.attempts(db, order_id)) < MAX_DELIVERY_ATTEMPTS
+def _can_retry(db: Session, order: Order) -> bool:
+    if order.withdrawn_at:
+        return False
+    return len(shipping.attempts(db, order.id)) < MAX_DELIVERY_ATTEMPTS
 
 
 def read(db: Session, actor: Actor, order_id: UUID) -> StaffOrderOut:
@@ -373,7 +395,9 @@ def read(db: Session, actor: Actor, order_id: UUID) -> StaffOrderOut:
         select(OrderHistory).where(OrderHistory.order_id == order_id).order_by(OrderHistory.id)
     )
     return StaffOrderOut(
-        **_summary(order, money=money, needs_review=_needs_review(order, payment)).model_dump(),
+        **_summary(
+            order, money=money, needs_review=_needs_review(order, _unsettled(db))
+        ).model_dump(),
         items=[
             StaffOrderItemOut(
                 product_name=item.product_name,
@@ -405,7 +429,7 @@ def read(db: Session, actor: Actor, order_id: UUID) -> StaffOrderOut:
         ],
         # The proof carries a document: only for whoever follows orders.
         attempts=shipping.attempts(db, order_id) if money else [],
-        can_retry=_can_retry(db, order_id),
+        can_retry=_can_retry(db, order),
     )
 
 
@@ -430,7 +454,13 @@ def confirm(db: Session, actor: Actor, order_id: UUID, reason: str) -> None:
 def route(db: Session, actor: Actor) -> list[RouteOrderOut]:
     """Soonest first, and together what goes out on the same run."""
     require(actor, Permission.DELIVER_ORDERS)
-    query = select(Order).where(Order.status.in_(ON_ROUTE)).order_by(Order.delivery_date, Order.id)
+    # What was withdrawn and already came back waits at the store, not on the route.
+    came_back = and_(Order.status == OrderStatus.DELIVERY_FAILED, Order.withdrawn_at.is_not(None))
+    query = (
+        select(Order)
+        .where(Order.status.in_(ON_ROUTE), ~came_back)
+        .order_by(Order.delivery_date, Order.id)
+    )
     zones = shipping.locality_zones(db)
     orders = list(db.scalars(query.limit(ROUTE_LIMIT)))
     orders.sort(key=lambda o: (o.delivery_date, zones[o.locality_id], o.locality_name))
@@ -458,7 +488,8 @@ def route(db: Session, actor: Actor) -> list[RouteOrderOut]:
                 )
                 for item in _items(db, order.id)
             ],
-            can_retry=_can_retry(db, order.id),
+            can_retry=_can_retry(db, order),
+            withdrawn=order.withdrawn_at is not None,
         )
         for order in orders
     ]
@@ -480,8 +511,14 @@ def prepare(db: Session, actor: Actor, order_id: UUID) -> None:
     db.commit()
 
 
+def _refuse_withdrawn(order: Order) -> None:
+    if order.withdrawn_at:
+        raise _conflict(ErrorCode.INVALID_STATE_TRANSITION, "The customer withdrew")
+
+
 def _leave(db: Session, actor: Actor, order: Order) -> None:
-    if not _can_retry(db, order.id):
+    _refuse_withdrawn(order)
+    if not _can_retry(db, order):
         raise _conflict(ErrorCode.INVALID_STATE_TRANSITION, "The only retry was already used")
     _move(db, order, OrderStatus.IN_TRANSIT, actor_id=actor.user_id)
     audit.publish(db, OrderEvent.DISPATCHED, {"order_id": str(order.id)})
@@ -508,6 +545,7 @@ def depart(db: Session, actor: Actor, order_ids: list[UUID]) -> None:
 
 def deliver(db: Session, actor: Actor, order_id: UUID, proof: DeliveredIn) -> None:
     order = _for_step(db, actor, Permission.DELIVER_ORDERS, order_id)
+    _refuse_withdrawn(order)
     _move(db, order, OrderStatus.DELIVERED, actor_id=actor.user_id)
     shipping.record_attempt(
         db,
@@ -525,18 +563,81 @@ def fail_delivery(db: Session, actor: Actor, order_id: UUID, reason: str) -> Non
     order = _for_step(db, actor, Permission.DELIVER_ORDERS, order_id)
     _move(db, order, OrderStatus.DELIVERY_FAILED, actor_id=actor.user_id, reason=reason)
     shipping.record_attempt(db, order_id, actor.user_id)
-    option = shipping.delivery_option(db, order.locality_id)
-    if option and option.next_date:
-        order.delivery_date = option.next_date
-    audit.publish(db, OrderEvent.DELIVERY_FAILED, {"order_id": str(order.id)})
+    if not order.withdrawn_at:  # otherwise nothing is tried again, nor announced
+        option = shipping.delivery_option(db, order.locality_id)
+        if option and option.next_date:
+            order.delivery_date = option.next_date
+        audit.publish(db, OrderEvent.DELIVERY_FAILED, {"order_id": str(order.id)})
     db.commit()
 
 
 def give_up(db: Session, actor: Actor, order_id: UUID, reason: str) -> None:
-    """The goods are back. Stock and money are settled by hand until returns are built."""
+    """The goods are back after failed deliveries. Stock and money are settled by hand."""
     order = _for_step(db, actor, Permission.DELIVER_ORDERS, order_id)
+    _refuse_withdrawn(order)  # its procedure inspects the goods and returns the money
     _move(db, order, OrderStatus.RETURNED, actor_id=actor.user_id, reason=reason)
     db.commit()
+
+
+def find(db: Session, number: str, email: str) -> UUID | None:
+    """By what the customer has at hand. Both have to match."""
+    query = select(Order.id).where(
+        Order.number == number.upper().lstrip("#"), Order.email == email.lower()
+    )
+    return db.scalar(query)
+
+
+def _facts(order: Order) -> OrderFacts:
+    return OrderFacts.model_validate(order, from_attributes=True)
+
+
+def facts(db: Session, order_id: UUID) -> OrderFacts:
+    return _facts(db.get_one(Order, order_id))
+
+
+def lock(db: Session, order_id: UUID) -> OrderFacts:
+    """Held until the caller commits, so nothing moves the order meanwhile."""
+    order = db.get(Order, order_id, with_for_update=True, populate_existing=True)
+    if order is None:
+        raise _not_found()
+    return _facts(order)
+
+
+def delivered_at(db: Session, order_id: UUID) -> datetime | None:
+    query = select(OrderHistory.created_at).where(
+        OrderHistory.order_id == order_id, OrderHistory.status == OrderStatus.DELIVERED
+    )
+    return db.scalar(query)
+
+
+def withdraw(db: Session, order_id: UUID, procedure: str) -> bool:
+    """
+    The customer takes the purchase back. What has not left is cancelled at once; what
+    is out or was delivered is only marked. True when there is nothing to give back.
+    Saved with the caller's transaction, which already holds the lock.
+    """
+    order = db.get_one(Order, order_id)
+    order.withdrawn_at = utc_now()
+    status = OrderStatus(order.status)
+    reason = f"Arrepentimiento {procedure}"
+    if status in AWAITING_PAYMENT:
+        inventory.release(db, order.id)
+        _move(db, order, OrderStatus.CANCELLED, reason=reason)
+        payment = payments.get(db, order.id)
+        return not (payment and payment.received_cents)
+    if status in (OrderStatus.PAID, OrderStatus.PREPARING):
+        inventory.put_back(db, _lines(db, order.id), None)
+        _move(db, order, OrderStatus.CANCELLED, reason=reason)
+    return False
+
+
+def receive_back(db: Session, order_id: UUID, actor_id: UUID, *, restock: bool) -> None:
+    """The goods of a return are in the store again. Saved with the caller's transaction."""
+    order = db.get_one(Order, order_id)
+    if order.status != OrderStatus.RETURNED:
+        _move(db, order, OrderStatus.RETURNED, actor_id=actor_id)
+    if restock:
+        inventory.put_back(db, _lines(db, order.id), actor_id)
 
 
 def notified(db: Session, provider_payment_id: str) -> None:

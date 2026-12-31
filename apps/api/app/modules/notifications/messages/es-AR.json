@@ -70,5 +70,30 @@
     "subject": "No pudimos entregar tu pedido {number}",
     "body": "Pasamos y no pudimos entregar tu pedido {number}. Lo volvemos a intentar el {date}.",
     "action": "Ver mi pedido"
+  },
+  "return_received": {
+    "subject": "Recibimos tu arrepentimiento: trámite {number}",
+    "body": "Registramos tu arrepentimiento del pedido {order}. Tu número de trámite es {number}. Guardalo: con él seguimos tu caso.",
+    "action": "Ver mi pedido"
+  },
+  "return_pickup": {
+    "subject": "Trámite {number}: pasamos a retirar el {date}",
+    "body": "El {date} pasamos a retirar los productos del pedido {order}. Tenelos a mano. No tiene costo para vos.",
+    "action": "Ver mi pedido"
+  },
+  "return_pickup_failed": {
+    "subject": "Trámite {number}: nueva fecha de retiro",
+    "body": "No pudimos retirar los productos del pedido {order}. Volvemos a pasar el {date}.",
+    "action": "Ver mi pedido"
+  },
+  "return_refunded": {
+    "subject": "Trámite {number}: te devolvimos el dinero",
+    "body": "Te devolvimos {amount} del pedido {order} por transferencia. Con esto queda terminado el trámite {number}.",
+    "action": "Ver mi pedido"
+  },
+  "return_for_store": {
+    "subject": "Nuevo arrepentimiento: trámite {number}",
+    "body": "Un cliente se arrepintió del pedido {order}. Es el trámite {number}.",
+    "action": "Ver en el backoffice"
   }
 }

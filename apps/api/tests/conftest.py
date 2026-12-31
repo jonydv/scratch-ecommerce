@@ -37,6 +37,7 @@ TEST_ENV = {
     "TALO_USER_ID": "",
     "TALO_CLIENT_ID": "",
     "TALO_CLIENT_SECRET": "",
+    "STORE_NOTIFICATIONS_EMAIL": "",
 }
 
 
@@ -98,7 +99,7 @@ def client(
         connection.execute(
             text(
                 "TRUNCATE orders, order_items, order_events, payments, stock_reservations, "
-                "delivery_attempts"
+                "delivery_attempts, return_requests"
             )
         )
         connection.execute(text("ALTER TABLE order_events ENABLE TRIGGER order_events_append_only"))

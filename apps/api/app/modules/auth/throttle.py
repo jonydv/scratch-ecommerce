@@ -59,6 +59,10 @@ def may_send_staff_code(db: Session, email: str) -> bool:
     return _count_send(db, f"staff-code:{email}", MAX_STAFF_CODES_PER_WINDOW)
 
 
+def may_try(db: Session, name: str, limit: int) -> bool:
+    return _count_send(db, name, limit)
+
+
 def _count_send(db: Session, name: str, limit: int) -> bool:
     now = utc_now()
     throttle = repository.lock_throttle(db, keyed_digest(name), now)

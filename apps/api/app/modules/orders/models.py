@@ -40,6 +40,8 @@ class Order(TableWithId):
     total_cents: Mapped[int]
     currency: Mapped[str]
     expires_at: Mapped[datetime]
+    # The customer took the purchase back: it is not prepared, sent or handed over.
+    withdrawn_at: Mapped[datetime | None]
 
 
 class OrderItem(TableWithId):

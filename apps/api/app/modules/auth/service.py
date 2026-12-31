@@ -343,3 +343,8 @@ def build_link(purpose: TokenPurpose, token_id: UUID) -> str:
     }
     query = urlencode({"token": sign_id(purpose, token_id)})
     return f"{str(get_settings().site_url).rstrip('/')}{paths[purpose]}?{query}"
+
+
+def count_attempt(db: Session, name: str, limit: int) -> bool:
+    """Limits how often something anonymous can be tried. The caller commits."""
+    return throttle.may_try(db, name, limit)

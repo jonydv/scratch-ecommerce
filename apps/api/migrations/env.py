@@ -22,6 +22,7 @@ from app.modules.notifications import models as _notifications  # noqa: F401
 from app.modules.orders import models as _orders  # noqa: F401
 from app.modules.payments import models as _payments  # noqa: F401
 from app.modules.pricing import models as _pricing  # noqa: F401
+from app.modules.returns import models as _returns  # noqa: F401
 from app.modules.shipping import models as _shipping  # noqa: F401
 
 ROOT_ENV_FILES = tuple(directory / ".env" for directory in Path(__file__).parents[3:4])

@@ -1,12 +1,11 @@
 """Turns events of other modules into emails."""
 
-from datetime import timedelta, timezone
 from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.clock import utc_now
+from app.core.clock import STORE_TIMEZONE, utc_now
 from app.core.settings import get_settings
 from app.integrations.email import get_email_sender
 from app.modules.audit import service as audit
@@ -18,9 +17,11 @@ from app.modules.notifications.models import EmailMessage
 from app.modules.notifications.templates import render
 from app.modules.orders import service as orders
 from app.modules.orders.enums import OrderEvent
+from app.modules.returns import service as returns
+from app.modules.returns.enums import ReturnEvent
 
-# Argentina has no summer time.
-EMAIL_TIMEZONE = timezone(timedelta(hours=-3))
+# Where the backoffice lists them.
+STORE_RETURNS_PATH = "/backoffice/arrepentimientos"
 
 # Event, its email, and the link it carries. Without a purpose it points to the store.
 EMAILS: dict[AuthEvent, tuple[EmailTemplate, TokenPurpose | None]] = {
@@ -120,7 +121,7 @@ def send_for_order(db: Session, event: audit.Event) -> None:
     payment = order.payment
     values = {"number": order.number, "date": f"{order.delivery_date:%d/%m/%Y}"}
     if payment:
-        limit = payment.expires_at.astimezone(EMAIL_TIMEZONE)
+        limit = payment.expires_at.astimezone(STORE_TIMEZONE)
         values |= {
             "amount": _money(payment.amount_cents),
             "alias": payment.alias,
@@ -141,7 +142,79 @@ def send_for_order(db: Session, event: audit.Event) -> None:
     message.sent_at = utc_now()
 
 
+RETURN_EMAILS = {
+    ReturnEvent.REQUESTED: EmailTemplate.RETURN_RECEIVED,
+    ReturnEvent.PICKUP_SCHEDULED: EmailTemplate.RETURN_PICKUP,
+    ReturnEvent.PICKUP_FAILED: EmailTemplate.RETURN_PICKUP_FAILED,
+    ReturnEvent.REFUNDED: EmailTemplate.RETURN_REFUNDED,
+}
+
+
+def _send_once(  # noqa: PLR0913
+    db: Session,
+    event: audit.Event,
+    template: EmailTemplate,
+    *,
+    to: str,
+    name: str,
+    user_id: UUID | None,
+    link: str,
+    values: dict[str, str],
+) -> None:
+    message = db.scalar(
+        select(EmailMessage).where(
+            EmailMessage.event_id == event.id, EmailMessage.template == template
+        )
+    )
+    if message is None:
+        message = EmailMessage(
+            event_id=event.id, user_id=user_id, template=template, status=EmailStatus.QUEUED
+        )
+        db.add(message)
+    elif message.status == EmailStatus.SENT:
+        return
+    key = f"{event.id}/{template}"
+    get_email_sender().send(render(template, to=to, name=name, link=link, key=key, values=values))
+    message.status = EmailStatus.SENT
+    message.sent_at = utc_now()
+
+
+def send_for_return(db: Session, event: audit.Event) -> None:
+    kind = ReturnEvent(event.type)
+    request, email, name, user_id, link = returns.email_facts(db, UUID(event.payload["return_id"]))
+    values = {"number": request.number, "order": request.order_number}
+    if request.pickup_date:
+        values["date"] = f"{request.pickup_date:%d/%m/%Y}"
+    if request.refunded_cents:
+        values["amount"] = _money(request.refunded_cents)
+    _send_once(
+        db,
+        event,
+        RETURN_EMAILS[kind],
+        to=email,
+        name=name,
+        user_id=user_id,
+        link=link,
+        values=values,
+    )
+    store = get_settings().store_notifications_email
+    if kind == ReturnEvent.REQUESTED and store:
+        backoffice = str(get_settings().site_url).rstrip("/") + STORE_RETURNS_PATH
+        _send_once(
+            db,
+            event,
+            EmailTemplate.RETURN_FOR_STORE,
+            to=store,
+            name="equipo",
+            user_id=None,
+            link=backoffice,
+            values=values,
+        )
+
+
 def register_handlers() -> None:
+    for return_event in RETURN_EMAILS:
+        audit.subscribe(return_event, send_for_return)
     for order_event in ORDER_EMAILS:
         audit.subscribe(order_event, send_for_order)
     for account_event in EMAILS:

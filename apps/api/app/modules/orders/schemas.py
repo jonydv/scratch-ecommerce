@@ -79,6 +79,8 @@ class StaffOrderSummaryOut(BaseModel):
     total_cents: int | None
     # Money arrived that did not confirm the order: a person has to look.
     needs_review: bool
+    # The customer took the purchase back.
+    withdrawn: bool
 
 
 class StaffOrderItemOut(BaseModel):
@@ -142,6 +144,26 @@ class RouteOrderOut(BaseModel):
     available_until: date | None
     items: list[RouteItemOut]
     can_retry: bool
+    # Do not hand it over: bring it back.
+    withdrawn: bool
+
+
+class OrderFacts(BaseModel):
+    """What other modules need to know about an order."""
+
+    number: str
+    status: OrderStatus
+    user_id: UUID | None
+    email: str
+    full_name: str
+    phone: str
+    locality_id: UUID
+    locality_name: str
+    street: str
+    street_number: str
+    reference: str
+    latitude: float | None
+    longitude: float | None
 
 
 class DepartureIn(BaseModel):

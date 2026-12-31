@@ -2,7 +2,7 @@ from enum import StrEnum
 
 
 class OrderStatus(StrEnum):
-    """docs/plan/03-domain-model-and-states.md. Cancelling arrives with refunds."""
+    """docs/plan/03-domain-model-and-states.md."""
 
     PENDING_PAYMENT = "pending_payment"
     PAID = "paid"
@@ -12,6 +12,7 @@ class OrderStatus(StrEnum):
     DELIVERED = "delivered"
     DELIVERY_FAILED = "delivery_failed"
     RETURNED = "returned"
+    CANCELLED = "cancelled"
 
 
 class OrderView(StrEnum):
@@ -33,3 +34,4 @@ class OrderEvent(StrEnum):
     DISPATCHED = "order.dispatched"
     DELIVERED = "order.delivered"
     DELIVERY_FAILED = "order.delivery_failed"
+    MONEY_AFTER_CANCELLING = "order.money_after_cancelling"

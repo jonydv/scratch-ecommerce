@@ -37,6 +37,8 @@ class Permission(StrEnum):
     # Neither of these two shows what was charged.
     PREPARE_ORDERS = "prepare_orders"
     DELIVER_ORDERS = "deliver_orders"
+    # Only the admin, until there is a limit for others.
+    REFUND_ORDERS = "refund_orders"
 
 
 _BACKOFFICE = frozenset({Permission.ACCESS_BACKOFFICE})
