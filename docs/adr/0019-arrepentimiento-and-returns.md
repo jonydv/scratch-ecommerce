@@ -10,6 +10,15 @@ Sources: `docs/plan/14-legal-and-tax.md`, `03-domain-model-and-states.md`, `06-s
 - **B.** The refund sent through [Talo's API](https://docs.talo.com.ar/transfers/refunds). To be tried in the sandbox first: its documentation does not say that refunds work there, what they cost, or which account receives the money.
 - Later: size exchange and partial returns.
 
+## Refunds in Talo's sandbox (tried 2026-12-30)
+
+- `FULL` returns everything received, also when the payment was under or over the price.
+- `PARTIAL` can be repeated up to what was received; more answers 409 `refund.amount.exceeds.payment.amount`.
+- A second `FULL` answers 409 `refund.already.pending` at once, and `payment.not.refundable` later. Without money: `payment.no.inbound.transactions`.
+- Each refund is listed in `refunds[]` with `refund_status`; all were `SUCCESS` within seconds. `PENDING` and `FAILED` could not be provoked.
+- `payment_status` and `total_paid` do not change after a refund.
+- Still unknown: fees, time limit, which account receives the money, whether production needs balance. The documentation names no idempotency key.
+
 ## The request
 
 - "Botón de arrepentimiento" in the footer of every store page, and on the order page. Page `/arrepentimiento`. No account needed.
