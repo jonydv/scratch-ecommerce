@@ -1,6 +1,6 @@
 # 0019. Botón de arrepentimiento and returns
 
-Date: 2026-12-30. Status: flow approved; not built yet.
+Date: 2026-12-30. Status: part A built; part B pending.
 
 Sources: `docs/plan/14-legal-and-tax.md`, `03-domain-model-and-states.md`, `06-shipping.md`, `07-auth-and-permissions.md`.
 
@@ -50,7 +50,7 @@ States: `approved` → `collected` → `inspected` → `refunded`, or `closed`. 
 
 | Step | Permission |
 | --- | --- |
-| See procedures | `view_orders` |
+| See procedures | `view_orders`; `prepare_orders` sees them without the money |
 | Pickup | `deliver_orders` |
 | Inspection | `prepare_orders` |
 | Close | `manage_orders` |
@@ -72,6 +72,12 @@ States: `approved` → `collected` → `inspected` → `refunded`, or `closed`. 
 - `pending_payment` and `expired` → `cancelled`: the plan only cancels paid orders.
 - Procedure state `closed`, for one with nothing to return or withdrawn by the customer.
 
+## Limits of part A
+
+- A transfer that arrives after a refund was recorded is not noticed by the store; Talo's panel shows it.
+- A purchase taken back after the goods of a delivered order were inspected cannot be closed: a person settles it by hand.
+- An order returned after two failed deliveries, with no request, still has its stock and money settled by hand.
+
 ## For the lawyer before opening
 
-What to do with a damaged product, whether some products are excluded, and from when the 10 days count.
+What to do with a damaged product, whether some products are excluded, and from when the 10 days count, and whether a button in the footer is visible enough on the home page (the plan puts it there).

@@ -64,6 +64,12 @@ docker compose --profile app exec api python -m scripts.seed_example_catalog
 
 Buying while trying the store uses up its stock. `scripts.restock_example_catalog`, run the same way, puts it back.
 
+## Botón de arrepentimiento
+
+Set `STORE_NOTIFICATIONS_EMAIL` in `.env` to be told by email about each new request; without it they
+only show in the backoffice. The refund is made by hand in Talo and then recorded by an administrator.
+See [`docs/adr/0019-arrepentimiento-and-returns.md`](docs/adr/0019-arrepentimiento-and-returns.md).
+
 ## Test environment
 
 How to create it and publish to it: [`infra/README.md`](infra/README.md).
