@@ -28,8 +28,21 @@ class TaloStatus(StrEnum):
     EXPIRED = "EXPIRED"
 
 
+class TaloRefundStatus(StrEnum):
+    PENDING = "PENDING"
+    SUCCESS = "SUCCESS"
+    FAILED = "FAILED"
+
+
 class TaloError(Exception):
     """Talo could not be reached, refused the call or answered something unexpected."""
+
+
+@dataclass(frozen=True)
+class TaloRefund:
+    id: str
+    status: TaloRefundStatus
+    amount_cents: int
 
 
 @dataclass(frozen=True)
@@ -42,6 +55,7 @@ class TaloPayment:
     cvu: str
     alias: str
     received_cents: int
+    refunds: tuple[TaloRefund, ...] = ()
 
 
 def _cents(amount: object) -> int:
@@ -62,6 +76,14 @@ def parse_payment(body: str) -> TaloPayment:
             cvu=quote["address"],
             alias=quote["alias"],
             received_cents=_cents(paid.get("amount", 0)),
+            refunds=tuple(
+                TaloRefund(
+                    id=refund["refund_id"],
+                    status=TaloRefundStatus(refund["refund_status"]),
+                    amount_cents=_cents(refund["amount"]),
+                )
+                for refund in data.get("refunds") or []
+            ),
         )
     except (KeyError, IndexError, TypeError, ValueError, ArithmeticError) as error:
         raise TaloError("Unexpected answer") from error
@@ -128,6 +150,14 @@ class TaloClient:
             f"/payments/{payment_id}/expiration",
             {"expiration_timestamp": moment.replace("+00:00", "Z")},
         )
+
+    def refund(self, payment_id: str) -> None:
+        """
+        Sends back everything that was received. Talo takes no idempotency key: ask for
+        the payment first, and after a failure, to see whether it was taken.
+        https://docs.talo.com.ar/transfers/refunds
+        """
+        self._send("POST", f"/payments/{payment_id}/refunds", {"refund_type": "FULL"})
 
     def get_payment(self, payment_id: str) -> TaloPayment:
         return parse_payment(self._send("GET", f"/payments/{payment_id}"))

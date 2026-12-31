@@ -62,6 +62,8 @@ class StaffReturnOut(BaseModel):
     closing_note: str
     refund_note: str
     can_close: bool
+    # Talo tried to send the money back and could not.
+    refund_failed: bool
     # Empty for whoever cannot see what was charged.
     received_cents: int | None
     refunded_cents: int | None

@@ -79,6 +79,11 @@ def close_return(return_id: UUID, body: NoteIn, db: Db, current: CurrentStaff) -
     service.close(db, current.actor, return_id, body.note)
 
 
+@router.post(STEP + "/talo-refund", status_code=HTTPStatus.NO_CONTENT)
+def send_refund(return_id: UUID, db: Db, current: CurrentStaff) -> None:
+    service.send_refund(db, current.actor, return_id)
+
+
 @router.post(STEP + "/refund", status_code=HTTPStatus.NO_CONTENT)
 def record_refund(return_id: UUID, body: NoteIn, db: Db, current: CurrentStaff) -> None:
     service.record_refund(db, current.actor, return_id, body.note)

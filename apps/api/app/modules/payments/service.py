@@ -2,22 +2,38 @@
 
 import logging
 from datetime import datetime, timedelta
+from http import HTTPStatus
 from uuid import UUID
 
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.core.clock import utc_now
+from app.core.errors import AppError, ErrorCode
 from app.core.settings import get_settings
-from app.integrations.talo import TaloClient, TaloError, TaloPayment, TaloStatus, get_talo_client
+from app.integrations.talo import (
+    TaloClient,
+    TaloError,
+    TaloPayment,
+    TaloRefundStatus,
+    TaloStatus,
+    get_talo_client,
+)
 from app.modules.audit import service as audit
 from app.modules.audit.enums import ActorType
 from app.modules.payments.constants import MOTIVE, WEBHOOK_PATH
 from app.modules.payments.enums import PaymentAction, PaymentProvider, PaymentStatus
 from app.modules.payments.models import Payment
-from app.modules.payments.schemas import PaymentOut
+from app.modules.payments.schemas import PaymentOut, RefundOut
 
 CURRENCY = "ARS"
+# Nothing about these is asked while looking for money that came in.
+SETTLED = (
+    PaymentStatus.APPROVED,
+    PaymentStatus.REFUND_PENDING,
+    PaymentStatus.REFUND_FAILED,
+    PaymentStatus.REFUNDED,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -87,6 +103,104 @@ def record_refund(db: Session, order_id: UUID, actor_id: UUID) -> int:
     return payment.received_cents
 
 
+def _unavailable() -> AppError:
+    return AppError(ErrorCode.REFUND_UNAVAILABLE, "Talo could not refund it", HTTPStatus.CONFLICT)
+
+
+def _refund_of(remote: TaloPayment) -> RefundOut | None:
+    """What Talo is sending back or already sent. None when nothing is on its way."""
+    live = [refund for refund in remote.refunds if refund.status != TaloRefundStatus.FAILED]
+    if not live:
+        return None
+    pending = any(refund.status == TaloRefundStatus.PENDING for refund in live)
+    return RefundOut(
+        status=PaymentStatus.REFUND_PENDING if pending else PaymentStatus.REFUNDED,
+        amount_cents=sum(refund.amount_cents for refund in live),
+        reference=live[-1].id,
+    )
+
+
+def _ask_about(client: TaloClient, payment: Payment) -> TaloPayment | None:
+    if payment.provider_payment_id is None:
+        return None
+    try:
+        remote = client.get_payment(payment.provider_payment_id)
+    except TaloError as error:
+        logger.warning("Talo failed for payment_id=%s: %s", payment.id, error)
+        return None
+    return remote if _matches(payment, remote) else None
+
+
+def _audit_refund(
+    db: Session, payment: Payment, action: PaymentAction, actor_id: UUID | None, cents: int
+) -> None:
+    audit.record(
+        db,
+        action=action,
+        entity_type="payment",
+        entity_id=payment.id,
+        actor_id=actor_id,
+        actor_type=ActorType.PERSON if actor_id else ActorType.SYSTEM,
+        after={"refunded_cents": cents},
+    )
+
+
+def send_refund(db: Session, order_id: UUID, actor_id: UUID) -> RefundOut:
+    """
+    Asks Talo to send back everything received. It looks first, so that a refund whose
+    answer was lost is taken up instead of sent again. Does not commit.
+    """
+    payment = _find(db, order_id)
+    client = get_talo_client()
+    if payment is None or client is None or payment.status == PaymentStatus.REFUNDED:
+        raise _unavailable()
+    remote = _ask_about(client, payment)
+    if remote is None or not remote.received_cents:
+        raise _unavailable()
+    refund = _refund_of(remote)
+    if refund is None:
+        try:
+            client.refund(remote.id)
+        except TaloError as error:
+            logger.warning("Talo refused a refund, payment_id=%s: %s", payment.id, error)
+        # Whatever the answer, what Talo has now is what counts.
+        after = _ask_about(client, payment)
+        refund = _refund_of(after) if after else None
+    if refund is None:
+        raise _unavailable()
+    if refund.amount_cents < remote.received_cents:
+        raise AppError(
+            ErrorCode.REFUNDED_IN_PART,
+            "Part of it was refunded outside the store",
+            HTTPStatus.CONFLICT,
+        )
+    payment.status = refund.status
+    payment.received_cents = remote.received_cents
+    _audit_refund(db, payment, PaymentAction.REFUND_SENT, actor_id, refund.amount_cents)
+    return refund
+
+
+def check_refund(db: Session, order_id: UUID) -> RefundOut | None:
+    """Asks how a pending refund ended. None while there is nothing new. Does not commit."""
+    payment = _find(db, order_id)
+    client = get_talo_client()
+    if payment is None or client is None or payment.status != PaymentStatus.REFUND_PENDING:
+        return None
+    remote = _ask_about(client, payment)
+    if remote is None or not remote.refunds:
+        return None
+    refund = _refund_of(remote)
+    if refund is None:
+        payment.status = PaymentStatus.REFUND_FAILED
+        _audit_refund(db, payment, PaymentAction.REFUND_FAILED, None, 0)
+        return RefundOut(status=PaymentStatus.REFUND_FAILED, amount_cents=0, reference="")
+    if refund.status == PaymentStatus.REFUND_PENDING:
+        return None
+    payment.status = PaymentStatus.REFUNDED
+    _audit_refund(db, payment, PaymentAction.REFUNDED, None, refund.amount_cents)
+    return refund
+
+
 def _matches(payment: Payment, remote: TaloPayment) -> bool:
     """The answer has to be about this payment and for its amount."""
     return (
@@ -123,7 +237,7 @@ def refresh(
     status = PaymentStatus(payment.status)
     now = utc_now()
     recent = payment.checked_at is not None and now - payment.checked_at < min_age
-    settled = status in (PaymentStatus.APPROVED, PaymentStatus.REFUNDED)
+    settled = status in SETTLED
     if client is None or settled or recent:
         return status
     try:

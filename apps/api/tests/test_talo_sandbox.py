@@ -8,6 +8,7 @@ It takes the four TALO_ variables from the .env file of the repository.
 
 import os
 import time
+from http import HTTPStatus
 from pathlib import Path
 
 import httpx2
@@ -16,6 +17,7 @@ from fastapi.testclient import TestClient
 
 from app.core.settings import get_settings
 from app.integrations.talo import get_talo_client
+from app.main import API_PREFIX
 from tests.test_catalog import Staff
 from tests.test_catalog import admin as admin  # noqa: PLC0414  (the fixture)
 from tests.test_orders import FEE, cart_of, checkout, order
@@ -81,4 +83,35 @@ def test_a_transfer_in_the_sandbox_confirms_the_order(
             break
         time.sleep(2)
     assert status == "paid"
+    get_talo_client.cache_clear()
+
+
+def test_a_paid_order_taken_back_is_refunded_by_the_sandbox(
+    sandbox: dict[str, str],
+    admin: Staff,
+    client: TestClient,
+    locality: str,
+    variant: str,
+) -> None:
+    placed = checkout(client, cart_of(client, variant), locality)
+    seen = order(client, placed)
+    transfer(sandbox, seen["payment"]["cvu"], (150_000 + FEE) / 100)
+    order_id = placed.json()["order_id"]
+    for _ in range(15):
+        if admin.call("GET", f"/orders/{order_id}").json()["status"] == "paid":
+            break
+        time.sleep(2)
+    body = {"order_number": seen["number"], "email": "comprador@example.com"}
+    assert client.post(f"{API_PREFIX}/store/returns", json=body).is_success
+    procedure = admin.call("GET", f"/orders/{order_id}/return").json()
+
+    sent = admin.call("POST", f"/returns/{procedure['id']}/talo-refund")
+
+    assert sent.status_code == HTTPStatus.NO_CONTENT, sent.json()
+    for _ in range(15):
+        after = admin.call("GET", f"/orders/{order_id}/return").json()
+        if after["status"] == "refunded":
+            break
+        time.sleep(2)
+    assert (after["status"], after["refunded_cents"]) == ("refunded", 150_000 + FEE)
     get_talo_client.cache_clear()

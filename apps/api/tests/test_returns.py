@@ -270,3 +270,97 @@ def test_only_the_admin_records_a_refund(  # noqa: PLR0913, PLR0917
     assert refused.status_code == HTTPStatus.FORBIDDEN
     listed = other.call("GET", "/returns").json()
     assert (listed[0]["received_cents"] is None) is (role == Role.WAREHOUSE)
+
+
+def test_talo_sends_the_money_back(
+    admin: Staff, client: TestClient, paid: Any, talo: ReplayTalo, outbox: Outbox
+) -> None:
+    ask(client, paid)
+
+    assert act(admin, admin, "talo-refund").status_code == HTTPStatus.NO_CONTENT
+    assert act(admin, admin, "talo-refund").status_code == HTTPStatus.CONFLICT
+
+    done = procedure(admin)
+    assert (done["status"], done["refunded_cents"]) == ("refunded", TOTAL)
+    assert done["refund_note"].startswith("Talo ")
+    assert order(client, paid)["payment"]["status"] == "refunded"
+    assert "devolvimos" in outbox.sent[-1].subject
+    assert talo.refunds_sent == 1
+
+
+def test_a_pending_refund_ends_when_talo_says_so(
+    admin: Staff, client: TestClient, paid: Any, talo: ReplayTalo, outbox: Outbox
+) -> None:
+    talo.refund_status = "PENDING"
+    ask(client, paid)
+    act(admin, admin, "talo-refund")
+
+    assert procedure(admin)["step"] == "wait_for_refund"
+    by_hand = act(admin, admin, "refund", {"note": "no dos veces"})
+    assert by_hand.status_code == HTTPStatus.CONFLICT
+    assert not any("devolvimos" in subject for subject in outbox.subjects())
+    talo.refund_status = "SUCCESS"
+
+    assert of_order(client, paid)["request"]["status"] == "refunded"
+    assert "devolvimos" in outbox.sent[-1].subject
+    assert talo.refunds_sent == 1
+
+
+def test_a_failed_refund_can_be_tried_again(
+    admin: Staff, client: TestClient, paid: Any, talo: ReplayTalo
+) -> None:
+    talo.refund_status = "PENDING"
+    ask(client, paid)
+    act(admin, admin, "talo-refund")
+    talo.refund_status = "FAILED"
+
+    failed = procedure(admin)
+    assert (failed["step"], failed["refund_failed"]) == ("refund", True)
+
+    talo.refund_status = "SUCCESS"
+    act(admin, admin, "talo-refund")
+    assert procedure(admin)["status"] == "refunded"
+
+
+def test_a_refused_refund_leaves_the_procedure_as_it_was(
+    admin: Staff, client: TestClient, paid: Any, talo: ReplayTalo
+) -> None:
+    talo.refuses_refunds = True
+    ask(client, paid)
+
+    refused = act(admin, admin, "talo-refund")
+
+    assert refused.json()["code"] == "REFUND_UNAVAILABLE"
+    assert procedure(admin)["step"] == "refund"
+
+
+def test_a_refund_whose_answer_was_lost_is_not_sent_again(
+    admin: Staff, client: TestClient, paid: Any, talo: ReplayTalo
+) -> None:
+    talo.loses_refund_answers = True
+    ask(client, paid)
+
+    assert act(admin, admin, "talo-refund").status_code == HTTPStatus.NO_CONTENT
+
+    assert procedure(admin)["status"] == "refunded"
+    assert talo.refunds_sent == 1
+
+
+@pytest.mark.parametrize("role", [Role.FINANCE, Role.STORE_MANAGER])
+def test_only_the_admin_sends_money_back(  # noqa: PLR0913, PLR0917
+    admin: Staff,
+    client: TestClient,
+    paid: Any,
+    talo: ReplayTalo,
+    outbox: Outbox,
+    engine: Engine,
+    role: Role,
+) -> None:
+    ask(client, paid)
+    email = "otro@example.com"
+    account(client, outbox, email)
+    grant(engine, email, role)
+    other = Staff(client, sign_in(client, outbox, email))
+
+    assert act(other, admin, "talo-refund").status_code == HTTPStatus.FORBIDDEN
+    assert talo.refunds_sent == 0

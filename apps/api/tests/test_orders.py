@@ -32,6 +32,11 @@ class ReplayTalo:
     def __init__(self) -> None:
         self.payments: dict[str, dict[str, Any]] = {}
         self.down = False
+        # What happens to a refund: how it ends, and whether the answer gets back.
+        self.refund_status = "SUCCESS"
+        self.refuses_refunds = False
+        self.loses_refund_answers = False
+        self.refunds_sent = 0
 
     def __call__(self, request: httpx2.Request) -> httpx2.Response:
         if self.down:
@@ -41,6 +46,8 @@ class ReplayTalo:
             return httpx2.Response(HTTPStatus.OK, json={"data": {"token": "TL-test"}})
         if request.method == "PUT":
             return httpx2.Response(HTTPStatus.OK, json={})
+        if path.endswith("/refunds"):
+            return self._refund(path.split("/")[-2])
         if request.method == "POST":
             asked = json.loads(request.content)
             payment_id = f"VAR-test-user-{asked['external_id']}"
@@ -48,6 +55,15 @@ class ReplayTalo:
         else:
             payment_id = path.rsplit("/", 1)[1]
         return httpx2.Response(HTTPStatus.OK, json=self._answer(payment_id))
+
+    def _refund(self, payment_id: str) -> httpx2.Response:
+        if self.refuses_refunds:
+            return httpx2.Response(HTTPStatus.CONFLICT, json={"message": "payment.not.refundable"})
+        self.refunds_sent += 1
+        self.payments[payment_id]["refunded"] = True
+        if self.loses_refund_answers:
+            return httpx2.Response(HTTPStatus.BAD_GATEWAY)
+        return httpx2.Response(HTTPStatus.OK, json={})
 
     def _answer(self, payment_id: str) -> dict[str, Any]:
         mine = self.payments[payment_id]
@@ -57,6 +73,10 @@ class ReplayTalo:
         data["price"]["amount"] = mine["asked"]["price"]["amount"]
         if mine["paid"] is not None:
             data["transaction_fields"]["total_paid"]["amount"] = mine["paid"]
+        if mine.get("refunded"):
+            refund = json.loads((RECORDED / "refund.json").read_text("utf-8"))
+            refund["amount"], refund["refund_status"] = mine["paid"], self.refund_status
+            data["refunds"] = [refund]
         return body
 
     def pay(self, state: str = "success", amount: float | None = None) -> str:

@@ -21,3 +21,11 @@ class TaloNotice(BaseModel):
     """Only says that something changed: what did is asked to Talo."""
 
     payment_id: str = Field(alias="paymentId", max_length=300)
+
+
+class RefundOut(BaseModel):
+    """How a refund sent through the provider is going."""
+
+    status: PaymentStatus
+    amount_cents: int
+    reference: str

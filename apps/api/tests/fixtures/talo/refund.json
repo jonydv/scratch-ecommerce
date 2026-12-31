@@ -1,0 +1,16 @@
+{
+  "amount": "1000.00",
+  "amount_with_tax": "1000.00",
+  "creation_timestamp": "2026-12-31T00:46:24.877Z",
+  "currency": "ARS",
+  "refund_id": "5bf31c50-40e3-4f4f-8935-261674457b2a",
+  "refund_status": "SUCCESS",
+  "refund_type": "FULL",
+  "tax_amount": "0.00",
+  "transaction_ids": [
+    "CNG-OUT-1234000000000000528"
+  ],
+  "blame": {
+    "team_id": "test-user"
+  }
+}

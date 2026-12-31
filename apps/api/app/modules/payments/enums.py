@@ -8,6 +8,8 @@ class PaymentStatus(StrEnum):
     PENDING = "pending"
     APPROVED = "approved"
     EXPIRED = "expired"
+    REFUND_PENDING = "refund_pending"
+    REFUND_FAILED = "refund_failed"
     REFUNDED = "refunded"
 
 
@@ -18,3 +20,5 @@ class PaymentProvider(StrEnum):
 class PaymentAction(StrEnum):
     APPROVED = "payment.approved"
     REFUNDED = "payment.refunded"
+    REFUND_SENT = "payment.refund_sent"
+    REFUND_FAILED = "payment.refund_failed"

@@ -18,6 +18,7 @@ class ReturnStep(StrEnum):
     WAIT_FOR_COURIER = "wait_for_courier"
     INSPECT = "inspect"
     REFUND = "refund"
+    WAIT_FOR_REFUND = "wait_for_refund"
     NONE = "none"
 
 
@@ -38,3 +39,5 @@ class ReturnAction(StrEnum):
     INSPECTED = "return.inspected"
     CLOSED = "return.closed"
     REFUND_RECORDED = "return.refund_recorded"
+    REFUND_SENT = "return.refund_sent"
+    REFUNDED = "return.refunded"

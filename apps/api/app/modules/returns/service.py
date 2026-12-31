@@ -4,7 +4,7 @@ from datetime import date, timedelta
 from http import HTTPStatus
 from uuid import UUID
 
-from sqlalchemy import case, select
+from sqlalchemy import ColumnElement, case, select
 from sqlalchemy.orm import Session
 
 from app.core.clock import STORE_TIMEZONE, utc_now
@@ -17,6 +17,8 @@ from app.modules.auth import service as auth
 from app.modules.orders import service as orders
 from app.modules.orders.enums import OrderEvent, OrderStatus
 from app.modules.payments import service as payments
+from app.modules.payments.enums import PaymentStatus
+from app.modules.payments.schemas import RefundOut
 from app.modules.returns.constants import LIST_LIMIT, MAX_REQUESTS_PER_WINDOW, WITHDRAWAL_DAYS
 from app.modules.returns.enums import ReturnAction, ReturnEvent, ReturnStatus, ReturnStep
 from app.modules.returns.models import ReturnRequest
@@ -149,8 +151,36 @@ def request_from_link(db: Session, order_id: UUID, token: str, reason: str) -> R
     return _open(db, order_id, reason)
 
 
+def _finish(
+    db: Session, request: ReturnRequest, refund: RefundOut, actor_id: UUID | None, note: str
+) -> None:
+    request.status = ReturnStatus.REFUNDED
+    request.refunded_cents, request.refund_note = refund.amount_cents, note
+    action = ReturnAction.REFUND_RECORDED if actor_id else ReturnAction.REFUNDED
+    _record(db, request, action, actor_id, amount_cents=refund.amount_cents)
+    _publish(db, ReturnEvent.REFUNDED, request)
+
+
+def _talo_note(refund: RefundOut) -> str:
+    return f"Talo {refund.reference}"
+
+
+def _settle(db: Session, order_id: UUID) -> None:
+    """Looking at a procedure is when a pending refund is asked about."""
+    payment = payments.get(db, order_id)
+    if payment is None or payment.status != PaymentStatus.REFUND_PENDING:
+        return
+    orders.lock(db, order_id)
+    request = _latest(db, order_id)
+    refund = payments.check_refund(db, order_id)
+    if request and refund and refund.status == PaymentStatus.REFUNDED:
+        _finish(db, request, refund, None, _talo_note(refund))
+    db.commit()
+
+
 def of_order(db: Session, order_id: UUID, token: str) -> OrderReturnOut:
     orders.check_access(order_id, token)
+    _settle(db, order_id)
     order = orders.facts(db, order_id)
     request = _latest(db, order_id)
     standing = request if request and _stands(request, order.status) else None
@@ -160,7 +190,16 @@ def of_order(db: Session, order_id: UUID, token: str) -> OrderReturnOut:
     )
 
 
-def _step(request: ReturnRequest, order_status: OrderStatus) -> ReturnStep:
+def _step(
+    request: ReturnRequest, order_status: OrderStatus, payment: PaymentStatus | None
+) -> ReturnStep:
+    step = _goods_step(request, order_status)
+    if step == ReturnStep.REFUND and payment == PaymentStatus.REFUND_PENDING:
+        return ReturnStep.WAIT_FOR_REFUND
+    return step
+
+
+def _goods_step(request: ReturnRequest, order_status: OrderStatus) -> ReturnStep:
     match ReturnStatus(request.status):
         case ReturnStatus.INSPECTED:
             return ReturnStep.REFUND
@@ -189,7 +228,7 @@ def _staff_out(db: Session, request: ReturnRequest, *, money: bool) -> StaffRetu
         id=request.id,
         number=request.number,
         status=ReturnStatus(request.status),
-        step=_step(request, order.status),
+        step=_step(request, order.status, payment.status if payment else None),
         created_at=request.created_at,
         order_id=request.order_id,
         order_number=order.number,
@@ -209,6 +248,7 @@ def _staff_out(db: Session, request: ReturnRequest, *, money: bool) -> StaffRetu
         closing_note=request.closing_note,
         refund_note=request.refund_note if money else "",
         can_close=_can_close(request, order.status),
+        refund_failed=bool(payment and payment.status == PaymentStatus.REFUND_FAILED),
         received_cents=payment.received_cents if money and payment else None,
         refunded_cents=request.refunded_cents if money else None,
     )
@@ -222,16 +262,23 @@ def _require_to_see(actor: Actor) -> bool:
     return money
 
 
+def _is_done() -> ColumnElement[bool]:
+    return ReturnRequest.status.in_(DONE)
+
+
 def list_all(db: Session, actor: Actor) -> list[StaffReturnOut]:
     """Those still open first, and among them the oldest."""
     money = _require_to_see(actor)
-    done = case((ReturnRequest.status.in_(DONE), 1), else_=0)
+    for order_id in list(db.scalars(select(ReturnRequest.order_id).where(~_is_done()))):
+        _settle(db, order_id)
+    done = case((_is_done(), 1), else_=0)
     query = select(ReturnRequest).order_by(done, ReturnRequest.id).limit(LIST_LIMIT)
     return [_staff_out(db, request, money=money) for request in db.scalars(query)]
 
 
 def read_of_order(db: Session, actor: Actor, order_id: UUID) -> StaffReturnOut | None:
     money = _require_to_see(actor)
+    _settle(db, order_id)
     request = _latest(db, order_id)
     return _staff_out(db, request, money=money) if request else None
 
@@ -264,7 +311,7 @@ def _for_step(
 
 def collect(db: Session, actor: Actor, return_id: UUID) -> None:
     request, order_status = _for_step(db, actor, Permission.DELIVER_ORDERS, return_id)
-    if _step(request, order_status) != ReturnStep.PICKUP:
+    if _goods_step(request, order_status) != ReturnStep.PICKUP:
         raise _wrong_step()
     request.status = ReturnStatus.COLLECTED
     _record(db, request, ReturnAction.COLLECTED, actor.user_id)
@@ -274,7 +321,7 @@ def collect(db: Session, actor: Actor, return_id: UUID) -> None:
 def fail_pickup(db: Session, actor: Actor, return_id: UUID, reason: str) -> None:
     """It moves to the next run."""
     request, order_status = _for_step(db, actor, Permission.DELIVER_ORDERS, return_id)
-    if _step(request, order_status) != ReturnStep.PICKUP:
+    if _goods_step(request, order_status) != ReturnStep.PICKUP:
         raise _wrong_step()
     order = orders.facts(db, request.order_id)
     request.pickup_date = _next_run(db, order.locality_id) or request.pickup_date
@@ -286,7 +333,7 @@ def fail_pickup(db: Session, actor: Actor, return_id: UUID, reason: str) -> None
 def inspect(db: Session, actor: Actor, return_id: UUID, *, damaged: bool, note: str) -> None:
     """Fine goods go back on sale. Damaged ones stay out, for a person to decide."""
     request, order_status = _for_step(db, actor, Permission.PREPARE_ORDERS, return_id)
-    if _step(request, order_status) != ReturnStep.INSPECT:
+    if _goods_step(request, order_status) != ReturnStep.INSPECT:
         raise _wrong_step()
     if damaged and not note:
         raise AppError(
@@ -309,21 +356,36 @@ def close(db: Session, actor: Actor, return_id: UUID, note: str) -> None:
     db.commit()
 
 
+def _for_refund(db: Session, actor: Actor, return_id: UUID) -> ReturnRequest:
+    request, order_status = _for_step(db, actor, Permission.REFUND_ORDERS, return_id)
+    payment = payments.get(db, request.order_id)
+    if _step(request, order_status, payment.status if payment else None) != ReturnStep.REFUND:
+        raise _wrong_step()
+    return request
+
+
+def send_refund(db: Session, actor: Actor, return_id: UUID) -> None:
+    """Talo sends the money back. The procedure ends only when Talo says it did."""
+    request = _for_refund(db, actor, return_id)
+    refund = payments.send_refund(db, request.order_id, actor.user_id)
+    if refund.status == PaymentStatus.REFUNDED:
+        _finish(db, request, refund, actor.user_id, _talo_note(refund))
+    else:
+        _record(db, request, ReturnAction.REFUND_SENT, actor.user_id)
+    db.commit()
+
+
 def record_refund(db: Session, actor: Actor, return_id: UUID, note: str) -> None:
     """
-    A person made the transfer by hand: this only writes it down, once.
+    For a transfer made by other means: this only writes it down, once.
     What goes back is what was received, shipping included.
     """
-    request, order_status = _for_step(db, actor, Permission.REFUND_ORDERS, return_id)
-    if _step(request, order_status) != ReturnStep.REFUND:
-        raise _wrong_step()
+    request = _for_refund(db, actor, return_id)
     amount = payments.record_refund(db, request.order_id, actor.user_id)
     if not amount:
         raise _conflict(ErrorCode.INVALID_STATE, "No money arrived for this order")
-    request.status = ReturnStatus.REFUNDED
-    request.refunded_cents, request.refund_note = amount, note
-    _record(db, request, ReturnAction.REFUND_RECORDED, actor.user_id, amount_cents=amount)
-    _publish(db, ReturnEvent.REFUNDED, request)
+    written = RefundOut(status=PaymentStatus.REFUNDED, amount_cents=amount, reference="")
+    _finish(db, request, written, actor.user_id, note)
     db.commit()
 
 
