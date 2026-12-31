@@ -1,19 +1,34 @@
 import NextLink from "next/link";
 import { useTranslations } from "next-intl";
 import { Price } from "@/components/ui/price";
+import { cn } from "@/lib/utils";
 import type { ProductSummary } from "./data";
 import { Photo } from "./photo";
 import { STORE_ROUTES } from "./routes";
 
 const discount = (cents: number, original: number) => Math.round(100 - (cents * 100) / original);
 
-export function ProductGrid({ products }: { products: ProductSummary[] }) {
+type Props = {
+  products: ProductSummary[];
+  /** On a phone, one row to slide with the finger. The next one shows, to say there is more. */
+  swipe?: boolean;
+};
+
+export function ProductGrid({ products, swipe = false }: Props) {
   const t = useTranslations("store");
 
   return (
-    <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-4">
+    <ul
+      className={cn(
+        "gap-x-3 gap-y-6 sm:grid sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-4",
+        // The padding leaves room for the focus ring, which the scrolling would cut.
+        swipe
+          ? "flex snap-x snap-mandatory overflow-x-auto p-1 sm:overflow-visible sm:p-0"
+          : "grid grid-cols-2",
+      )}
+    >
       {products.map((product) => (
-        <li key={product.id}>
+        <li key={product.id} className={cn(swipe && "w-3/5 shrink-0 snap-start sm:w-auto")}>
           {/* The whole card is the link. Prefetching every product would cost data. */}
           <NextLink
             href={STORE_ROUTES.product(product.slug)}

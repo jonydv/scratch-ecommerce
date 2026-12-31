@@ -17,7 +17,7 @@ async function getBanners() {
   }
 }
 
-/** All of them are in view: nothing moves or hides on its own. */
+/** Side by side, or slid by hand on a phone. Nothing moves on its own. */
 export async function Banners() {
   const banners = await getBanners();
   if (!banners.length) return null;
@@ -28,7 +28,11 @@ export async function Banners() {
     <section aria-label={t("storeLabel")}>
       <ul
         className={cn(
-          "grid gap-4",
+          // Several of them are slid with the finger on a phone.
+          several
+            ? "flex snap-x snap-mandatory overflow-x-auto p-1 md:grid md:overflow-visible md:p-0"
+            : "grid",
+          "gap-4",
           banners.length === 2 && "md:grid-cols-2",
           banners.length === 3 && "md:grid-cols-3",
         )}
@@ -36,7 +40,10 @@ export async function Banners() {
         {banners.map((banner, index) => (
           <li
             key={banner.id}
-            className="flex flex-col overflow-hidden rounded-lg border border-divider bg-card"
+            className={cn(
+              "flex flex-col overflow-hidden rounded-lg border border-divider bg-card",
+              several && "w-4/5 shrink-0 snap-start md:w-auto",
+            )}
           >
             <picture>
               {banner.narrow && (

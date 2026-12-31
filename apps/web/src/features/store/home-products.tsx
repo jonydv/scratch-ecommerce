@@ -64,7 +64,7 @@ export async function HomeProducts() {
               <h2 id={id} className="text-2xl font-bold">
                 {title}
               </h2>
-              <ProductGrid products={items.slice(0, HOME_PRODUCTS)} />
+              <ProductGrid products={items.slice(0, HOME_PRODUCTS)} swipe />
             </section>
           ),
       )}
@@ -77,7 +77,7 @@ export async function HomeProducts() {
             {t("seeAll")}
           </TextLink>
         </div>
-        <ProductGrid products={page.items.slice(0, HOME_PRODUCTS)} />
+        <ProductGrid products={page.items.slice(0, HOME_PRODUCTS)} swipe />
       </section>
     </>
   );
