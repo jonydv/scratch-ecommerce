@@ -33,7 +33,7 @@ test("a delivered purchase is changed for another size", async ({ browser, page 
       await page.getByText("Cambiar por otro talle o color").click();
       await expectAccessible(page);
       await page.getByRole("button", { name: "Coordinar el cambio" }).click();
-      await expect(page.getByText("Coordinado", { exact: true })).toBeVisible();
+      await expect(page.getByRole("region", { name: "Cambio" })).toContainText("Coordinado");
       await expectAccessible(page);
       await emailText(buyer, email, "pasamos el");
     });
@@ -51,7 +51,7 @@ test("a delivered purchase is changed for another size", async ({ browser, page 
       await expectAccessible(page);
       await page.getByRole("link", { name: `Pedido ${order}` }).click();
       await page.getByRole("button", { name: "Guardar la revisión" }).click();
-      await expect(page.getByText("Terminado", { exact: true })).toBeVisible();
+      await expect(page.getByRole("region", { name: "Cambio" })).toContainText("Terminado");
       await expectAccessible(page);
     });
 
