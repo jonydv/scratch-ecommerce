@@ -206,6 +206,13 @@ def place(db: Session, cart_token: str, data: CheckoutIn, user_id: UUID | None) 
         raise _conflict(ErrorCode.PAYMENTS_UNAVAILABLE, "There is no way to pay yet")
     expire_due(db)
 
+    # The same confirmation sent twice at once waits here, and then finds the first order.
+    # Held until the commit that saves it.
+    db.execute(select(func.pg_advisory_xact_lock(func.hashtext(str(data.idempotency_key)))))
+    if existing := db.scalar(repeated):
+        db.commit()
+        return _checked_out(existing)
+
     email = data.email.lower()
     open_orders = (
         select(func.count())
