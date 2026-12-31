@@ -362,6 +362,20 @@
     "unavailable": "No pudimos mostrar la lista. Revisá que tengas permiso."
   },
   "store": {
+    "delivery": {
+      "title": "Entregar en {locality}",
+      "unknownTitle": "Elegí tu localidad para ver cuándo llega",
+      "locality": "Localidad",
+      "choose": "Elegí tu localidad",
+      "save": "Guardar",
+      "change": "Cambiar localidad",
+      "changed": "Ahora toda tu compra se entrega en {locality}.",
+      "weekdays": "Repartimos los {days}.",
+      "nextDate": "Próxima entrega: {date}.",
+      "fee": "Envío: {amount}.",
+      "feePending": "Envío a confirmar.",
+      "freeFrom": "Gratis desde {amount} en productos."
+    },
     "navLabel": "Tienda",
     "products": "Productos",
     "categories": "Categorías",

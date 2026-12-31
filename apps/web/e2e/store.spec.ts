@@ -32,6 +32,13 @@ test("a visitor finds a product and puts it in the cart", async ({ page }) => {
     await expectAccessible(page);
   });
 
+  await test.step("says where it goes, from the product", async () => {
+    await page.getByLabel("Localidad", { exact: true }).selectOption({ label: "Carpintería" });
+    await page.getByRole("button", { name: "Guardar" }).click();
+    await expect(page.getByRole("heading", { name: "Entregar en Carpintería" })).toBeVisible();
+    await expectAccessible(page);
+  });
+
   await test.step("adds it and changes the quantity", async () => {
     await page.getByRole("button", { name: "Agregar al carrito" }).click();
     await expect(page).toHaveURL(/\/carrito$/);
@@ -43,8 +50,10 @@ test("a visitor finds a product and puts it in the cart", async ({ page }) => {
   });
 
   await test.step("sees when it would arrive", async () => {
-    await page.getByLabel("¿Dónde te lo llevamos?").selectOption({ label: "Carpintería" });
-    await page.getByRole("button", { name: "Ver entrega" }).click();
+    // Chosen on the product page.
+    await expect(page.getByLabel("¿Dónde te lo llevamos?").locator("option:checked")).toHaveText(
+      "Carpintería",
+    );
     await expect(page.getByRole("status").filter({ hasText: "Próxima entrega" })).toBeVisible();
     await expectAccessible(page);
   });

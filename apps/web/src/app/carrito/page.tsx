@@ -11,7 +11,9 @@ import { formatPrice, Price } from "@/components/ui/price";
 import { Spinner } from "@/components/ui/spinner";
 import { setQuantityAction } from "@/features/cart/actions";
 import { cartClient } from "@/features/cart/cookie";
+import { setLocalityAction } from "@/features/store/actions";
 import { getDeliveryOptions } from "@/features/store/data";
+import { chosenLocality } from "@/features/store/locality";
 import { Photo } from "@/features/store/photo";
 import { STORE_ROUTES } from "@/features/store/routes";
 import { variantName } from "@/features/store/variants";
@@ -35,11 +37,9 @@ const dayFormat = new Intl.DateTimeFormat(LOCALE, {
 });
 
 async function Delivery({
-  locality,
   subtotal,
   ready,
 }: {
-  locality?: string;
   subtotal: number;
   /** Everything in the cart can be bought. */
   ready: boolean;
@@ -47,14 +47,15 @@ async function Delivery({
   const options = await getDeliveryOptions();
   const t = await getTranslations("cart");
   if (!options?.length) return null;
-  const chosen = options.find((option) => option.id === locality);
+  const chosen = await chosenLocality(options);
 
   return (
     <div className="flex flex-col gap-3">
-      <form action={STORE_ROUTES.cart} className="flex items-end gap-2">
+      <form action={setLocalityAction} className="flex items-end gap-2">
         <NativeSelect
+          key={chosen?.id}
           label={t("locality")}
-          name="localidad"
+          name="localityId"
           defaultValue={chosen?.id ?? ""}
           options={[
             { value: "", label: t("chooseLocality") },
@@ -103,7 +104,7 @@ async function Delivery({
 }
 
 async function Cart({ searchParams }: Pick<Props, "searchParams">) {
-  const { error, localidad } = await searchParams;
+  const { error } = await searchParams;
   const { client, headers } = await cartClient();
   const { data } = await client.GET("/api/v1/cart", { params: { header: headers } });
   const t = await getTranslations("cart");
@@ -185,7 +186,6 @@ async function Cart({ searchParams }: Pick<Props, "searchParams">) {
               <Price cents={data.subtotal_cents} />
             </p>
             <Delivery
-              locality={typeof localidad === "string" ? localidad : undefined}
               subtotal={data.subtotal_cents}
               ready={data.removed === 0 && data.lines.every((line) => line.available)}
             />

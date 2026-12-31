@@ -10,6 +10,7 @@ import { RichText } from "@/components/ui/rich-text";
 import { Spinner } from "@/components/ui/spinner";
 import { addToCartAction } from "@/features/cart/actions";
 import { getProduct } from "@/features/store/data";
+import { DeliveryBox } from "@/features/store/delivery-box";
 import { productJsonLd } from "@/features/store/json-ld";
 import { Photo } from "@/features/store/photo";
 import { STORE_ROUTES } from "@/features/store/routes";
@@ -29,7 +30,7 @@ const CHIP =
 async function Product({ params, searchParams }: Props) {
   const product = await getProduct((await params).slug);
   if (!product) notFound();
-  const { v } = await searchParams;
+  const { v, cambio } = await searchParams;
   const current = selectedVariant(product.variants, typeof v === "string" ? v : undefined);
   if (!current) notFound();
   const t = await getTranslations("store");
@@ -119,6 +120,8 @@ async function Product({ params, searchParams }: Props) {
           ) : (
             <p className="font-semibold">{t("outOfStock")}</p>
           )}
+
+          <DeliveryBox slug={product.slug} variantId={current.id} changed={cambio === "1"} />
 
           <RichText html={product.description} />
           {product.size_guide && (
