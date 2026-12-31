@@ -24,7 +24,7 @@ Sources: `docs/plan/14-legal-and-tax.md`, `03-domain-model-and-states.md`, `06-s
 - An `admin` confirms it from the procedure. Always `FULL`.
 - The store asks Talo for the payment before and after sending, since there is no idempotency key: a refund already there is taken up, not sent again.
 - The payment goes `refund_pending` until Talo says `SUCCESS`, then `refunded`; if Talo says `FAILED`, `refund_failed`, and it can be sent again.
-- A pending one is asked about when the procedure or the order page is looked at. Nothing asks on a schedule yet, so the customer's email waits until then.
+- A pending one is asked about when the procedure or the order page is looked at. When deployed, the scheduler also asks every hour.
 - Recording a transfer made by other means stays, for when Talo cannot.
 
 ## The request

@@ -27,6 +27,7 @@ from app.modules.orders.router import router as orders_router
 from app.modules.orders.webhooks import talo_router, tasks_router
 from app.modules.returns import service as returns
 from app.modules.returns.router import router as returns_router
+from app.modules.returns.tasks import tasks_router as returns_tasks_router
 from app.modules.shipping.router import router as shipping_router
 
 API_PREFIX = "/api/v1"
@@ -78,9 +79,11 @@ def create_app(api_router: APIRouter | None = None) -> FastAPI:
     orders.register_handlers()
     returns.register_handlers()
     app.include_router(health.router)
-    # Its own credential: the caller is Google, not the web app.
-    app.include_router(internal_router)
+    # Their own credential: the caller is Google, not the web app. Those with a fixed name
+    # go first, or the route of one event would take them for an event.
     app.include_router(tasks_router)
+    app.include_router(returns_tasks_router)
+    app.include_router(internal_router)
     # Talo sends no credential.
     app.include_router(talo_router)
     app.include_router(api_router or create_module_router())

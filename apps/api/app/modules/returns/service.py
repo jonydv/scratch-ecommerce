@@ -266,11 +266,16 @@ def _is_done() -> ColumnElement[bool]:
     return ReturnRequest.status.in_(DONE)
 
 
+def settle_pending(db: Session) -> None:
+    """Asks about the refunds that Talo had not finished."""
+    for order_id in list(db.scalars(select(ReturnRequest.order_id).where(~_is_done()))):
+        _settle(db, order_id)
+
+
 def list_all(db: Session, actor: Actor) -> list[StaffReturnOut]:
     """Those still open first, and among them the oldest."""
     money = _require_to_see(actor)
-    for order_id in list(db.scalars(select(ReturnRequest.order_id).where(~_is_done()))):
-        _settle(db, order_id)
+    settle_pending(db)
     done = case((_is_done(), 1), else_=0)
     query = select(ReturnRequest).order_by(done, ReturnRequest.id).limit(LIST_LIMIT)
     return [_staff_out(db, request, money=money) for request in db.scalars(query)]
