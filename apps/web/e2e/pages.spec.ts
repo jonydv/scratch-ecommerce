@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
-const PAGES = ["/", "/no-such-page"];
+const PAGES = ["/", "/no-such-page", "/arrepentimiento"];
 const THEMES = ["light", "dark"] as const;
 const NARROWEST_WIDTH_PX = 320;
 

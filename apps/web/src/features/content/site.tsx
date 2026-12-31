@@ -1,8 +1,11 @@
 import NextLink from "next/link";
 import { connection } from "next/server";
+import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import { cache } from "react";
+import { cache, Suspense } from "react";
+import { buttonVariants } from "@/components/ui/button";
 import { TextLink } from "@/components/ui/link";
+import { STORE_ROUTES } from "@/features/store/routes";
 import { api } from "@/lib/api/client";
 
 /** Read once per request, for the notice and the footer. */
@@ -29,25 +32,46 @@ export async function NoticeBar() {
   );
 }
 
-export async function Footer() {
+async function PageLinks() {
   const site = await getSite();
   if (!site?.pages.length) return null;
   const t = await getTranslations("content");
 
   return (
-    <footer data-chrome="store" className="border-t border-divider px-4 py-6">
-      <nav aria-label={t("footerLabel")} className="flex flex-wrap justify-center gap-x-6">
-        {site.pages.map((page) => (
-          <TextLink
-            key={page.slug}
-            href={`/info/${page.slug}`}
-            prefetch={false}
-            className="flex min-h-control items-center text-sm"
-          >
-            {page.title}
-          </TextLink>
-        ))}
-      </nav>
+    <nav aria-label={t("footerLabel")} className="flex flex-wrap justify-center gap-x-6">
+      {site.pages.map((page) => (
+        <TextLink
+          key={page.slug}
+          href={`/info/${page.slug}`}
+          prefetch={false}
+          className="flex min-h-control items-center text-sm"
+        >
+          {page.title}
+        </TextLink>
+      ))}
+    </nav>
+  );
+}
+
+/** The botón de arrepentimiento is required by law: it never waits nor hides. */
+export function Footer() {
+  const t = useTranslations("returns");
+
+  return (
+    <footer
+      data-chrome="store"
+      className="flex flex-col items-center gap-3 border-t border-divider px-4 py-6"
+    >
+      <NextLink
+        href={STORE_ROUTES.withdrawal}
+        prefetch={false}
+        className={buttonVariants({ variant: "secondary" })}
+      >
+        {t("button")}
+      </NextLink>
+      <Suspense>
+        <PageLinks />
+      </Suspense>
     </footer>
   );
 }

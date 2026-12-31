@@ -10,6 +10,7 @@ export const STAFF_ROUTES = {
   orders: "/backoffice/pedidos",
   order: (id: string) => `/backoffice/pedidos/${id}`,
   route: "/backoffice/reparto",
+  returns: "/backoffice/arrepentimientos",
   waitingList: "/backoffice/lista-de-espera",
   categories: "/backoffice/categorias",
   products: "/backoffice/productos",

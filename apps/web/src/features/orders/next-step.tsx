@@ -2,7 +2,7 @@ import { useTranslations } from "next-intl";
 import { DeliveryForm, ReasonForm, StepButton } from "./fulfilment-forms";
 
 type Props = {
-  order: { id: string; number: string; status: string; can_retry: boolean };
+  order: { id: string; number: string; status: string; can_retry: boolean; withdrawn: boolean };
   /** What the person may do. The API checks each step again. */
   prepare: boolean;
   deliver: boolean;
@@ -17,6 +17,16 @@ export function NextStep({ order, prepare, deliver }: Props) {
     return prepare ? <StepButton {...ids} step="preparation" /> : null;
   }
   if (!deliver) return null;
+  // The customer took it back: the only step left is bringing it to the store.
+  if (order.withdrawn) {
+    if (order.status !== "in_transit") return null;
+    return (
+      <>
+        <p className="font-semibold text-danger">{t("doNotDeliver")}</p>
+        <ReasonForm {...ids} step="failure" title="bringBackTitle" submit="bringBack" />
+      </>
+    );
+  }
   if (order.status === "preparing") return <StepButton {...ids} step="dispatch" />;
   if (order.status === "in_transit") {
     return (

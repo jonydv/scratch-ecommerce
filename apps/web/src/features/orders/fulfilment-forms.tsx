@@ -49,17 +49,24 @@ export function DeliveryForm({ orderId, number }: Props) {
   );
 }
 
-export function ReasonForm({ orderId, number, step }: Props & { step: "failure" | "return" }) {
+type ReasonProps = Props & {
+  step: "failure" | "return";
+  /** Other words for the same step. */
+  title?: "bringBackTitle";
+  submit?: "bringBack";
+};
+
+export function ReasonForm({ orderId, number, step, title, submit }: ReasonProps) {
   const t = useTranslations("orders.fulfilment");
 
   return (
     <details>
       <summary className="min-h-control cursor-pointer py-3 font-medium">
-        {t(`${step}Title`)}
+        {t(title ?? `${step}Title`)}
       </summary>
       <CatalogForm
         action={fulfilmentStepAction}
-        submit={t(step, { number })}
+        submit={t(submit ?? step, { number })}
         variant="secondary"
         ids={{ orderId, step }}
       >

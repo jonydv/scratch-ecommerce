@@ -1,0 +1,80 @@
+import { expect, test } from "@playwright/test";
+import { emailText, expectAccessible } from "./helpers";
+import { buyAndPay, restock, setFee, signInAsAdmin } from "./shop";
+
+test("a delivered purchase is taken back and refunded", async ({ browser, page }) => {
+  test.setTimeout(150_000);
+  await signInAsAdmin(page);
+  restock();
+  const before = await setFee(page, "2500");
+  const shop = await browser.newContext({ ...test.info().project.use });
+  const buyer = await shop.newPage();
+  const email = `arrepentida-${Date.now()}@example.com`;
+
+  try {
+    const order = await buyAndPay(buyer, email);
+
+    await test.step("the order is delivered", async () => {
+      await page.goto(`/backoffice/pedidos?q=${order}`);
+      await page.getByRole("link", { name: order }).click();
+      await page.getByRole("button", { name: `Marcar como preparado el ${order}` }).click();
+      await page.getByRole("button", { name: `Sale a reparto el ${order}` }).click();
+      await page.getByLabel("Quién lo recibe").fill("Comprador de Prueba");
+      await page.getByLabel("Documento de quien recibe").fill("30123456");
+      await page.getByRole("button", { name: `Entregar el ${order}` }).click();
+      await expect(page.getByText(`Pedido ${order} · Entregado`)).toBeVisible();
+    });
+
+    let procedure = "";
+    await test.step("the customer asks from the button, without an account", async () => {
+      await buyer.goto("/");
+      await buyer.getByRole("link", { name: "Botón de arrepentimiento" }).click();
+      await expectAccessible(buyer);
+      await buyer.getByLabel("Número de pedido").fill(order);
+      await buyer.getByLabel("Email de la compra").fill("otra@example.com");
+      await buyer.getByRole("button", { name: "Arrepentirme de la compra" }).click();
+      await expect(buyer.getByRole("alert").filter({ hasText: "No encontramos" })).toBeVisible();
+      await buyer.getByLabel("Email de la compra").fill(email);
+      await buyer.getByRole("button", { name: "Arrepentirme de la compra" }).click();
+      const done = buyer.getByRole("status").filter({ hasText: "Tu trámite es el" });
+      await expect(done).toBeVisible();
+      procedure = (await done.innerText()).match(/trámite es el (\w{8})/)![1];
+      await expectAccessible(buyer);
+      await emailText(buyer, email, "Recibimos tu arrepentimiento");
+      await emailText(buyer, email, "pasamos a retirar");
+    });
+
+    await test.step("whoever delivers picks it up", async () => {
+      await page.goto("/backoffice/reparto");
+      const card = page.getByRole("listitem").filter({ hasText: procedure });
+      await expectAccessible(page);
+      await card.getByRole("button", { name: `Retirado: trámite ${procedure}` }).click();
+      await expect(card).toHaveCount(0);
+    });
+
+    await test.step("it is inspected and the refund is written down", async () => {
+      await page.goto("/backoffice/arrepentimientos");
+      await expectAccessible(page);
+      await page.getByRole("link", { name: procedure }).click();
+      await expectAccessible(page);
+      await page.getByRole("button", { name: "Guardar la revisión" }).click();
+      await page.getByLabel("Comprobante o detalle").fill("Transferencia de prueba");
+      await page.getByRole("button", { name: `Registrar el reembolso ${procedure}` }).click();
+      await expect(page.getByText(`Trámite ${procedure} · Reembolsado`)).toBeVisible();
+      await expectAccessible(page);
+    });
+
+    await test.step("the customer sees it finished", async () => {
+      await emailText(buyer, email, "te devolvimos el dinero");
+      const link = (await emailText(buyer, email, "te devolvimos el dinero")).match(
+        /https?:\/\/\S+/,
+      )![0];
+      await buyer.goto(link);
+      await expect(buyer.getByText("Te devolvimos el dinero.")).toBeVisible();
+      await expectAccessible(buyer);
+    });
+  } finally {
+    await setFee(page, before);
+    await shop.close();
+  }
+});

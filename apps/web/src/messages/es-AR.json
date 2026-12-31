@@ -132,7 +132,8 @@
     "PRICE_CHANGED": "El total cambió. Revisalo y confirmá de nuevo.",
     "PAYMENTS_UNAVAILABLE": "Todavía no estamos recibiendo pagos.",
     "TOO_MANY_OPEN_ORDERS": "Ya tenés varios pedidos sin pagar. Pagalos o esperá a que venzan.",
-    "INVALID_STATE_TRANSITION": "El pedido no puede cambiar de esa manera."
+    "INVALID_STATE_TRANSITION": "El pedido no puede cambiar de esa manera.",
+    "RETURN_TOO_LATE": "Pasaron más de 10 días desde la entrega. Escribinos y lo vemos."
   },
   "home": {
     "comingSoon": "Estamos preparando la tienda.",
@@ -567,7 +568,8 @@
         "in_transit": "Tu pedido está en camino",
         "delivered": "Pedido entregado",
         "delivery_failed": "No pudimos entregarlo",
-        "returned": "El pedido volvió a la tienda"
+        "returned": "El pedido volvió a la tienda",
+        "cancelled": "El pedido se canceló"
       },
       "arrives": "Te lo llevamos a {locality} el {date}.",
       "otherAmount": "Recibimos {amount}, que no coincide con el total. Lo vamos a revisar y te contactamos.",
@@ -601,7 +603,8 @@
         "in_transit": "En camino",
         "delivered": "Entregado",
         "delivery_failed": "No entregado",
-        "returned": "Devuelto a la tienda"
+        "returned": "Devuelto a la tienda",
+        "cancelled": "Cancelado"
       },
       "review": "Revisar el pago",
       "received": "Llegaron {received} y el total es {total}.",
@@ -636,7 +639,9 @@
       "products": "Productos",
       "directions": "Cómo llegar",
       "withPoint": "El cliente marcó el punto en el mapa.",
-      "noPoint": "Sin punto en el mapa: la ubicación es aproximada."
+      "noPoint": "Sin punto en el mapa: la ubicación es aproximada.",
+      "withdrawn": "Arrepentimiento",
+      "toReturn": "Hay que devolver {received}."
     },
     "fulfilment": {
       "title": "Reparto",
@@ -660,7 +665,10 @@
       "reasonHint": "Qué pasó. Queda registrado; no anotes datos de terceros.",
       "noRetry": "Ya se usó el reintento. Contactá a la persona.",
       "departAll": "{n, plural, one {Salgo con el preparado} other {Salgo con los # preparados}}",
-      "call": "Llamar"
+      "call": "Llamar",
+      "doNotDeliver": "No entregar: el cliente se arrepintió. Traelo de vuelta.",
+      "bringBack": "Anotar que vuelve el pedido {number}",
+      "bringBackTitle": "Traerlo de vuelta"
     }
   },
   "location": {
@@ -676,5 +684,79 @@
     "map": "Mapa para marcar la entrega",
     "pin": "Punto de entrega",
     "useCentre": "Poner el punto en el centro del mapa"
+  },
+  "returns": {
+    "button": "Botón de arrepentimiento",
+    "title": "Botón de arrepentimiento",
+    "intro": "Podés arrepentirte de tu compra en cualquier momento antes de recibirla, y hasta 10 días corridos después. No necesitás una cuenta ni dar explicaciones.",
+    "orderNumber": "Número de pedido",
+    "orderNumberHint": "Está en los emails que te mandamos.",
+    "email": "Email de la compra",
+    "reason": "Motivo (opcional)",
+    "submit": "Arrepentirme de la compra",
+    "notFound": "No encontramos un pedido con ese número y ese email.",
+    "contact": "Escribinos",
+    "done": "Registramos tu arrepentimiento. Tu trámite es el {number}.",
+    "doneDetail": "Te lo mandamos por email. Guardalo para seguir tu caso.",
+    "fromOrder": "Arrepentirme de esta compra",
+    "section": "Arrepentimiento",
+    "number": "Trámite {number}",
+    "status": {
+      "approved": "Lo recibimos y está en curso.",
+      "collected": "Ya retiramos los productos. Falta revisarlos.",
+      "inspected": "Revisamos los productos. Falta devolverte el dinero.",
+      "refunded": "Te devolvimos el dinero.",
+      "closed": "El trámite está terminado."
+    },
+    "pickup": "Pasamos a retirar los productos el {date}.",
+    "refunded": "Devolvimos {amount}.",
+    "staff": {
+      "title": "Arrepentimientos",
+      "empty": "No hay trámites.",
+      "column": {
+        "procedure": "Trámite",
+        "state": "Estado",
+        "next": "Falta",
+        "age": "Antigüedad"
+      },
+      "age": "{days, plural, =0 {Hoy} one {Hace # día} other {Hace # días}}",
+      "order": "Pedido {number}",
+      "status": {
+        "approved": "En curso",
+        "collected": "Retirado",
+        "inspected": "Revisado",
+        "refunded": "Reembolsado",
+        "closed": "Cerrado"
+      },
+      "step": {
+        "pickup": "Retirar",
+        "wait_for_courier": "Que vuelva el reparto",
+        "inspect": "Revisar los productos",
+        "refund": "Devolver el dinero",
+        "none": "Nada"
+      },
+      "reasonGiven": "Motivo: {reason}",
+      "pickupOn": "Retiro: {date}",
+      "pickups": "Retiros",
+      "collected": "Retirado: trámite {number}",
+      "failedTitle": "No se pudo retirar",
+      "failed": "Reprogramar el retiro {number}",
+      "failedReason": "¿Qué pasó?",
+      "inspection": "¿Cómo llegaron los productos?",
+      "fine": "Bien: vuelven al stock",
+      "damaged": "Dañados: no vuelven al stock",
+      "inspectionNote": "Detalle (obligatorio si están dañados)",
+      "inspect": "Guardar la revisión",
+      "damagedNote": "Llegaron dañados: {note}",
+      "refundHelp": "Hacé la transferencia desde Talo por {amount} y anotá acá el comprobante. El sistema no mueve dinero.",
+      "refundNote": "Comprobante o detalle de la transferencia",
+      "refund": "Registrar el reembolso {number}",
+      "refundedNote": "Reembolsado {amount}: {note}",
+      "onlyAdmin": "El reembolso lo registra una persona administradora.",
+      "closeTitle": "El cliente se queda con la compra",
+      "closeNote": "¿Por qué se cierra?",
+      "close": "Cerrar el trámite {number}",
+      "closedNote": "Cerrado: {note}"
+    }
   }
 }

@@ -8,6 +8,7 @@ import { formatPrice } from "@/components/ui/price";
 import { Spinner } from "@/components/ui/spinner";
 import { formatDay, formatMoment } from "@/features/orders/format";
 import { OrderSummary } from "@/features/orders/summary";
+import { OrderReturn } from "@/features/returns/order-return";
 import { STORE_ROUTES } from "@/features/store/routes";
 import { api } from "@/lib/api/client";
 
@@ -28,13 +29,18 @@ async function Order({ params }: Pick<Props, "params">) {
     params: { path: { order_id: orderId }, header: { "x-order-token": token } },
   });
   const t = await getTranslations("orders.page");
+  const { data: returns } = await api().GET("/api/v1/store/orders/{order_id}/return", {
+    params: { path: { order_id: orderId }, header: { "x-order-token": token } },
+  });
   if (response.status === 404 || response.status === 422) notFound();
   if (!data) return <Alert variant="danger" title={t("unavailable")} />;
   const { payment, status } = data;
   const waiting = status === "pending_payment";
   const expired = status === "expired";
   const odd = (waiting || expired) && !!payment?.received_cents;
-  const onItsWay = status === "paid" || status === "preparing" || status === "in_transit";
+  // Once taken back, nothing is on its way to the customer any more.
+  const kept = !returns?.request;
+  const onItsWay = kept && (status === "paid" || status === "preparing" || status === "in_transit");
 
   return (
     <>
@@ -43,13 +49,15 @@ async function Order({ params }: Pick<Props, "params">) {
         variant={
           status === "paid" || status === "delivered"
             ? "success"
-            : expired || status === "delivery_failed" || status === "returned"
+            : expired || ["delivery_failed", "returned", "cancelled"].includes(status)
               ? "warning"
               : "info"
         }
         title={t(`status.${status}`)}
       />
-      {status === "delivery_failed" && <p>{t("again", { date: formatDay(data.delivery_date) })}</p>}
+      {kept && status === "delivery_failed" && (
+        <p>{t("again", { date: formatDay(data.delivery_date) })}</p>
+      )}
       {onItsWay && (
         <p>{t("arrives", { locality: data.locality_name, date: formatDay(data.delivery_date) })}</p>
       )}
@@ -103,6 +111,7 @@ async function Order({ params }: Pick<Props, "params">) {
           shipping={data.shipping_cents}
         />
       </section>
+      {returns && <OrderReturn orderId={orderId} token={token} {...returns} />}
       <p className="text-sm text-text-muted">{t("keep")}</p>
     </>
   );

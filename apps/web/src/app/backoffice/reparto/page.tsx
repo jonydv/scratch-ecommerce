@@ -8,6 +8,7 @@ import { formatDay } from "@/features/orders/format";
 import { DepartureButton } from "@/features/orders/fulfilment-forms";
 import { mapLink } from "@/features/orders/map-link";
 import { NextStep } from "@/features/orders/next-step";
+import { Pickups } from "@/features/returns/pickups";
 import { requireStaff } from "@/features/staff/current";
 import { Panel } from "@/features/staff/panel";
 import { variantName } from "@/features/store/variants";
@@ -21,12 +22,13 @@ async function Route() {
   const { data } = await client.GET("/api/v1/staff/route");
   const t = await getTranslations("orders");
   if (!data) return <Alert variant="danger" title={t("staff.unavailable")} />;
-  if (!data.length) return <p>{t("fulfilment.empty")}</p>;
   // The API sends them sorted by day and run.
   const days = Map.groupBy(data, (order) => order.delivery_date);
 
   return (
     <>
+      <Pickups />
+      {!data.length && <p>{t("fulfilment.empty")}</p>}
       <p className="text-sm text-text-muted print:hidden">{t("fulfilment.print")}</p>
       {[...days].map(([day, orders]) => {
         const ready = orders.filter((order) => order.status === "preparing");

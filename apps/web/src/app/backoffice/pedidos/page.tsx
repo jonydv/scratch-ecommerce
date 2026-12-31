@@ -96,6 +96,9 @@ async function Orders({ searchParams }: Pick<Props, "searchParams">) {
                 </th>
                 <td className="py-3 pr-3">
                   <span className="font-semibold">{t(`staff.status.${order.status}`)}</span>
+                  {order.withdrawn && (
+                    <span className="block text-sm text-text-muted">{t("staff.withdrawn")}</span>
+                  )}
                   {order.needs_review && (
                     <span className="block text-sm text-danger">{t("staff.review")}</span>
                   )}

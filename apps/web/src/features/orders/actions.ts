@@ -11,6 +11,7 @@ import { formPoint } from "@/features/location/point";
 import { STAFF_ROUTES } from "@/features/staff/routes";
 import { STORE_ROUTES } from "@/features/store/routes";
 import { api, errorCode, SESSION_HEADER } from "@/lib/api/client";
+import { fulfilled } from "./fulfilled";
 
 export async function placeOrderAction(_: CatalogState, form: FormData): Promise<CatalogState> {
   const { client, headers } = await cartClient();
@@ -52,15 +53,6 @@ export async function confirmOrderAction(_: CatalogState, form: FormData): Promi
   if (!response.ok) return { error: errorCode(error) };
   refresh();
   return { done: true };
-}
-
-function fulfilled({ error, response }: { error?: unknown; response: Response }): CatalogState {
-  const code = errorCode(error);
-  if (code === "SESSION_EXPIRED") redirect(STAFF_ROUTES.signIn);
-  if (code === "VALIDATION_ERROR") return { invalid: ["form"] };
-  // Someone else may have moved the order: the list is brought up to date either way.
-  refresh();
-  return response.ok ? { done: true } : { error: code };
 }
 
 export async function fulfilmentStepAction(_: CatalogState, form: FormData): Promise<CatalogState> {

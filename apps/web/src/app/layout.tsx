@@ -32,9 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </Suspense>
           <Header />
           {children}
-          <Suspense>
-            <Footer />
-          </Suspense>
+          <Footer />
           <TabBar />
         </NextIntlClientProvider>
       </body>

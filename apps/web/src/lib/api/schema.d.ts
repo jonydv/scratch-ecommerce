@@ -782,7 +782,8 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    get?: never;
+    /** Read Staff Order Return */
+    get: operations["read_staff_order_return_api_v1_staff_orders__order_id__return_get"];
     put?: never;
     /** Return Order */
     post: operations["return_order_api_v1_staff_orders__order_id__return_post"];
@@ -819,6 +820,23 @@ export interface paths {
     get?: never;
     /** Update Page */
     put: operations["update_page_api_v1_staff_pages__slug__put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/pickups": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Pickups */
+    get: operations["list_pickups_api_v1_staff_pickups_get"];
+    put?: never;
     post?: never;
     delete?: never;
     options?: never;
@@ -976,6 +994,108 @@ export interface paths {
     put?: never;
     /** End Promotion */
     post: operations["end_promotion_api_v1_staff_promotions__promotion_id__end_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/returns": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Returns */
+    get: operations["list_returns_api_v1_staff_returns_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/returns/{return_id}/closure": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Close Return */
+    post: operations["close_return_api_v1_staff_returns__return_id__closure_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/returns/{return_id}/inspection": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Inspect Return */
+    post: operations["inspect_return_api_v1_staff_returns__return_id__inspection_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/returns/{return_id}/pickup": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Collect Return */
+    post: operations["collect_return_api_v1_staff_returns__return_id__pickup_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/returns/{return_id}/pickup-failure": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Fail Return Pickup */
+    post: operations["fail_return_pickup_api_v1_staff_returns__return_id__pickup_failure_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/staff/returns/{return_id}/refund": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Record Refund */
+    post: operations["record_refund_api_v1_staff_returns__return_id__refund_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1169,6 +1289,24 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/store/orders/{order_id}/return": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Order Return */
+    get: operations["read_order_return_api_v1_store_orders__order_id__return_get"];
+    put?: never;
+    /** Request Order Return */
+    post: operations["request_order_return_api_v1_store_orders__order_id__return_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/store/pages/{slug}": {
     parameters: {
       query?: never;
@@ -1214,6 +1352,23 @@ export interface paths {
     get: operations["read_product_api_v1_store_products__slug__get"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/store/returns": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Request Return */
+    post: operations["request_return_api_v1_store_returns_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1876,6 +2031,7 @@ export interface components {
       | "PAYMENTS_UNAVAILABLE"
       | "TOO_MANY_OPEN_ORDERS"
       | "INVALID_STATE_TRANSITION"
+      | "RETURN_TOO_LATE"
       | "GOOGLE_SIGN_IN_FAILED"
       | "STAFF_ACCOUNT_CANNOT_BE_CLOSED"
       | "FORBIDDEN"
@@ -1952,6 +2108,16 @@ export interface components {
       /** Width */
       width: number;
     };
+    /** InspectionIn */
+    InspectionIn: {
+      /** Damaged */
+      damaged: boolean;
+      /**
+       * Note
+       * @default
+       */
+      note: string;
+    };
     /** LocalityIn */
     LocalityIn: {
       /** Fee Cents */
@@ -2001,6 +2167,11 @@ export interface components {
      * @enum {string}
      */
     MissingItem: "category" | "description" | "size_guide" | "active_variant" | "price" | "stock";
+    /** NoteIn */
+    NoteIn: {
+      /** Note */
+      note: string;
+    };
     /** NoticeIn */
     NoticeIn: {
       /** First Day */
@@ -2092,9 +2263,15 @@ export interface components {
       /** Total Cents */
       total_cents: number;
     };
+    /** OrderReturnOut */
+    OrderReturnOut: {
+      /** Can Request */
+      can_request: boolean;
+      request: components["schemas"]["ReturnOut"] | null;
+    };
     /**
      * OrderStatus
-     * @description docs/plan/03-domain-model-and-states.md. Cancelling arrives with refunds.
+     * @description docs/plan/03-domain-model-and-states.md.
      * @enum {string}
      */
     OrderStatus:
@@ -2105,7 +2282,8 @@ export interface components {
       | "in_transit"
       | "delivered"
       | "delivery_failed"
-      | "returned";
+      | "returned"
+      | "cancelled";
     /**
      * OrderView
      * @description The quick filters of the orders table.
@@ -2215,10 +2393,10 @@ export interface components {
     };
     /**
      * PaymentStatus
-     * @description docs/plan/03-domain-model-and-states.md. Refund states arrive with refunds.
+     * @description docs/plan/03-domain-model-and-states.md.
      * @enum {string}
      */
-    PaymentStatus: "created" | "pending" | "approved" | "expired";
+    PaymentStatus: "created" | "pending" | "approved" | "expired" | "refunded";
     /**
      * Permission
      * @enum {string}
@@ -2235,7 +2413,8 @@ export interface components {
       | "view_orders"
       | "manage_orders"
       | "prepare_orders"
-      | "deliver_orders";
+      | "deliver_orders"
+      | "refund_orders";
     /** PictureOut */
     PictureOut: {
       /** Height */
@@ -2449,6 +2628,61 @@ export interface components {
       /** Password */
       password: string;
     };
+    /** ReturnFromLinkIn */
+    ReturnFromLinkIn: {
+      /**
+       * Reason
+       * @default
+       */
+      reason: string;
+    };
+    /** ReturnIn */
+    ReturnIn: {
+      /**
+       * Email
+       * Format: email
+       */
+      email: string;
+      /** Order Number */
+      order_number: string;
+      /**
+       * Reason
+       * @default
+       */
+      reason: string;
+    };
+    /**
+     * ReturnOut
+     * @description What the customer sees.
+     */
+    ReturnOut: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Number */
+      number: string;
+      /** Order Number */
+      order_number: string;
+      /** Pickup Date */
+      pickup_date: string | null;
+      /** Refunded Cents */
+      refunded_cents: number | null;
+      status: components["schemas"]["ReturnStatus"];
+    };
+    /**
+     * ReturnStatus
+     * @description docs/adr/0019. The plan's `requested` is passed at once: it cannot be refused.
+     * @enum {string}
+     */
+    ReturnStatus: "approved" | "collected" | "inspected" | "refunded" | "closed";
+    /**
+     * ReturnStep
+     * @description What the store has to do next.
+     * @enum {string}
+     */
+    ReturnStep: "pickup" | "wait_for_courier" | "inspect" | "refund" | "none";
     /**
      * Role
      * @description Staff roles. Every account is a customer, so that one is not stored.
@@ -2511,6 +2745,8 @@ export interface components {
       street: string;
       /** Street Number */
       street_number: string;
+      /** Withdrawn */
+      withdrawn: boolean;
       zone: components["schemas"]["RunZone"];
     };
     /**
@@ -2610,6 +2846,8 @@ export interface components {
       subtotal_cents: number | null;
       /** Total Cents */
       total_cents: number | null;
+      /** Withdrawn */
+      withdrawn: boolean;
     };
     /** StaffOrderPageOut */
     StaffOrderPageOut: {
@@ -2650,6 +2888,67 @@ export interface components {
       status: components["schemas"]["OrderStatus"];
       /** Total Cents */
       total_cents: number | null;
+      /** Withdrawn */
+      withdrawn: boolean;
+    };
+    /** StaffReturnOut */
+    StaffReturnOut: {
+      /** Can Close */
+      can_close: boolean;
+      /** Closing Note */
+      closing_note: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Damaged */
+      damaged: boolean | null;
+      /** Full Name */
+      full_name: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Inspection Note */
+      inspection_note: string;
+      /** Latitude */
+      latitude: number | null;
+      /** Locality Name */
+      locality_name: string;
+      /** Longitude */
+      longitude: number | null;
+      /** Number */
+      number: string;
+      /**
+       * Order Id
+       * Format: uuid
+       */
+      order_id: string;
+      /** Order Number */
+      order_number: string;
+      order_status: components["schemas"]["OrderStatus"];
+      /** Phone */
+      phone: string;
+      /** Pickup Date */
+      pickup_date: string | null;
+      /** Reason */
+      reason: string;
+      /** Received Cents */
+      received_cents: number | null;
+      /** Reference */
+      reference: string;
+      /** Refund Note */
+      refund_note: string;
+      /** Refunded Cents */
+      refunded_cents: number | null;
+      status: components["schemas"]["ReturnStatus"];
+      step: components["schemas"]["ReturnStep"];
+      /** Street */
+      street: string;
+      /** Street Number */
+      street_number: string;
     };
     /** StaffUserOut */
     StaffUserOut: {
@@ -4528,6 +4827,39 @@ export interface operations {
       };
     };
   };
+  read_staff_order_return_api_v1_staff_orders__order_id__return_get: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path: {
+        order_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StaffReturnOut"] | null;
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
   return_order_api_v1_staff_orders__order_id__return_post: {
     parameters: {
       query?: never;
@@ -4617,6 +4949,37 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  list_pickups_api_v1_staff_pickups_get: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StaffReturnOut"][];
+        };
       };
       /** @description Client Error */
       "4XX": {
@@ -5038,6 +5401,208 @@ export interface operations {
       };
     };
   };
+  list_returns_api_v1_staff_returns_get: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StaffReturnOut"][];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  close_return_api_v1_staff_returns__return_id__closure_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path: {
+        return_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["NoteIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  inspect_return_api_v1_staff_returns__return_id__inspection_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path: {
+        return_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["InspectionIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  collect_return_api_v1_staff_returns__return_id__pickup_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path: {
+        return_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  fail_return_pickup_api_v1_staff_returns__return_id__pickup_failure_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path: {
+        return_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["NoteIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  record_refund_api_v1_staff_returns__return_id__refund_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-session-token"?: string;
+      };
+      path: {
+        return_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["NoteIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
   read_route_api_v1_staff_route_get: {
     parameters: {
       query?: never;
@@ -5390,6 +5955,76 @@ export interface operations {
       };
     };
   };
+  read_order_return_api_v1_store_orders__order_id__return_get: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-order-token"?: string;
+      };
+      path: {
+        order_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrderReturnOut"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  request_order_return_api_v1_store_orders__order_id__return_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-order-token"?: string;
+      };
+      path: {
+        order_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReturnFromLinkIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReturnOut"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
   read_page_api_v1_store_pages__slug__get: {
     parameters: {
       query?: never;
@@ -5476,6 +6111,39 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["StoreProductOut"];
+        };
+      };
+      /** @description Client Error */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  request_return_api_v1_store_returns_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReturnIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReturnOut"];
         };
       };
       /** @description Client Error */

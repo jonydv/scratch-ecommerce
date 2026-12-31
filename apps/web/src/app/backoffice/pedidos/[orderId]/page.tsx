@@ -11,6 +11,7 @@ import { formatDay, formatMoment } from "@/features/orders/format";
 import { mapLink } from "@/features/orders/map-link";
 import { NextStep } from "@/features/orders/next-step";
 import { OrderSummary } from "@/features/orders/summary";
+import { Procedure } from "@/features/returns/procedure";
 import { requireStaff } from "@/features/staff/current";
 import { Panel } from "@/features/staff/panel";
 import { STAFF_ROUTES } from "@/features/staff/routes";
@@ -49,12 +50,18 @@ async function Order({ params }: Pick<Props, "params">) {
         <>
           <Alert
             variant="warning"
-            title={t("staff.received", {
-              received: formatPrice(payment.received_cents),
-              total: formatPrice(data.total_cents),
-            })}
+            title={
+              data.status === "cancelled"
+                ? t("staff.toReturn", { received: formatPrice(payment.received_cents) })
+                : t("staff.received", {
+                    received: formatPrice(payment.received_cents),
+                    total: formatPrice(data.total_cents),
+                  })
+            }
           />
-          {permissions.includes("manage_orders") && <ConfirmOrderForm orderId={data.id} />}
+          {data.status !== "cancelled" && permissions.includes("manage_orders") && (
+            <ConfirmOrderForm orderId={data.id} />
+          )}
         </>
       )}
       <div className="flex flex-col items-start gap-3">
@@ -64,6 +71,7 @@ async function Order({ params }: Pick<Props, "params">) {
           deliver={permissions.includes("deliver_orders")}
         />
       </div>
+      {data.withdrawn && <Procedure orderId={data.id} permissions={permissions} />}
       <section aria-labelledby="history" className="flex flex-col gap-2">
         <h2 id="history" className="text-xl font-bold">
           {t("staff.history")}

@@ -11,6 +11,7 @@ import {
   Tag,
   Tags,
   Truck,
+  Undo2,
   Users,
 } from "lucide-react";
 import NextLink from "next/link";
@@ -29,6 +30,7 @@ export async function StaffNav() {
   const sections: [string, string, string, LucideIcon][] = [
     ["view_orders prepare_orders", STAFF_ROUTES.orders, t("orders.staff.title"), Package],
     ["deliver_orders", STAFF_ROUTES.route, t("orders.fulfilment.title"), Truck],
+    ["view_orders prepare_orders", STAFF_ROUTES.returns, t("returns.staff.title"), Undo2],
     ["access_backoffice", STAFF_ROUTES.products, t("catalog.products.title"), Boxes],
     ["edit_catalog", STAFF_ROUTES.categories, t("catalog.categories.title"), Tags],
     ["edit_catalog", STAFF_ROUTES.promotions, t("promotions.title"), Tag],
