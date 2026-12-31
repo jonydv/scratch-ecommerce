@@ -25,3 +25,15 @@ variable "email_from" {
   type        = string
   default     = "onboarding@resend.dev"
 }
+
+variable "talo_user_id" {
+  description = "User of the Talo sandbox. Not a secret. Empty: the store takes no orders."
+  type        = string
+  default     = ""
+}
+
+variable "store_notifications_email" {
+  description = "Where the store is told about a new arrepentimiento. Empty sends nothing."
+  type        = string
+  default     = ""
+}

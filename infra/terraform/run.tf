@@ -20,6 +20,10 @@ locals {
     CLOUD_TASKS_QUEUE  = google_cloud_tasks_queue.events.id
     TASKS_CALLER_EMAIL = google_service_account.tasks.email
     API_PUBLIC_URL     = local.api_url
+    # Talo's sandbox: this is the test environment.
+    TALO_API_BASE_URL         = "https://sandbox-api.talo.com.ar"
+    TALO_USER_ID              = var.talo_user_id
+    STORE_NOTIFICATIONS_EMAIL = var.store_notifications_email
   }
   web_env = {
     APP_ENV              = "staging"

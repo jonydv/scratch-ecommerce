@@ -40,10 +40,14 @@ if ($password.Length -lt 12) { throw "Too short" }
 $database = Get-DotEnv "DATABASE_URL_NEON"
 $google = Get-DotEnv "GOOGLE_CLIENT_SECRET"
 $resend = Get-DotEnv "RESEND_API_KEY"
+$taloId = Get-DotEnv "TALO_CLIENT_ID"
+$taloSecret = Get-DotEnv "TALO_CLIENT_SECRET"
 
 Set-Secret "DATABASE_URL" $database
 Set-Secret "GOOGLE_CLIENT_SECRET" $google
 Set-Secret "RESEND_API_KEY" $resend
+Set-Secret "TALO_CLIENT_ID" $taloId
+Set-Secret "TALO_CLIENT_SECRET" $taloSecret
 Set-Secret "SITE_ACCESS_PASSWORD" $password
 Set-Secret "INTERNAL_API_TOKEN" (New-RandomSecret)
 Set-Secret "SESSION_SECRET" (New-RandomSecret)

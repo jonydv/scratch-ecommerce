@@ -8,6 +8,8 @@ locals {
     "INTERNAL_API_TOKEN",
     "RESEND_API_KEY",
     "SESSION_SECRET",
+    "TALO_CLIENT_ID",
+    "TALO_CLIENT_SECRET",
   ]
   web_secrets = ["INTERNAL_API_TOKEN", "SITE_ACCESS_PASSWORD"]
 }

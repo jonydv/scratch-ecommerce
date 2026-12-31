@@ -2,3 +2,6 @@
 project_id        = ""
 github_repository = "owner/name"
 google_client_id  = ""
+talo_user_id      = ""
+# Empty sends nothing.
+store_notifications_email = ""

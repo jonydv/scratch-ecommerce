@@ -26,14 +26,19 @@ resource "google_service_account_iam_member" "api_acts_as_tasks" {
 }
 
 # Once an hour, not more often: every run wakes the free database up.
-resource "google_cloud_scheduler_job" "retry_events" {
-  name     = "retry-events"
+resource "google_cloud_scheduler_job" "hourly" {
+  for_each = {
+    "retry-events"      = "retry"
+    "order-expirations" = "order-expirations"
+    "pending-refunds"   = "pending-refunds"
+  }
+  name     = each.key
   region   = var.region
   schedule = "0 * * * *"
 
   http_target {
     http_method = "POST"
-    uri         = "${local.api_url}/internal/events/retry"
+    uri         = "${local.api_url}/internal/events/${each.value}"
 
     oidc_token {
       service_account_email = google_service_account.tasks.email

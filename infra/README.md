@@ -26,6 +26,7 @@ gcloud storage buckets create gs://PROJECT-terraform --location=southamerica-eas
 
 Copy `infra/terraform/terraform.tfvars.example` to `terraform.tfvars` and fill it in.
 The secrets are created first, because the services need them to have a value.
+`set-secrets.ps1` reads them from `.env`, including the two keys of Talo's sandbox.
 
 ```powershell
 terraform -chdir=infra/terraform init -backend-config="bucket=PROJECT-terraform"
@@ -48,6 +49,9 @@ The site asks for a user and a password: any user, and the password given to `se
 
 ## Limits of this environment
 
+- Every hour the scheduler retries pending events, cancels unpaid orders and asks Talo about
+  pending refunds. That is three jobs, the number Cloud Scheduler gives free per billing
+  account.
 - Without an own domain, Resend only delivers to the email of the Resend account.
 - The first visit after a while is slow: the containers and the database sleep.
 - The first administrator needs access to the database. From the repository root:
